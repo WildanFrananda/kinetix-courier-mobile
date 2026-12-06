@@ -1015,5 +1015,38 @@ void main() {
       verifyNever(() => api.logout(any(), any()));
       verify(() => store.clear()).called(1);
     });
+
+    test('login maps 403 BOT_CHALLENGE_REQUIRED and forwards token on retry', () async {
+      when(() => api.login(any(), any(), null)).thenThrow(
+        dioWith(403, <String, dynamic>{
+          'error': 'BOT_CHALLENGE_REQUIRED',
+          'message': 'verify',
+        }),
+      );
+      when(
+        () => api.login(any(), any(), 'cf-tok'),
+      ).thenAnswer((_) async => sessionJson);
+
+      final Result<LoginOutcome> challenge = await sut.login(
+        email: 'driver@kinetix.test',
+        password: 'fixture-password-not-real',
+      );
+      expect(
+        challenge,
+        isA<Err<LoginOutcome>>().having(
+          (Err<LoginOutcome> e) => e.failure,
+          'failure',
+          isA<BotChallengeRequiredFailure>(),
+        ),
+      );
+
+      final Result<LoginOutcome> retried = await sut.login(
+        email: 'driver@kinetix.test',
+        password: 'fixture-password-not-real',
+        turnstileToken: 'cf-tok',
+      );
+      expect(retried, isA<Ok<LoginOutcome>>());
+      verify(() => api.login(any(), any(), 'cf-tok')).called(1);
+    });
   });
 }

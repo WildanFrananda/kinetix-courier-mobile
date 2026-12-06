@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/config/turnstile_config.dart';
+import 'package:kinetix_courier/core/bot_challenge_reason.dart';
 import 'package:kinetix_courier/core/failure.dart';
 import 'package:kinetix_courier/core/result.dart';
 import 'package:kinetix_courier/models/driver_session.dart';
@@ -272,5 +274,66 @@ void main() {
     await sut.submit();
 
     expect(router.stack.single, isA<UpdateRequiredRoute>());
+  });
+
+  test('Turnstile challenge opens when configured and retries registration', () async {
+    const TurnstileConfig configured = TurnstileConfig(
+      baseUrl: 'https://api.example.test',
+    );
+    final RegisterViewModel configuredVm = new RegisterViewModel(
+      router,
+      session,
+      configured,
+    );
+    const DriverSession registeredSession = DriverSession(
+      driverId: DriverId(5),
+      token: 't',
+      refreshToken: 'r',
+    );
+    when(
+      () => session.register(
+        email: any(named: 'email'),
+        name: any(named: 'name'),
+        phone: any(named: 'phone'),
+        password: any(named: 'password'),
+        vehiclePlate: any(named: 'vehiclePlate'),
+        capacityKg: any(named: 'capacityKg'),
+        turnstileToken: null,
+      ),
+    ).thenAnswer(
+      (_) async => const Err<DriverSession>(
+        BotChallengeRequiredFailure(
+          BotChallengeReason.required,
+          challengePath: '/api/v1/edge/turnstile/challenge',
+        ),
+      ),
+    );
+    when(
+      () => session.register(
+        email: any(named: 'email'),
+        name: any(named: 'name'),
+        phone: any(named: 'phone'),
+        password: any(named: 'password'),
+        vehiclePlate: any(named: 'vehiclePlate'),
+        capacityKg: any(named: 'capacityKg'),
+        turnstileToken: 'cf-reg-token',
+      ),
+    ).thenAnswer(
+      (_) async => const Ok<DriverSession>(registeredSession),
+    );
+
+    fill(configuredVm);
+    await configuredVm.submit();
+
+    expect(configuredVm.awaitingBotChallenge, isTrue);
+    expect(
+      configuredVm.botChallengeUri?.toString(),
+      'https://api.example.test/api/v1/edge/turnstile/challenge',
+    );
+
+    await configuredVm.submit(turnstileToken: 'cf-reg-token');
+
+    expect(configuredVm.awaitingBotChallenge, isFalse);
+    expect(router.stack.single, isA<PendingApprovalRoute>());
   });
 }

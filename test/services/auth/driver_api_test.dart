@@ -97,4 +97,30 @@ void main() {
       expect(headers.containsKey('X-Kinetix-Client'), isFalse);
     }
   });
+
+  test('login and register forward X-Turnstile-Token only when given', () async {
+    await sut.login(
+      'proof-1',
+      const LoginRequest(email: 'e', password: 'p'),
+      'cf-login-token',
+    );
+    await sut.registerCourier(
+      'proof-2',
+      const RegisterCourierRequest(
+        email: 'e',
+        password: 'p',
+        fullName: 'Budi',
+        phoneNumber: '081200000000',
+        vehiclePlate: 'B 1',
+        capacityKg: 10,
+      ),
+      'cf-register-token',
+    );
+
+    expect(headersOf('/api/v1/auth/login')['X-Turnstile-Token'], 'cf-login-token');
+    expect(
+      headersOf('/api/v1/couriers/register')['X-Turnstile-Token'],
+      'cf-register-token',
+    );
+  });
 }

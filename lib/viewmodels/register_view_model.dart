@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
+import 'package:kinetix_courier/config/turnstile_config.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/mixins/sign_in_delay_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
@@ -11,7 +12,12 @@ import 'package:kinetix_courier/routes/app_router_state.dart';
 
 @injectable
 class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
-  RegisterViewModel(this._router, this._session);
+  RegisterViewModel(
+    this._router,
+    this._session, [
+    TurnstileConfig? turnstileConfig,
+  ]) : _turnstileConfig =
+           turnstileConfig ?? const TurnstileConfig.fromEnvironment();
 
   static const int minPasswordLength = 12;
   static const int maxPasswordBytes = 72;
@@ -26,6 +32,7 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
 
   final AppRouterState _router;
   final SessionRepository _session;
+  final TurnstileConfig _turnstileConfig;
 
   String _email = '';
   String _name = '';
@@ -34,10 +41,13 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
   String _vehiclePlate = '';
   String _capacity = '';
   bool _submitting = false;
+  Uri? _botChallengeUri;
   String? _error;
   String? _successMessage;
 
   bool get submitting => _submitting;
+  bool get awaitingBotChallenge => _botChallengeUri != null;
+  Uri? get botChallengeUri => _botChallengeUri;
   String? get error => delayMessage ?? _error;
   String? get successMessage => _successMessage;
 
@@ -48,8 +58,9 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
   void setVehiclePlate(String v) => _vehiclePlate = v.trim();
   void setCapacityKg(String v) => _capacity = v.trim();
 
-  Future<void> submit() async {
-    if (_submitting || delayed) {
+  Future<void> submit({String? turnstileToken}) async {
+    final bool hasToken = turnstileToken != null && turnstileToken.isNotEmpty;
+    if (_submitting || delayed || (_botChallengeUri != null && !hasToken)) {
       return;
     }
 
@@ -63,6 +74,7 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
     }
 
     _submitting = true;
+    _botChallengeUri = null;
     _error = null;
     _successMessage = null;
     notifyListeners();
@@ -74,23 +86,64 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
       password: _password,
       vehiclePlate: _vehiclePlate,
       capacityKg: int.parse(_capacity),
+      turnstileToken: turnstileToken,
     );
 
-    res.fold((DriverSession _) {
-      _submitting = false;
-      _successMessage =
-          'Registration received. An administrator will approve your account.';
-      notifyListeners();
-      _router.replaceAll(const PendingApprovalRoute());
-    }, _refused);
+    res.fold(
+      (DriverSession _) {
+        _submitting = false;
+        _successMessage =
+            'Registration received. An administrator will approve your account.';
+        notifyListeners();
+        _router.replaceAll(const PendingApprovalRoute());
+      },
+      (Failure failure) =>
+          _refused(failure, submittedTurnstileToken: hasToken),
+    );
+  }
+
+  void cancelBotChallenge() {
+    if (_botChallengeUri == null) {
+      return;
+    }
+
+    _botChallengeUri = null;
+    notifyListeners();
+  }
+
+  void failBotChallenge() {
+    if (_botChallengeUri == null) {
+      return;
+    }
+
+    _botChallengeUri = null;
+    _error = const BotChallengeRequiredFailure(
+      BotChallengeReason.failed,
+    ).message;
+    notifyListeners();
   }
 
   void backToLogin() {
     _router.pop();
   }
 
-  void _refused(Failure f) {
+  void _refused(Failure f, {bool submittedTurnstileToken = false}) {
     _submitting = false;
+
+    if (f is BotChallengeRequiredFailure && !submittedTurnstileToken) {
+      final Uri? challengeUri = _turnstileConfig.resolveChallengeUri(
+        f.challengePath,
+      );
+      if (challengeUri != null) {
+        _botChallengeUri = challengeUri;
+        _error = null;
+      } else {
+        _error = const BotChallengeUnavailableFailure().message;
+      }
+      notifyListeners();
+
+      return;
+    }
 
     if (f is AppUpdateRequiredFailure) {
       notifyListeners();

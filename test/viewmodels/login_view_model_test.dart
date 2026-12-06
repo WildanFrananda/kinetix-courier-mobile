@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/config/turnstile_config.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/session_repository.dart';
@@ -342,6 +343,73 @@ void main() {
       sut.cancelCode();
 
       expect(sut.awaitingCode, isFalse);
+    });
+  });
+
+  group('Turnstile challenge', () {
+    const TurnstileConfig configured = TurnstileConfig(
+      baseUrl: 'https://api.example.test',
+    );
+
+    test('presents challenge when configured and retries with token', () async {
+      final LoginViewModel configuredVm = new LoginViewModel(
+        router,
+        session,
+        configured,
+      );
+      when(
+        () => session.login(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          turnstileToken: null,
+        ),
+      ).thenAnswer(
+        (_) async => const Err<LoginOutcome>(
+          BotChallengeRequiredFailure(
+            BotChallengeReason.required,
+            challengePath: '/api/v1/edge/turnstile/challenge',
+          ),
+        ),
+      );
+      when(
+        () => session.login(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          turnstileToken: 'cf-login-token',
+        ),
+      ).thenAnswer(
+        (_) async => const Ok<LoginOutcome>(LoggedIn(signedIn)),
+      );
+
+      configuredVm
+        ..setEmail('driver@kinetix.test')
+        ..setPassword('secret');
+      await configuredVm.submit();
+
+      expect(configuredVm.awaitingBotChallenge, isTrue);
+      expect(
+        configuredVm.botChallengeUri?.toString(),
+        'https://api.example.test/api/v1/edge/turnstile/challenge',
+      );
+      expect(configuredVm.error, isNull);
+
+      await configuredVm.submit(turnstileToken: 'cf-login-token');
+
+      expect(configuredVm.awaitingBotChallenge, isFalse);
+      expect(router.stack.last, isA<TrackingRoute>());
+    });
+
+    test('reports unavailable when baseUrl is missing', () async {
+      logsIn(
+        const Err<LoginOutcome>(
+          BotChallengeRequiredFailure(BotChallengeReason.required),
+        ),
+      );
+
+      await submitCredentials();
+
+      expect(sut.awaitingBotChallenge, isFalse);
+      expect(sut.error, const BotChallengeUnavailableFailure().message);
     });
   });
 }

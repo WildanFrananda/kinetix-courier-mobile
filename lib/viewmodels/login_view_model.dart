@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
+import 'package:kinetix_courier/config/turnstile_config.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/mixins/sign_in_delay_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
@@ -11,22 +12,31 @@ import 'package:kinetix_courier/state/login_outcome.dart';
 
 @injectable
 class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
-  LoginViewModel(this._router, this._session);
+  LoginViewModel(
+    this._router,
+    this._session, [
+    TurnstileConfig? turnstileConfig,
+  ]) : _turnstileConfig =
+           turnstileConfig ?? const TurnstileConfig.fromEnvironment();
 
   static final RegExp _sixDigits = new RegExp(r'^\d{6}$');
 
   final AppRouterState _router;
   final SessionRepository _session;
+  final TurnstileConfig _turnstileConfig;
 
   String _email = '';
   String _password = '';
   String _code = '';
   bool _submitting = false;
+  Uri? _botChallengeUri;
   String? _error;
   TwoFactorChallenge? _challenge;
   DateTime? _challengeExpiresAt;
 
   bool get submitting => _submitting;
+  bool get awaitingBotChallenge => _botChallengeUri != null;
+  Uri? get botChallengeUri => _botChallengeUri;
   String? get error => delayMessage ?? _error;
   bool get awaitingCode => _challenge != null;
 
@@ -34,8 +44,9 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
   void setPassword(String v) => _password = v;
   void setCode(String v) => _code = v.trim();
 
-  Future<void> submit() async {
-    if (_submitting || delayed) {
+  Future<void> submit({String? turnstileToken}) async {
+    final bool hasToken = turnstileToken != null && turnstileToken.isNotEmpty;
+    if (_submitting || delayed || (_botChallengeUri != null && !hasToken)) {
       return;
     }
 
@@ -47,12 +58,14 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
     }
 
     _submitting = true;
+    _botChallengeUri = null;
     _error = null;
     notifyListeners();
 
     final Result<LoginOutcome> res = await _session.login(
       email: _email,
       password: _password,
+      turnstileToken: turnstileToken,
     );
 
     switch (res) {
@@ -63,7 +76,7 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
       ):
         _askForCode(challenge);
       case Err<LoginOutcome>(:final Failure failure):
-        _refused(failure);
+        _refused(failure, submittedTurnstileToken: hasToken);
     }
   }
 
@@ -111,6 +124,27 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
 
   void navigateToRegister() => _router.push(const RegisterRoute());
 
+  void cancelBotChallenge() {
+    if (_botChallengeUri == null) {
+      return;
+    }
+
+    _botChallengeUri = null;
+    notifyListeners();
+  }
+
+  void failBotChallenge() {
+    if (_botChallengeUri == null) {
+      return;
+    }
+
+    _botChallengeUri = null;
+    _error = const BotChallengeRequiredFailure(
+      BotChallengeReason.failed,
+    ).message;
+    notifyListeners();
+  }
+
   void _askForCode(TwoFactorChallenge challenge) {
     _submitting = false;
     _challenge = challenge;
@@ -121,8 +155,23 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
     notifyListeners();
   }
 
-  void _refused(Failure f) {
+  void _refused(Failure f, {bool submittedTurnstileToken = false}) {
     _submitting = false;
+
+    if (f is BotChallengeRequiredFailure && !submittedTurnstileToken) {
+      final Uri? challengeUri = _turnstileConfig.resolveChallengeUri(
+        f.challengePath,
+      );
+      if (challengeUri != null) {
+        _botChallengeUri = challengeUri;
+        _error = null;
+      } else {
+        _error = const BotChallengeUnavailableFailure().message;
+      }
+      notifyListeners();
+
+      return;
+    }
 
     if (f is SignInDelayedFailure) {
       _error = null;

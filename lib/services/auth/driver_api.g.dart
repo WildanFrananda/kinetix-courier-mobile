@@ -23,13 +23,15 @@ class _DriverApi implements DriverApi {
   @override
   Future<dynamic> registerCourier(
     String proof,
-    RegisterCourierRequest body,
-  ) async {
+    RegisterCourierRequest body, [
+    String? turnstileToken,
+  ]) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{
       r'X-Kinetix-Client': 'courier-app',
       r'X-Firebase-AppCheck': proof,
+      r'X-Turnstile-Token': turnstileToken,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -50,12 +52,17 @@ class _DriverApi implements DriverApi {
   }
 
   @override
-  Future<dynamic> login(String proof, LoginRequest body) async {
+  Future<dynamic> login(
+    String proof,
+    LoginRequest body, [
+    String? turnstileToken,
+  ]) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{
       r'X-Kinetix-Client': 'courier-app',
       r'X-Firebase-AppCheck': proof,
+      r'X-Turnstile-Token': turnstileToken,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};

@@ -98,6 +98,7 @@ class SessionRepositoryImpl implements SessionRepository {
   Future<Result<LoginOutcome>> login({
     required String email,
     required String password,
+    String? turnstileToken,
   }) async {
     final Object? raw;
 
@@ -106,6 +107,7 @@ class SessionRepositoryImpl implements SessionRepository {
         (String proof) => _api.login(
           proof,
           new LoginRequest(email: email, password: password),
+          turnstileToken,
         ),
       );
     } on ClientProofUnavailableException {
@@ -202,6 +204,7 @@ class SessionRepositoryImpl implements SessionRepository {
     required String phone,
     required String vehiclePlate,
     required int capacityKg,
+    String? turnstileToken,
   }) async {
     final Object? raw;
 
@@ -217,6 +220,7 @@ class SessionRepositoryImpl implements SessionRepository {
             vehiclePlate: vehiclePlate,
             capacityKg: capacityKg,
           ),
+          turnstileToken,
         ),
       );
     } on ClientProofUnavailableException {
@@ -378,6 +382,20 @@ class SessionRepositoryImpl implements SessionRepository {
 
     if (IdentityError.outdatedClient(response)) {
       return const AppUpdateRequiredFailure();
+    }
+
+    final BotChallengeReason? botReason = IdentityError.botChallengeReasonOf(
+      response,
+    );
+    if (botReason != null) {
+      return new BotChallengeRequiredFailure(
+        botReason,
+        challengePath: IdentityError.botChallengeUrlOf(response),
+      );
+    }
+
+    if (IdentityError.isBotChallengeUnavailable(response)) {
+      return const BotChallengeUnavailableFailure();
     }
 
     return null;

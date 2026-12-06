@@ -46,6 +46,8 @@ abstract final class AppConfig {
 
   static const String clientProofHeader = 'X-Firebase-AppCheck';
 
+  static const String turnstileHeader = 'X-Turnstile-Token';
+
   static const String authPath = '/api/v1/auth';
 
   static const String sealPath = '/api/v1/seal';
