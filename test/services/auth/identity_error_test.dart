@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/auth/identity_error.dart';
@@ -130,4 +131,37 @@ void main() {
       expect(IdentityError.challengeExhausted(wrong), isFalse);
     },
   );
+
+  test('403 bot challenge and 503 unavailable codes are classified', () async {
+    final Response<dynamic>? requiredResp = await _refusal(403, <String, dynamic>{
+      'error': 'BOT_CHALLENGE_REQUIRED',
+      'message': 'verify',
+      'challengeUrl': '/api/v1/edge/turnstile/challenge',
+    });
+    final Response<dynamic>? failedResp = await _refusal(403, <String, dynamic>{
+      'error': 'BOT_CHALLENGE_FAILED',
+      'message': 'retry',
+    });
+    final Response<dynamic>? unavailableResp = await _refusal(
+      503,
+      <String, dynamic>{
+        'error': 'BOT_CHALLENGE_UNAVAILABLE',
+        'message': 'unavailable',
+      },
+    );
+
+    expect(
+      IdentityError.botChallengeReasonOf(requiredResp),
+      BotChallengeReason.required,
+    );
+    expect(
+      IdentityError.botChallengeUrlOf(requiredResp),
+      '/api/v1/edge/turnstile/challenge',
+    );
+    expect(
+      IdentityError.botChallengeReasonOf(failedResp),
+      BotChallengeReason.failed,
+    );
+    expect(IdentityError.isBotChallengeUnavailable(unavailableResp), isTrue);
+  });
 }

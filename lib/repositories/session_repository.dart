@@ -10,6 +10,7 @@ abstract interface class SessionRepository {
   Future<Result<LoginOutcome>> login({
     required String email,
     required String password,
+    String? turnstileToken,
   });
 
   Future<Result<DriverSession>> verifySecondFactor({
@@ -24,6 +25,7 @@ abstract interface class SessionRepository {
     required String phone,
     required String vehiclePlate,
     required int capacityKg,
+    String? turnstileToken,
   });
 
   Future<void> logout();

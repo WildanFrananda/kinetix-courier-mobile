@@ -36,6 +36,7 @@ void main() {
     when(() => vm.submit()).thenAnswer((_) async {});
     when(() => vm.submitCode()).thenAnswer((_) async {});
     when(() => vm.awaitingCode).thenReturn(false);
+    when(() => vm.awaitingBotChallenge).thenReturn(false);
     when(() => vm.delayed).thenReturn(false);
   });
 

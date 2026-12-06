@@ -1,3 +1,5 @@
+import 'package:kinetix_courier/core/bot_challenge_reason.dart';
+
 sealed class Failure {
   const Failure();
 
@@ -117,6 +119,28 @@ class UntrustedClientFailure extends Failure {
   final String message;
 }
 
+class BotChallengeRequiredFailure extends Failure {
+  const BotChallengeRequiredFailure(this.reason, {this.challengePath});
+
+  final BotChallengeReason reason;
+  final String? challengePath;
+
+  @override
+  String get message => switch (reason) {
+    BotChallengeReason.required =>
+      'Please complete the security check to continue.',
+    BotChallengeReason.failed =>
+      'Security verification failed. Please try again.',
+  };
+}
+
+class BotChallengeUnavailableFailure extends Failure {
+  const BotChallengeUnavailableFailure();
+
+  @override
+  String get message => 'Security verification is unavailable in this build.';
+}
+
 class SignInDelayedFailure extends Failure {
   const SignInDelayedFailure(this.wait);
 
@@ -190,6 +214,9 @@ class CredentialFailure extends Failure {
     'insecure_answer':
         'That request does not say where to send the answer safely.',
     'holder_failed': 'The credential could not be shown. Try again.',
+    'storage_failed':
+        'This phone could not keep what seal sent. Open the credential '
+        'screen again.',
   };
 
   final String reason;

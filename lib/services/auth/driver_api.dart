@@ -13,15 +13,17 @@ abstract class DriverApi {
   @Headers(<String, dynamic>{AppConfig.clientHeader: AppConfig.clientName})
   Future<dynamic> registerCourier(
     @Header(AppConfig.clientProofHeader) String proof,
-    @Body() RegisterCourierRequest body,
-  );
+    @Body() RegisterCourierRequest body, [
+    @Header(AppConfig.turnstileHeader) String? turnstileToken,
+  ]);
 
   @POST('${AppConfig.authPath}/login')
   @Headers(<String, dynamic>{AppConfig.clientHeader: AppConfig.clientName})
   Future<dynamic> login(
     @Header(AppConfig.clientProofHeader) String proof,
-    @Body() LoginRequest body,
-  );
+    @Body() LoginRequest body, [
+    @Header(AppConfig.turnstileHeader) String? turnstileToken,
+  ]);
 
   @POST('${AppConfig.authPath}/2fa/verify')
   @Headers(<String, dynamic>{AppConfig.clientHeader: AppConfig.clientName})

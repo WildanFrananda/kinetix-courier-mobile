@@ -46,6 +46,8 @@ abstract final class AppConfig {
 
   static const String clientProofHeader = 'X-Firebase-AppCheck';
 
+  static const String turnstileHeader = 'X-Turnstile-Token';
+
   static const String authPath = '/api/v1/auth';
 
   static const String sealPath = '/api/v1/seal';
@@ -54,7 +56,5 @@ abstract final class AppConfig {
 
   static const String matchingPath = '/api/v1/matching';
 
-  static const String driverSocketPath = '/ws/v1/matching/driver';
-
-  static const String socketProtocolVersion = '2.0.0';
+  static const String driverSocketPath = '/ws/v1/events';
 }
