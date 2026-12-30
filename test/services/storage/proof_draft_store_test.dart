@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:kinetix_courier/models/delivery_proof_draft.dart';
-import 'package:kinetix_courier/models/ids.dart';
+import 'package:kinetix_courier/models/order/delivery_proof_draft.dart';
+import 'package:kinetix_courier/models/common/ids.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
 
 void main() {

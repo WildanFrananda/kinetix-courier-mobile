@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
-import 'package:kinetix_courier/maps/maps_launcher.dart';
+import 'package:kinetix_courier/services/device/maps_launcher.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/order_repository.dart';
+import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/state/state.dart';
-import 'package:kinetix_courier/viewmodels/order_view_model.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockOrders extends Mock implements OrderRepository {}

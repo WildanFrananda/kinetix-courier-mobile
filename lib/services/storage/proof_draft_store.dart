@@ -2,9 +2,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kinetix_courier/core/app_logger.dart';
-import 'package:kinetix_courier/models/delivery_proof_draft.dart';
-import 'package:kinetix_courier/models/ids.dart';
+import 'package:kinetix_courier/core/logging/app_logger.dart';
+import 'package:kinetix_courier/models/order/delivery_proof_draft.dart';
+import 'package:kinetix_courier/models/common/ids.dart';
 import 'package:kinetix_courier/services/storage/hive_init.dart';
 
 typedef ProofDraftBoxOpener = Future<Box<Map<dynamic, dynamic>>> Function();

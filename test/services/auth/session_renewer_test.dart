@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_source.dart';
@@ -187,8 +188,10 @@ void main() {
         final Result<DriverSession> res = await sut.renew();
 
         final Failure failure = (res as Err<DriverSession>).failure;
-        expect(failure, isA<AuthFailure>());
-        expect(failure.message, contains('Sign in again'));
+        expect(
+          failure,
+          const AuthFailure(reason: AuthFailureReason.renewalLost),
+        );
         verify(() => store.clear()).called(1);
       },
     );
@@ -300,9 +303,7 @@ void main() {
       final Result<DriverSession> res = await sut.renew();
 
       final Failure failure = (res as Err<DriverSession>).failure;
-      expect(failure, isA<AuthFailure>());
-      expect(failure.message, contains('Sign in again'));
-      expect(failure.message, isNot(contains('Google Play')));
+      expect(failure, const AuthFailure(reason: AuthFailureReason.otherClient));
       verify(() => api.refresh(any(), any())).called(1);
       expect(proofs.fresh, 0);
       verify(() => store.clear()).called(1);

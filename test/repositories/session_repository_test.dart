@@ -2,8 +2,9 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/session_repository_impl.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository_impl.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_source.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
@@ -11,7 +12,7 @@ import 'package:kinetix_courier/services/auth/fleet_standing.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/seal/holder_vault.dart';
-import 'package:kinetix_courier/state/login_outcome.dart';
+import 'package:kinetix_courier/state/auth/login_outcome.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockApi extends Mock implements DriverApi {}
@@ -379,8 +380,10 @@ void main() {
 
       final Failure f = failureOf(await login());
 
-      expect(f, isA<AuthFailure>());
-      expect(f.message, contains('email or password'));
+      expect(
+        f,
+        const AuthFailure(reason: AuthFailureReason.invalidCredentials),
+      );
     });
 
     test('503 says sign-in is unavailable, not how to register', () async {
@@ -390,15 +393,21 @@ void main() {
 
       final Failure f = failureOf(await login());
 
-      expect(f, isA<ServiceUnavailableFailure>());
-      expect(f.message, contains('Signing in'));
-      expect(f.message, isNot(contains('submit the same details')));
+      expect(
+        f,
+        const ServiceUnavailableFailure(
+          reason: ServiceUnavailableReason.signIn,
+        ),
+      );
     });
 
     test('429 with no stated wait asks the courier to wait', () async {
       when(() => api.login(any(), any())).thenThrow(dioWith(429));
 
-      expect(failureOf(await login()).message, contains('Wait a minute'));
+      expect(
+        failureOf(await login()),
+        const RefusedFailure(reason: RefusedReason.tooManyAttempts),
+      );
     });
 
     test(
@@ -408,10 +417,8 @@ void main() {
 
         final Failure f = failureOf(await login());
 
-        expect(f, isA<SignInDelayedFailure>());
-        expect((f as SignInDelayedFailure).wait, const Duration(seconds: 8));
-        expect(f.message, 'Too many sign-in attempts. Try again in 8 seconds.');
-        expect(f.message, isNot(contains('password')));
+        expect(f, const SignInDelayedFailure(Duration(seconds: 8)));
+        expect((f as SignInDelayedFailure).waitSeconds, 8);
         verify(() => api.login(any(), any())).called(1);
         verifyNever(() => store.save(any(), any()));
         verifyNever(() => store.clear());
@@ -453,22 +460,27 @@ void main() {
         final Failure f = failureOf(await login());
 
         expect(f, isA<AdminAccountFailure>());
-        expect(f.message, contains('courier'));
         verifyNever(() => store.save(any(), any()));
         verifyNever(() => fleet.check(any()));
         verifyNever(() => api.logout(any(), any()));
       },
     );
 
-    test("400 shows identity's validation messages", () async {
-      when(() => api.login(any(), any())).thenThrow(
-        dioWith(400, <String, dynamic>{
-          'message': <String>['email must be an email'],
-        }),
-      );
+    test(
+      '400 maps to checkCredentials refusal without leaking prose',
+      () async {
+        when(() => api.login(any(), any())).thenThrow(
+          dioWith(400, <String, dynamic>{
+            'message': <String>['email must be an email'],
+          }),
+        );
 
-      expect(failureOf(await login()).message, 'email must be an email');
-    });
+        expect(
+          failureOf(await login()),
+          const RefusedFailure(reason: RefusedReason.checkCredentials),
+        );
+      },
+    );
 
     test('unexpected error maps to NetworkFailure', () async {
       when(() => api.login(any(), any())).thenThrow(new Exception('boom'));
@@ -536,8 +548,7 @@ void main() {
       );
 
       final Failure f = failureOf(res);
-      expect(f, isA<RefusedFailure>());
-      expect(f.message, 'That code is not valid');
+      expect(f, const RefusedFailure(reason: RefusedReason.wrongTwoFactorCode));
       verifyNever(() => store.save(any(), any()));
     });
 
@@ -557,9 +568,10 @@ void main() {
           await sut.verifySecondFactor(challenge: challenge, code: '123456'),
         );
 
-        expect(f, isA<ChallengeSpentFailure>());
-        expect(f.message, contains('Too many wrong codes'));
-        expect(f.message, contains('password'));
+        expect(
+          f,
+          const ChallengeSpentFailure(reason: ChallengeSpentReason.exhausted),
+        );
         verify(() => api.verifyTwoFactor(any(), any())).called(1);
         verifyNever(() => store.save(any(), any()));
       },
@@ -583,8 +595,10 @@ void main() {
           await sut.verifySecondFactor(challenge: challenge, code: '123456'),
         );
 
-        expect(f, isA<ChallengeSpentFailure>());
-        expect(f.message, contains('password'));
+        expect(
+          f,
+          const ChallengeSpentFailure(reason: ChallengeSpentReason.spent),
+        );
       });
     }
 
@@ -629,7 +643,9 @@ void main() {
     final Map<String, Failure> refusals = <String, Failure>{
       'an unfinished registration': const RegistrationIncompleteFailure(),
       'a refused session': const AuthFailure(),
-      'a fleet that cannot be asked': const ServiceUnavailableFailure('down'),
+      'a fleet that cannot be asked': const ServiceUnavailableFailure(
+        reason: ServiceUnavailableReason.fleet,
+      ),
       'no answer': const NetworkFailure(),
     };
 
@@ -728,7 +744,7 @@ void main() {
       expect(sent.capacityKg, 150);
     });
 
-    test('409 carries the reason the server gave', () async {
+    test('409 maps to emailAlreadyExists refusal', () async {
       when(() => api.registerCourier(any(), any())).thenThrow(
         dioWith(409, <String, dynamic>{
           'message': 'An account with that email address already exists',
@@ -736,12 +752,11 @@ void main() {
       );
 
       final Failure f = failureOf(await register());
-      expect(f, isA<RefusedFailure>());
-      expect(f.message, contains('already exists'));
+      expect(f, const RefusedFailure(reason: RefusedReason.emailAlreadyExists));
     });
 
     test(
-      'a 400 after the account was made says to submit again with the same email and password',
+      'a 400 after the account was made preserves errorCode as RefusedFailure',
       () async {
         when(() => api.registerCourier(any(), any())).thenThrow(
           dioWith(400, <String, dynamic>{
@@ -755,12 +770,17 @@ void main() {
         );
 
         final Failure f = failureOf(await register());
-        expect(f, isA<RefusedFailure>());
-        expect(f.message, contains('same email and password'));
+        expect(
+          f,
+          const RefusedFailure(
+            reason: RefusedReason.checkRegistrationDetails,
+            errorCode: 'INVALID_VEHICLE_PLATE',
+          ),
+        );
       },
     );
 
-    test("a validation 400 shows each of identity's messages", () async {
+    test('a validation 400 maps to checkRegistrationDetails refusal', () async {
       when(() => api.registerCourier(any(), any())).thenThrow(
         dioWith(400, <String, dynamic>{
           'message': <String>[
@@ -770,9 +790,10 @@ void main() {
         }),
       );
 
-      final String message = failureOf(await register()).message;
-      expect(message, contains('72 bytes'));
-      expect(message, contains('8 to 15 digits'));
+      expect(
+        failureOf(await register()),
+        const RefusedFailure(reason: RefusedReason.checkRegistrationDetails),
+      );
     });
 
     test('503 tells the driver to submit the same details again', () async {
@@ -787,14 +808,23 @@ void main() {
       );
 
       final Failure f = failureOf(await register());
-      expect(f, isA<ServiceUnavailableFailure>());
-      expect(f.message, contains('again'));
+      expect(
+        f,
+        const ServiceUnavailableFailure(
+          reason: ServiceUnavailableReason.registration,
+        ),
+      );
     });
 
-    test('503 with no body still says something actionable', () async {
+    test('503 with no body still maps to registration unavailable', () async {
       when(() => api.registerCourier(any(), any())).thenThrow(dioWith(503));
 
-      expect(failureOf(await register()).message, contains('again'));
+      expect(
+        failureOf(await register()),
+        const ServiceUnavailableFailure(
+          reason: ServiceUnavailableReason.registration,
+        ),
+      );
     });
 
     test(
@@ -828,8 +858,12 @@ void main() {
 
         final Failure f = failureOf(await register());
 
-        expect(f, isNot(isA<NetworkFailure>()));
-        expect(f.message, contains('sign in'));
+        expect(
+          f,
+          const UnreadableAnswerFailure(
+            source: UnreadableAnswerSource.identityRegistration,
+          ),
+        );
         verifyNever(() => store.save(any(), any()));
       },
     );
@@ -845,8 +879,12 @@ void main() {
           await sut.verifySecondFactor(challenge: challenge, code: '123456'),
         );
 
-        expect(f, isNot(isA<NetworkFailure>()));
-        expect(f.message, contains('Sign in again'));
+        expect(
+          f,
+          const UnreadableAnswerFailure(
+            source: UnreadableAnswerSource.identitySession,
+          ),
+        );
       },
     );
   });
@@ -896,8 +934,7 @@ void main() {
 
         final Failure f = failureOf(await login());
 
-        expect(f, isA<UntrustedClientFailure>());
-        expect(f.message, isNot(contains('password')));
+        expect(f, const UntrustedClientFailure());
         verify(() => api.login(any(), any())).called(2);
       },
     );
@@ -1037,37 +1074,40 @@ void main() {
       verify(() => store.clear()).called(1);
     });
 
-    test('login maps 403 BOT_CHALLENGE_REQUIRED and forwards token on retry', () async {
-      when(() => api.login(any(), any(), null)).thenThrow(
-        dioWith(403, <String, dynamic>{
-          'error': 'BOT_CHALLENGE_REQUIRED',
-          'message': 'verify',
-        }),
-      );
-      when(
-        () => api.login(any(), any(), 'cf-tok'),
-      ).thenAnswer((_) async => sessionJson);
+    test(
+      'login maps 403 BOT_CHALLENGE_REQUIRED and forwards token on retry',
+      () async {
+        when(() => api.login(any(), any(), null)).thenThrow(
+          dioWith(403, <String, dynamic>{
+            'error': 'BOT_CHALLENGE_REQUIRED',
+            'message': 'verify',
+          }),
+        );
+        when(
+          () => api.login(any(), any(), 'cf-tok'),
+        ).thenAnswer((_) async => sessionJson);
 
-      final Result<LoginOutcome> challenge = await sut.login(
-        email: 'driver@kinetix.test',
-        password: 'fixture-password-not-real',
-      );
-      expect(
-        challenge,
-        isA<Err<LoginOutcome>>().having(
-          (Err<LoginOutcome> e) => e.failure,
-          'failure',
-          isA<BotChallengeRequiredFailure>(),
-        ),
-      );
+        final Result<LoginOutcome> challenge = await sut.login(
+          email: 'driver@kinetix.test',
+          password: 'fixture-password-not-real',
+        );
+        expect(
+          challenge,
+          isA<Err<LoginOutcome>>().having(
+            (Err<LoginOutcome> e) => e.failure,
+            'failure',
+            isA<BotChallengeRequiredFailure>(),
+          ),
+        );
 
-      final Result<LoginOutcome> retried = await sut.login(
-        email: 'driver@kinetix.test',
-        password: 'fixture-password-not-real',
-        turnstileToken: 'cf-tok',
-      );
-      expect(retried, isA<Ok<LoginOutcome>>());
-      verify(() => api.login(any(), any(), 'cf-tok')).called(1);
-    });
+        final Result<LoginOutcome> retried = await sut.login(
+          email: 'driver@kinetix.test',
+          password: 'fixture-password-not-real',
+          turnstileToken: 'cf-tok',
+        );
+        expect(retried, isA<Ok<LoginOutcome>>());
+        verify(() => api.login(any(), any(), 'cf-tok')).called(1);
+      },
+    );
   });
 }

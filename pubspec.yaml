@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   cupertino_icons: ^1.0.8
 
   provider: ^6.1.5
@@ -55,3 +58,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/plus_jakarta_sans_regular.ttf
+          weight: 400
+        - asset: assets/fonts/plus_jakarta_sans_medium.ttf
+          weight: 500
+        - asset: assets/fonts/plus_jakarta_sans_semibold.ttf
+          weight: 600
+        - asset: assets/fonts/plus_jakarta_sans_bold.ttf
+          weight: 700

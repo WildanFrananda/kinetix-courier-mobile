@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:kinetix_courier/services/auth/turnstile_message_parser.dart';
+import 'package:kinetix_courier/core/auth/turnstile_message_parser.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 sealed class TurnstileDialogResult {
@@ -162,6 +163,7 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final Size screen = MediaQuery.sizeOf(context);
     final double dialogWidth = min(
       screen.width - 48,
@@ -173,19 +175,19 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
     ).clamp(140.0, 220.0).toDouble();
 
     return AlertDialog(
-      title: const Text('Security Verification'),
+      title: Text(l10n.turnstileDialogTitle),
       content: SizedBox(
         width: dialogWidth,
         height: dialogHeight,
         child: Semantics(
-          label: 'Security verification challenge',
+          label: l10n.turnstileChallengeSemantics,
           child: WebViewWidget(controller: _controller),
         ),
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => _finish(widget.onCancel),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
       ],
     );

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/state/state.dart';
-import 'package:kinetix_courier/ui/screens/order_screen.dart';
-import 'package:kinetix_courier/viewmodels/order_view_model.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
@@ -30,6 +31,8 @@ Order _order(OrderStatus status) => new Order(
 Future<void> _pump(WidgetTester tester, OrderViewModel vm, Order order) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(splashFactory: InkRipple.splashFactory),
       home: ChangeNotifierProvider<OrderViewModel>.value(
         value: vm,

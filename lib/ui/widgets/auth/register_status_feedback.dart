@@ -1,25 +1,27 @@
-part of '../../screens/register_screen.dart';
+part of '../../screens/auth/register_screen.dart';
 
 class _RegisterStatusFeedback extends StatelessWidget {
   const _RegisterStatusFeedback({
     required this.staticError,
-    required this.successMessage,
+    required this.submitted,
   });
 
-  final String? staticError;
-  final String? successMessage;
+  final Failure? staticError;
+  final bool submitted;
 
   @override
   Widget build(BuildContext context) {
-    final String? delayMessage = context.select<RegisterViewModel, String?>(
-      (RegisterViewModel vm) => vm.delayMessage,
-    );
+    final AppLocalizations l10n = context.l10n;
+    final SignInDelayedFailure? delayFailure = context
+        .select<RegisterViewModel, SignInDelayedFailure?>(
+          (RegisterViewModel vm) => vm.delayFailure,
+        );
 
-    if (delayMessage != null) {
+    if (delayFailure != null) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: StatusBanner(
-          message: delayMessage,
+          message: FailureMessageMapper.resolve(l10n, delayFailure),
           tone: StatusBannerTone.warning,
           liveRegion: false,
         ),
@@ -29,15 +31,18 @@ class _RegisterStatusFeedback extends StatelessWidget {
     if (staticError != null) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: StatusBanner(message: staticError!, liveRegion: true),
+        child: StatusBanner(
+          message: FailureMessageMapper.resolve(l10n, staticError!),
+          liveRegion: true,
+        ),
       );
     }
 
-    if (successMessage != null) {
+    if (submitted) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: StatusBanner(
-          message: successMessage!,
+          message: l10n.registerSubmittedSuccess,
           tone: StatusBannerTone.success,
           liveRegion: true,
         ),

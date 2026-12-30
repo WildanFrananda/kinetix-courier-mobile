@@ -2,32 +2,34 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/connection_repository.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
-import 'package:kinetix_courier/ui/screens/credential_screen.dart';
-import 'package:kinetix_courier/ui/screens/login_screen.dart';
-import 'package:kinetix_courier/ui/screens/order_screen.dart';
-import 'package:kinetix_courier/ui/screens/pending_approval_screen.dart';
-import 'package:kinetix_courier/ui/screens/present_screen.dart';
-import 'package:kinetix_courier/ui/screens/register_screen.dart';
-import 'package:kinetix_courier/ui/screens/tracking_screen.dart';
-import 'package:kinetix_courier/ui/screens/update_required_screen.dart';
-import 'package:kinetix_courier/ui/theme/app_theme.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
+import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
+import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/register_screen.dart';
+import 'package:kinetix_courier/ui/screens/tracking/tracking_screen.dart';
+import 'package:kinetix_courier/ui/screens/root/update_required_screen.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/order/signature_pad_dialog.dart';
-import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
-import 'package:kinetix_courier/viewmodels/login_view_model.dart';
-import 'package:kinetix_courier/viewmodels/order_view_model.dart';
-import 'package:kinetix_courier/viewmodels/pending_approval_view_model.dart';
-import 'package:kinetix_courier/viewmodels/present_view_model.dart';
-import 'package:kinetix_courier/viewmodels/register_view_model.dart';
-import 'package:kinetix_courier/viewmodels/tracking_view_model.dart';
-import 'package:kinetix_courier/viewmodels/update_required_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
+import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/update_required_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
@@ -131,6 +133,7 @@ Future<void> _pumpAdaptive(
   Size size = const Size(412, 915),
   double textScale = 1.0,
   ThemeData? theme,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -141,7 +144,10 @@ Future<void> _pumpAdaptive(
 
   await tester.pumpWidget(
     MaterialApp(
-      theme: theme ?? AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: theme ?? KinetixTheme.light(),
       home: MediaQuery(
         data: MediaQueryData(
           size: size,
@@ -175,9 +181,11 @@ void main() {
       when(() => vm.email).thenReturn('');
       when(() => vm.password).thenReturn('');
       when(() => vm.delayed).thenReturn(false);
-      when(() => vm.delayMessage).thenReturn(null);
+      when(() => vm.delayFailure).thenReturn(null);
       when(() => vm.state).thenReturn(
-        const LoginCredentials(error: 'The email or password is not correct.'),
+        const LoginCredentials(
+          error: AuthFailure(reason: AuthFailureReason.invalidCredentials),
+        ),
       );
 
       final Widget widget = ChangeNotifierProvider<LoginViewModel>.value(
@@ -191,6 +199,10 @@ void main() {
 
       await _pumpAdaptive(tester, widget, textScale: 2.0);
       expect(tester.takeException(), isNull);
+
+      await _pumpAdaptive(tester, widget, locale: const Locale('id'));
+      expect(find.text('Masuk Kurir'), findsOneWidget);
+      expect(find.text('Email atau kata sandi tidak benar.'), findsOneWidget);
     });
 
     testWidgets('RegisterScreen meets a11y guidelines and fits landscape', (
@@ -198,10 +210,12 @@ void main() {
     ) async {
       final _MockRegisterVm vm = new _MockRegisterVm();
       when(() => vm.delayed).thenReturn(false);
-      when(() => vm.delayMessage).thenReturn(null);
-      when(
-        () => vm.state,
-      ).thenReturn(const RegisterEditing(error: 'All fields are required'));
+      when(() => vm.delayFailure).thenReturn(null);
+      when(() => vm.state).thenReturn(
+        const RegisterEditing(
+          error: ValidationFailure(ValidationReason.allFieldsRequired),
+        ),
+      );
 
       final Widget widget = ChangeNotifierProvider<RegisterViewModel>.value(
         value: vm,
@@ -277,9 +291,11 @@ void main() {
       'PendingApprovalScreen, UpdateRequiredScreen, CredentialScreen, and PresentScreen meet a11y guidelines',
       (WidgetTester tester) async {
         final _MockPendingVm pendingVm = new _MockPendingVm();
-        when(
-          () => pendingVm.state,
-        ).thenReturn(const ApprovalCheckFailed('Fleet unreachable'));
+        when(() => pendingVm.state).thenReturn(
+          const ApprovalCheckFailed(
+            ServiceUnavailableFailure(reason: ServiceUnavailableReason.fleet),
+          ),
+        );
         await _pumpAdaptive(
           tester,
           ChangeNotifierProvider<PendingApprovalViewModel>.value(
@@ -382,7 +398,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: KinetixTheme.light(),
           home: Builder(
             builder: (BuildContext context) {
               return Scaffold(

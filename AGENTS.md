@@ -1,239 +1,163 @@
-# AGENTS.md — Enterprise Flutter Architecture
+# AGENTS.md — Kinetix Courier Mobile Application (`kinetix-courier-mobile`)
 
-These instructions MUST be followed by the AI assistant (Agents) when interacting with this project or generating new Flutter code.
+This file is the single source of truth for the system design, architectural contract, coding standards, automated gates, design system, localization contract, and operational decisions of **`kinetix-courier-mobile`** (`com.kinetix.courier` on Android & iOS). `CLAUDE.md` is a pointer to this file.
+
+---
 
 ## 1. Context & Architecture Goal
 
-This project uses a **custom Enterprise Flutter Architecture**, optimized for Mobile (iOS/Android) and focused on:
+This project uses an **Enterprise Flutter MVVM Architecture** aligned with `kinetix-android`, optimized for Mobile (iOS/Android) and focused on:
 
-- Strict **Type-Safety**
-- **Separation of Concerns (SoC)**
-- Minimizing boilerplate
+- Strict **Type-Safety** (`strict-casts`, `strict-inference`, `strict-raw-types`, Dart 3 `sealed` classes, extension-type IDs)
+- **Feature-grouped layered Separation of Concerns (Option A)** enforced automatically by `test/architecture/architecture_and_layout_gate_test.dart`
+- **Kinetix Brand Identity** matching `kinetix-docs` & `kinetix-android` (Warm Dark `#131210` / Warm Light `#F7F5F0`, Terracotta `#F0742F` / `#C2410C`, bundled **Plus Jakarta Sans** typography)
+- **Full EN/ID Localization** via Flutter `gen-l10n` ARB bundles (`lib/l10n/app_{en,id}.arb`) and centralized `FailureMessageMapper`
 
 ### Core Paradigms
 
 | Aspect | Choice |
 |---|---|
+| Toolchain | FVM (`fvm flutter ...`, `fvm dart ...`) |
 | Navigation | Mobile-first Declarative Navigator 2.0 (`Navigator(pages: [...])`) — **NOT** `MaterialApp.router` or `go_router` |
-| Routing Definition | Dart 3 `sealed classes` for 100% type-safe route definitions |
+| Routing Definition | Dart 3 `sealed class AppRoute` in `lib/routes/app_route.dart` |
 | Architecture Pattern | MVVM (Model-View-ViewModel) |
 | Dependency Injection | `get_it` + `injectable` |
-| State Management (UI/ViewModel) | `provider` (`context.watch` / `context.read`) |
+| State Management (UI/ViewModel) | `provider` (`context.select` / `context.read`) |
 | State Management (Navigation) | Centralized `ChangeNotifier` (`AppRouterState`) acting as a Singleton router |
-| Data Modeling | `freezed` for immutable, type-safe data classes |
-| Data Access | `Repository` per aggregate, sitting over `Service`s — **NO UseCase / Interactor layer** |
-| Cross-cutting reuse | `mixin`s for shared behavior, `extension`s for ergonomic helpers (see §5) |
+| Data Modeling & Wire DTOs | `freezed` + `json_serializable`, with wire payloads in `lib/dto/` and domain models in `lib/models/` |
+| Code Generation Output | Isolated in `lib/generated/` (`build.yaml` `build_extensions` + `l10n.yaml` `output-dir`); only `lib/di/injection.config.dart` remains beside `lib/di/injection.dart` |
+| Data Access | `Repository` (`abstract interface class` + `*Impl`) per aggregate over `Service`s — **NO UseCase layer** |
+| Cross-cutting Reuse | `mixin`s (`lib/mixins/`) and pure stateless `extension`s (`lib/extensions/`) |
 
-### Layered flow
+### Layered Flow & Allowed Import Direction (Enforced by Gate)
 
 ```
-UI (StatelessWidget)
-  └─ watch ─▶ ViewModel (ChangeNotifier, @injectable)
-                 └─ calls ─▶ Repository (@injectable)      ◀── domain-typed boundary
-                                └─ uses ─▶ Service (@injectable)  ◀── raw I/O (WS, REST, storage, GPS)
+UI (lib/ui/)
+  └─ select/read ─▶ ViewModel (lib/viewmodels/<feature>/)
+                       └─ calls ─▶ Repository (lib/repositories/<feature>/)   ◀── domain boundary
+                                      └─ uses ─▶ Service (lib/services/<feature>/) ◀── raw I/O
+                                                    └─ parses ─▶ DTO (lib/dto/<feature>/)
 ```
 
-A ViewModel talks to **Repositories** for domain data and to **Services** only for
-imperative, non-data concerns (e.g. starting the GPS stream). There is **no
-UseCase layer**: any orchestration a UseCase would hold lives in the Repository
-(if it is data-shaped) or the ViewModel (if it is view-shaped).
+- `core/` → `core/` only
+- `models/` → `models/`, `core/`
+- `dto/` → `dto/`, `models/`, `core/`
+- `mixins/` → `mixins/`, `core/`
+- `extensions/` → `extensions/`, `models/`, `core/`
+- `services/` → `services/`, `dto/`, `models/`, `core/`, `mixins/`
+- `repositories/` → `repositories/`, `services/`, `dto/`, `models/`, `state/`, `core/`, `mixins/`
+- `state/` → `state/`, `models/`, `core/`
+- `viewmodels/` → `viewmodels/`, `repositories/`, `services/`, `state/`, `routes/`, `models/`, `core/`, `mixins/`
+- `ui/` → `ui/`, `viewmodels/`, `state/`, `routes/`, `models/`, `core/`, `extensions/`, `generated/` (`lib/ui/app.dart` is the sole composition host allowed to import `di/`)
 
-## 2. Required Packages
+### Directory Layout
 
-Ensure the following packages are included in `pubspec.yaml` when setting up or updating the project:
-
-```yaml
-dependencies:
-  flutter:
-    sdk: flutter
-  provider: ^6.1.2              # UI State Management
-  get_it: ^7.7.0                # Service Locator
-  injectable: ^2.4.1            # DI Code Generator
-  freezed_annotation: ^2.4.1    # Model Code Generator
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  build_runner: ^2.4.9           # Task runner for code generation
-  injectable_generator: ^2.6.1   # Generates DI config
-  freezed: ^2.5.2                 # Generates immutable classes
+```text
+lib/
+├── main.dart
+├── core/
+│   ├── auth/                # Pure bridge/URL parsers (TurnstileMessageParser)
+│   ├── config/              # AppConfig, AppConfigCheck, AppCheckMode, TurnstileConfig
+│   ├── failure/             # Sealed Failure + 1-class-per-file part files (ZERO display prose)
+│   ├── logging/             # AppLogger
+│   ├── result/              # Sealed Result<T> (Ok / Err / Unit)
+│   └── core.dart            # Layer barrel
+├── di/                      # get_it / injectable setup + RegisterModule
+├── dto/
+│   ├── auth/                # Identity/matching wire request & response DTOs
+│   ├── order/               # PodUpload wire DTO
+│   └── dto.dart
+├── extensions/              # Pure non-locale display/format helpers
+├── generated/               # ALL build_runner (*.freezed.dart, *.g.dart) & gen-l10n outputs
+├── l10n/                    # app_en.arb (template) & app_id.arb (100% key/placeholder parity)
+├── mixins/                  # RetryMixin, SafeNotifyMixin, SignInDelayMixin
+├── models/
+│   ├── auth/                # DriverSession, DriverProfile, DriverAvailability, TwoFactorChallenge
+│   ├── common/              # Extension-type IDs (CourierPrincipalId, OrderId), LatLng, enums, converters
+│   ├── credential/          # CourierCredential, CredentialPlacement, CredentialStanding, PresentationOffer, PresentedAnswer
+│   ├── order/               # Order, CourierDispatchPage, DeliveryProofDraft
+│   ├── tracking/            # TelemetryPing
+│   └── models.dart
+├── repositories/
+│   ├── auth/                # SessionRepository / Impl
+│   ├── credential/          # CredentialRepository / Impl
+│   ├── order/               # OrderRepository / Impl
+│   └── tracking/            # ConnectionRepository / Impl, DutyRepository / Impl
+├── routes/                  # AppRoute, AppRouterState, AppRouteMapper
+├── services/                # attestation/, auth/, channel/, device/, location/, offline/, seal/, storage/
+├── state/                   # auth/, credential/, order/, tracking/ sealed UI/domain states
+├── ui/
+│   ├── app.dart             # KinetixCourierApp (uses AppRootViewModel)
+│   ├── config_error_app.dart
+│   ├── l10n/                # context.l10n, FailureMessageMapper, localized display extensions
+│   ├── screens/             # root/, auth/, tracking/, order/, credential/
+│   ├── theme/               # KinetixPalette, KinetixTypography, KinetixShapes, KinetixSemanticColors, KinetixTheme
+│   └── widgets/             # Reusable widgets + private screen part-of files under <feature>/
+└── viewmodels/              # root/, auth/, tracking/, order/, credential/
 ```
 
-> **Note:** Always use the latest stable versions compatible with the current Dart SDK.
+---
 
-## 3. Strict Coding Rules & Workflows
+## 2. Strict Coding Rules
 
-When asked to generate new features, screens, or logic, follow this sequence and structural rules.
+1. **DTOs vs Domain Models**: Wire JSON request/response envelopes live in `lib/dto/<feature>/`; pure domain entities live in `lib/models/<feature>/`. Both use `@freezed` and emit generated outputs into `lib/generated/` via `build.yaml`.
+2. **Routing**: NEVER use string-based routing (`Navigator.pushNamed`) or `Navigator.of(context).push(...)` inside `lib/ui/screens/`. Define routes as subclasses of `sealed class AppRoute` and map them in `AppRouteMapper.toPage()`.
+3. **ViewModels**: Extend `ChangeNotifier`, annotate `@injectable`, use `SafeNotifyMixin`, never import `flutter/material.dart`, `flutter/widgets.dart`, or `lib/ui/`, and never emit hardcoded English prose strings — emit typed `Failure` subclasses instead.
+4. **UI Screens & Private Widgets**: Keep screens thin; prefer `context.select` over broad `context.watch`. Extract every private screen widget (`_Foo`) into a dedicated `part of` file under `lib/ui/widgets/<feature>/`.
+5. **Repositories**: Always define `abstract interface class XRepository` + `@LazySingleton(as: XRepository) class XRepositoryImpl`. Return `Future<Result<T>>` or typed `Stream`s; never throw across the repository boundary.
+6. **Prose-Free `Failure` & Localization**: Every `Failure` subclass lives in its own `part of 'failure.dart'` file under `lib/core/failure/` and holds ONLY structured domain data/enums (zero display prose). Translate every failure exhaustively in `lib/ui/l10n/failure_message_mapper.dart` backed by `lib/l10n/app_en.arb` and `lib/l10n/app_id.arb`.
+7. **Logging & Style**: Always use `AppLogger` (never raw `print`/`debugPrint`), enforce `new` in non-UI code, `always_use_package_imports`, and zero redundant tutorial comments.
+8. **Automated Gates**: Every PR must pass:
+   - `fvm dart format --output=none --set-exit-if-changed lib test integration_test`
+   - `fvm flutter analyze`
+   - `fvm flutter test` (including `test/architecture/architecture_and_layout_gate_test.dart`, `test/architecture/l10n_parity_test.dart`, `test/dto/dto_contract_decode_test.dart`)
+   - `fvm flutter test integration_test -d flutter-tester`
 
-### Rule 1 — Data Models (`lib/models/`)
+---
 
-- Always use `@freezed` for data models.
-- Never use standard mutable classes for data entities.
+## 3. Decisions the Code States but Cannot Explain
 
-### Rule 2 — Routing (`lib/routes/`)
+### A refused session is renewed once, then matching is asked why
 
-- **NEVER** use string-based routing (`Navigator.pushNamed`).
-- **NEVER** use `Navigator.of(context).push(...)` inside UI files.
-- When adding a new screen, first define its route as a subclass of the `sealed class AppRoute` in `app_route.dart`.
-- Pass required arguments directly into the route's sealed class constructor (e.g., `DetailRoute({required this.product})`).
+Identity's access token lives fifteen minutes and its refresh token thirty days. `SessionRenewer` trades the refresh token for a new pair and stores both in one `TokenStore` record before anything uses them, single-flight across the app, because identity treats refresh token reuse as theft and revokes the family.
 
-### Rule 3 — ViewModels (`lib/viewmodels/`)
+- `400`, `401`, or `403`: refused; the session is cleared and the courier signs in again (`401 CLIENT_MISMATCH` ends the session once without fresh proof or retry).
+- `426 UPGRADE_REQUIRED`, `400 UNKNOWN_CLIENT`, or `400 CLIENT_REQUIRED`: identity does not accept this build. The refresh token is unspent and kept for an updated app; `AppUpdateRequiredFailure` carries optional `minimumVersion` and HTTPS `storeUrl` and replaces the stack with `UpdateRequiredRoute`.
+- `429`, `502`, `503`, a request that never left the phone, or missing App Check token: session is kept and renewed later.
+- An answer lost after transmission (`receiveTimeout`, `500`, `504`, unreadable `2xx`): token may be spent, so session is cleared immediately.
 
-- ViewModels must extend `ChangeNotifier`.
-- ViewModels must be decorated with `@injectable`.
-- ViewModels must inject `AppRouterState` via their constructor if they need to navigate.
-- ViewModels must not depend on `BuildContext`. Navigation intent is sent to `AppRouterState` (e.g., `_router.push(NewRoute())`).
-- ViewModels get **domain data from Repositories** (constructor-injected), never by
-  touching a data source, `dio`/`http`, storage, or `dynamic` JSON directly.
-- ViewModels may inject a **Service** directly only for non-data actions
-  (e.g. `LocationService.start()`); anything that reads/writes domain models
-  goes through a Repository.
+When the socket upgrade is refused twice before holding, `ConnectionRepositoryImpl` asks `GET /api/v1/couriers/me`: `403 pending_approval` ends as `SessionNotApproved` (keeping the session); `401`/`403`/`404` ends as `SessionSignedOut`; a different `courierPrincipalId` rebinds the session and reconnects.
 
-### Rule 4 — UI Screens (`lib/ui/screens/`)
+### Signing in keeps a pending session and revokes every other
 
-- Screens should generally be `StatelessWidget`.
-- Use `context.watch<YourViewModel>()` to rebuild the UI based on state changes.
-- UI actions (button clicks) must only call methods on the ViewModel (e.g., `onPressed: () => viewModel.submit()`).
-- The UI must have zero routing logic.
+After login or `2fa/verify`, `FleetStanding` checks `GET /api/v1/couriers/me`. `200` stores the session with `courierPrincipalId`. `403 pending_approval` stores the session with `courierPrincipalId == null` so the waiting screen can poll `standing()`. Any other refusal (`404`, `401`/`403`, `5xx`, unreadable body) revokes the fresh pair via `POST /api/v1/auth/logout` within 5 seconds and stores nothing.
 
-### Rule 5 — Route Mapper (`lib/routes/app_route_mapper.dart`)
+### Identity's sign-in delay & 2FA challenge attempts
 
-- When a new route and screen are created, you MUST update the `AppRouteMapper.toPage()` switch statement.
-- If the screen requires a ViewModel, use the functional injection helper: `child: _inject<YourViewModel>(const YourScreen())`.
-- Do NOT clutter `main.dart` with Providers. `main.dart` should only initialize DI and provide the global `AppRouterState`.
+`IdentityError.delayOf` reads `429 SIGN_IN_DELAYED` `retryAfterSeconds` or `Retry-After` and emits `SignInDelayedFailure(wait)`. `SignInDelayMixin` counts down once per second and disables submit without clearing the 2FA challenge.
 
-### Rule 6 — Repositories (`lib/repositories/`)
+`IdentityError` prioritizes structured error codes (`WRONG_CODE`, `CHALLENGE_EXHAUSTED`, `CHALLENGE_SPENT`, `CHALLENGE_INVALID`) with fallback to legacy message matching. `WRONG_CODE` keeps the 2FA step; exhausted/spent challenges reset to credentials.
 
-The Repository is the **domain-typed boundary**. It is where raw payloads become
-`freezed` models and where the app's data operations live. **There is no UseCase
-layer** — do not create one.
+### Server-hosted Cloudflare Turnstile challenge dialog
 
-- One Repository per aggregate/feature, e.g. `OrderRepository`, `SessionRepository`.
-- **Always define the contract as a Dart 3 `abstract interface class`**, and put the
-  implementation in a separate `<Name>Impl` class. ViewModels depend on the
-  interface only — never on the `Impl`. This is mandatory, not optional.
-  ```dart
-  // lib/repositories/order_repository.dart
-  abstract interface class OrderRepository {
-    Stream<Order?> watchActiveOrder();
-    Future<void> pickup(int orderId);
-    Future<void> delivered(int orderId);
-  }
+When edge/identity returns `403 BOT_CHALLENGE_REQUIRED` or `403 BOT_CHALLENGE_FAILED` (optionally with a relative `challengeUrl`), `TurnstileConfig.resolveChallengeUri` validates the HTTPS edge URL and opens `TurnstileChallengeDialog`. `TurnstileMessageParser` enforces strict HTTPS host allowlisting (`challenges.cloudflare.com` and the edge host) and filters `onHttpError` strictly to the main challenge URI via `isMainChallengeHttpError` so sub-resource 404s (such as `/favicon.ico`) never abort the challenge.
 
-  // lib/repositories/order_repository_impl.dart
-  @LazySingleton(as: OrderRepository)
-  class OrderRepositoryImpl implements OrderRepository { /* uses ChannelClient */ }
-  ```
-- Bind the impl with `@LazySingleton(as: XRepository)` (or `@Injectable(as: XRepository)`
-  for stateless). The interface stays annotation-free; only the `Impl` is annotated.
-- Depend on **Services**, never the other way around. A Repository may combine
-  several Services (e.g. `SessionRepository` = `AuthService` + `TokenStore`).
-- Expose **only domain types**: `freezed` models, enums, `Stream<Order>`,
-  `Future<DriverSession>`. **Never** leak a `Map<String, dynamic>`,
-  `ChannelEvent`, `http.Response`, or any transport/storage type to a ViewModel.
-- All JSON parsing (`Model.fromJson`) happens **here**, at this boundary — not in
-  ViewModels, not in Services.
-- The `abstract interface class` gives a clean seam: tests inject a fake
-  implementing the interface, no mock of the concrete `Impl` needed.
+### Unified Edge Event Socket (`/ws/v1/events`) & Delivery Context
 
-### Rule 7 — Services (`lib/services/`)
+The courier socket connects to `<WS_BASE>/ws/v1/events` via `IOWebSocketChannel.connect` with `Authorization: Bearer <accessToken>` (never in the URL). `matching.job.snapshot` supplies `dutyStatus`, `activeOrder`, and multi-order `activeOrders` in `camelCase` JSON (`schemaVersion: 1`). `system.ping` runs every 30 s with a 10 s `system.pong` timeout.
 
-Services own **raw I/O and protocol**, not domain logic.
+Recent delivery history is fetched via `GET /api/v1/couriers/me/dispatches`. Rich `Order` fields (`orderNumber`, `awbNumber`, `pickupAddress`, `dropoffAddress`, `merchantStoreName`, `recipientName`, `shippingServiceTier`, `shippingFeeMinor`, `shippingFeeCurrency`) render on `TrackingScreen` and `OrderScreen`.
 
-- Examples: `ChannelClient` (WebSocket/Phoenix protocol), `LocationService`
-  (`geolocator`), `TokenStore` (`flutter_secure_storage`), an HTTP `AuthService`.
-- Decorate with `@lazySingleton` / `@injectable`; close every sink/subscription
-  (a `@disposeMethod` that closes controllers satisfies the strict lints).
-- Services may return raw shapes (`Map`, `ChannelEvent`, `Position`); it is the
-  **Repository's** job to map those into domain models. A Service must not import
-  `viewmodels/` or `routes/`.
+### Offline telemetry & encrypted Hive storage
 
-## 4. Type-Safe Patterns (mandatory)
+All Hive boxes (`offline_positions`, `delivery_proof_drafts`) are encrypted with a 256-bit AES key stored in `FlutterSecureStorage` via `HiveInit`.
 
-Six patterns keep ViewModels thin and make illegal states uncompilable. Apply them
-by default; do not fall back to bool flags, `dynamic`, or thrown errors at the UI.
+Unsent fixes are keyed by `<courierPrincipalId>:<microseconds, 17 digits>` (capped at 21,600 entries / 24 h) and flushed as `courier.location.batch` (max 100 per batch) strictly for the owning courier. Proof drafts are keyed by `<courierPrincipalId>:<orderId>` and discarded on completion/cancellation/24 h expiry.
 
-Folders: `lib/core/` (Result, Failure), `lib/state/` (sealed UI states & domain events).
+### Build configuration & client attestation
 
-### 4.1 `Result<T>` — no throwing across the repo boundary
+`HTTP_BASE`, `WS_BASE`, Firebase dart-defines, and `APP_CHECK_PROVIDER` have no defaults and come strictly from `--dart-define-from-file=dart_defines/<environment>.json`. `AppConfigCheck` refuses to start with missing values or `APP_CHECK_PROVIDER=debug` in release builds. `X-Kinetix-Client: courier-app` and `X-Kinetix-App-Version` travel on auth/courier requests; `X-Firebase-AppCheck` travels on login, `2fa/verify`, register, and refresh.
 
-- Repositories return `Future<Result<T>>` / typed `Stream`s; they **never** throw to a
-  ViewModel. `Result<T>` is sealed `Ok<T>` | `Err<T>` (`lib/core/result.dart`).
-  Void success uses the `Unit` sentinel.
-- `try/catch` is allowed **only inside a Repository impl** — that is where a Service/SDK
-  throw is converted into `Err(Failure)`. **Never** write `try/catch` in a ViewModel or
-  UI. `main.dart` may keep a single `runZonedGuarded` crash safety net.
-- ViewModels consume a `Result` with `.fold(onOk, onErr)` or a `switch`.
+### Showing a credential (`seal`)
 
-### 4.2 Sealed ViewModel UI state — no scattered flags
-
-- Each screen's ViewModel exposes **one** `sealed` state object (in `lib/state/`), not a
-  bag of `bool _isLoading` / `String _error` fields. Loose input buffers (text fields)
-  may stay as plain fields; anything the UI branches on lives in the sealed state.
-- The screen renders it with an **exhaustive `switch`**. Impossible combinations become
-  uncompilable; a new state forces every screen to handle it.
-
-### 4.3 Sealed `Failure` hierarchy
-
-- Domain errors are a sealed `Failure` (`lib/core/failure.dart`): e.g. `NetworkFailure`,
-  `AuthFailure` (token expired → route to login), `ChannelFailure(reason)`,
-  `TimeoutFailure`. Repositories map raw reasons/exceptions into these.
-- ViewModels branch on the **type** (`if (f is AuthFailure)`), never on a raw string.
-
-### 4.4 Sealed domain events — parse transport at the boundary
-
-- Services emit raw shapes (`ChannelEvent`, `Map`); the **Repository** maps them to a
-  sealed domain event (e.g. `ServerEvent` in `lib/state/`) and/or a `freezed` model.
-- No `fromJson` and no event-name string matching inside a ViewModel (reinforces Rule 6).
-
-### 4.5 Extension-type IDs — no bare `int` identifiers
-
-- Domain identifiers use zero-cost `extension type const XId(int value)`
-  (`lib/models/ids.dart`), e.g. `OrderId`, `DriverId`. This makes `pickup(driverId)`
-  where an `OrderId` is expected a compile error.
-- Provide one `JsonConverter` per id (`lib/models/converters.dart`) so
-  `freezed`/`json_serializable` map it. Services may still take raw `int`; convert with
-  `.value` at the Service call. Read `.value` when displaying.
-
-### 4.6 Barrel files
-
-- Each layer folder may expose a barrel (`models/models.dart`, `core/core.dart`,
-  `state/state.dart`) for one-line imports. Keep barrels flat (no cross-layer re-exports)
-  to avoid import cycles.
-
-## 5. Mixins & Extensions
-
-Use these for cross-cutting reuse instead of inheritance or helper "util" god-classes.
-
-### Mixins (`lib/mixins/`)
-
-- Use a `mixin` for behavior shared across ViewModels/Services that is **not** an
-  is-a relationship — e.g. `DisposeBagMixin` (track & cancel subscriptions),
-  `RetryMixin` (retry-until-ack for lifecycle actions, PRD §7.2).
-- Name them `<Behavior>Mixin`. Constrain with `on` when they need a base type,
-  e.g. `mixin RetryMixin on ChangeNotifier`.
-- A mixin must be self-contained: no hidden dependency on fields it does not declare.
-
-### Extensions (`lib/extensions/`)
-
-- Use an `extension` for ergonomic, **stateless** helpers on existing types —
-  e.g. `extension IsoDateTime on DateTime { String toIso8601Utc() => ... }`,
-  `extension OrderStatusX on OrderStatus { bool get isActionable => ... }`.
-- One file per extended type (`date_time_extensions.dart`, `order_status_extensions.dart`).
-- Name the extension `<Type>X` or a descriptive name; always give it an explicit
-  name (no anonymous extensions) so it can be shown/hidden on import.
-- Extensions must not hold state or perform I/O. Pure functions only.
-
-## 6. Example: Feature Addition Workflow
-
-If the user asks: *"Create a Profile screen where a user can edit their name"*, the response must include:
-
-1. **Model** — (if needed) e.g., a `UserProfile` freezed class.
-2. **Repository** — define `abstract interface class ProfileRepository` + a
-   `@LazySingleton(as: ProfileRepository) class ProfileRepositoryImpl` that does the
-   JSON↔model mapping over a Service. (Skip only if the feature reads no domain data.)
-3. **AppRoute Update** — add `class ProfileRoute extends AppRoute {}`.
-4. **ViewModel** — create `ProfileViewModel` (`@injectable`, extends `ChangeNotifier`,
-   takes `AppRouterState` and `ProfileRepository` — the interface, not the impl).
-5. **UI Screen** — create `ProfileScreen` (Stateless, reads VM via `context.watch`).
-6. **Mapper Update** — add `ProfileRoute() => MaterialPage(child: _inject<ProfileViewModel>(const ProfileScreen()))` to the switch statement in `app_route_mapper.dart`.
+`HolderRuntime` initializes its `WebViewController` lazily (`late final`) and hosts seal's holder page in `HolderRuntimeView` only while `CredentialRoute` or `PresentRoute` is active. `HolderVault` stores the 32-byte holder secret and cached credential/public state in `FlutterSecureStorage` and clears all holder data on `logout()`. If the vault is empty on a fresh device, `CredentialRepositoryImpl.current()` recovers the courier's latest issued credential from `GET /api/v1/seal/credentials/latest`. Presenting (`offerFor` / `present`) never calls `SealApi` over the network.

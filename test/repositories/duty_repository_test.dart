@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/duty_repository_impl.dart';
+import 'package:kinetix_courier/repositories/tracking/duty_repository_impl.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
 import 'package:kinetix_courier/services/channel/channel_exception.dart';
 import 'package:kinetix_courier/services/channel/channel_reply.dart';
@@ -49,8 +49,10 @@ class _MemoryStore implements OfflinePositionStore {
   }
 
   @override
-  Future<List<TelemetryPing>> oldest(CourierPrincipalId owner, int limit) async =>
-      of(owner).values.take(limit).toList();
+  Future<List<TelemetryPing>> oldest(
+    CourierPrincipalId owner,
+    int limit,
+  ) async => of(owner).values.take(limit).toList();
 
   @override
   Future<void> remove(
@@ -834,9 +836,8 @@ void main() {
     test('only the positions of the courier on the socket are sent', () {
       inFakeTime((FakeAsync async) {
         final TelemetryPing theirs = queuedAt(5);
-        offline.of(
-          _otherCourier,
-        )[theirs.recordedAt.microsecondsSinceEpoch] = theirs;
+        offline.of(_otherCourier)[theirs.recordedAt.microsecondsSinceEpoch] =
+            theirs;
         keep(<int>[0]);
         build();
 

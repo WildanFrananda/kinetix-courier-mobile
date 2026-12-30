@@ -1,0 +1,28 @@
+language: "en-US"
+reviews:
+  profile: "assertive"
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+      - "development"
+  path_filters:
+    - "!lib/generated/**"
+    - "!lib/di/injection.config.dart"
+    - "!pubspec.lock"
+  path_instructions:
+    - path: "lib/**"
+      instructions: |
+        - Enforce AGENTS.md strictly: feature-grouped layers (dto/, models/, repositories/, state/, viewmodels/, ui/screens/), strict layer import direction, and zero generated *.g.dart/*.freezed.dart files outside lib/generated/.
+        - Flag any display prose inside lib/core/failure/, any hardcoded user-facing UI strings outside lib/l10n/app_{en,id}.arb, or any Navigator.of(context)/pushNamed calls in lib/ui/screens/.
+        - Flag any raw print/debugPrint calls outside lib/core/logging/app_logger.dart, any hardcoded fallback secrets/URLs, or any private UI widget class declared inline inside lib/ui/screens/ instead of a part-of file under lib/ui/widgets/<feature>/.
+        - Verify all StreamSubscriptions, Controllers, Timers, and FocusNodes are cancelled/disposed and that ViewModels use SafeNotifyMixin without importing flutter/material.dart or lib/ui/.
+    - path: "lib/l10n/**"
+      instructions: |
+        - Verify 100% key and placeholder parity between app_en.arb and app_id.arb.
+    - path: "test/**"
+      instructions: |
+        - Ensure ArchitectureAndLayoutGateTest, l10n_parity_test, and dto_contract_decode_test are never weakened.
+chat:
+  auto_reply: true

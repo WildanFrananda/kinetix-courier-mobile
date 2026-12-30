@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive/hive.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/duty_repository_impl.dart';
+import 'package:kinetix_courier/repositories/tracking/duty_repository_impl.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
 import 'package:kinetix_courier/services/channel/channel_socket.dart';
 import 'package:kinetix_courier/services/location/location_service.dart';
@@ -48,7 +48,8 @@ class _MatchingSocket implements ChannelSocket {
     for (final Map<String, dynamic> frame in frames)
       if (frame['event'] == 'courier.location.batch')
         for (final Object? ping
-            in (frame['data'] as Map<String, dynamic>)['pings'] as List<dynamic>)
+            in (frame['data'] as Map<String, dynamic>)['pings']
+                as List<dynamic>)
           (ping! as Map<String, dynamic>)['recordedAt'] as String,
   ];
 

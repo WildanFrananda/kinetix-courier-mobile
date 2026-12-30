@@ -1,4 +1,4 @@
-part of '../../screens/tracking_screen.dart';
+part of '../../screens/tracking/tracking_screen.dart';
 
 class _OnlineView extends StatelessWidget {
   const _OnlineView();

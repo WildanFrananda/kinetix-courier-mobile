@@ -1,4 +1,4 @@
-part of '../../screens/order_screen.dart';
+part of '../../screens/order/order_screen.dart';
 
 class _OrderView extends StatelessWidget {
   const _OrderView({required this.vm, required this.showing});
@@ -8,11 +8,12 @@ class _OrderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final Order order = showing.order;
     final bool canPickup = order.status == OrderStatus.assigned;
     final bool pickedUp = order.status == OrderStatus.pickedUp;
     final KinetixSemanticColors semantic = context.semanticColors;
-    final String? tier = order.serviceTierLabel;
+    final String? tier = order.localizedServiceTier(l10n);
     final String? fee = order.formattedShippingFee;
     final String? awb = order.awbNumber?.trim();
     final String? store = order.merchantStoreName?.trim();
@@ -32,25 +33,34 @@ class _OrderView extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      'Delivery details',
+                      l10n.orderDetailsHeading,
                       style: context.textTheme.titleMedium,
                     ),
                   ),
                   const SizedBox(height: 8),
                   ResponsiveKeyValueRow(
-                    label: 'Status',
-                    value: order.status.displayLabel,
+                    label: l10n.orderFieldStatus,
+                    value: order.status.localizedLabel(l10n),
                   ),
                   if (awb != null && awb.isNotEmpty)
-                    ResponsiveKeyValueRow(label: 'Waybill', value: awb),
+                    ResponsiveKeyValueRow(
+                      label: l10n.orderFieldWaybill,
+                      value: awb,
+                    ),
                   ResponsiveKeyValueRow(
-                    label: 'Weight',
-                    value: '${order.weightKg} kg',
+                    label: l10n.orderFieldWeight,
+                    value: l10n.orderWeightValue(order.weightKg),
                   ),
                   if (tier != null)
-                    ResponsiveKeyValueRow(label: 'Service', value: tier),
+                    ResponsiveKeyValueRow(
+                      label: l10n.orderFieldService,
+                      value: tier,
+                    ),
                   if (fee != null)
-                    ResponsiveKeyValueRow(label: 'Shipping fee', value: fee),
+                    ResponsiveKeyValueRow(
+                      label: l10n.orderFieldShippingFee,
+                      value: fee,
+                    ),
                 ],
               ),
             ),
@@ -65,12 +75,12 @@ class _OrderView extends StatelessWidget {
                   ),
                   title: Text(
                     store != null && store.isNotEmpty
-                        ? 'Pickup · $store'
-                        : 'Pickup',
+                        ? l10n.orderPickupStoreLabel(store)
+                        : l10n.orderPickupLabel,
                   ),
                   subtitle: Text(order.pickupSummary),
                   trailing: IconButton(
-                    tooltip: 'Navigate to pickup',
+                    tooltip: l10n.orderNavigateToPickupTooltip,
                     icon: const Icon(Icons.navigation_outlined),
                     onPressed: () => unawaited(vm.navigateToPickup()),
                   ),
@@ -82,12 +92,12 @@ class _OrderView extends StatelessWidget {
                   ),
                   title: Text(
                     recipient != null && recipient.isNotEmpty
-                        ? 'Dropoff · $recipient'
-                        : 'Dropoff',
+                        ? l10n.orderDropoffRecipientLabel(recipient)
+                        : l10n.orderDropoffLabel,
                   ),
                   subtitle: Text(order.dropoffSummary),
                   trailing: IconButton(
-                    tooltip: 'Navigate to drop-off',
+                    tooltip: l10n.orderNavigateToDropoffTooltip,
                     icon: const Icon(Icons.navigation_outlined),
                     onPressed: () => unawaited(vm.navigateToDropoff()),
                   ),
@@ -100,7 +110,7 @@ class _OrderView extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Proof of Delivery (POD)',
+                l10n.orderPodHeading,
                 style: context.textTheme.titleMedium,
               ),
             ),
@@ -120,10 +130,10 @@ class _OrderView extends StatelessWidget {
                   ),
                   label: Text(
                     showing.photoUploading
-                        ? 'Uploading Photo'
+                        ? l10n.orderPhotoUploading
                         : showing.podPhotoUrl != null
-                        ? 'Photo Attached'
-                        : 'Capture Photo',
+                        ? l10n.orderPhotoAttached
+                        : l10n.orderPhotoCapture,
                   ),
                   onPressed: showing.photoUploading
                       ? null
@@ -139,7 +149,9 @@ class _OrderView extends StatelessWidget {
                         : null,
                   ),
                   label: Text(
-                    showing.podSignature != null ? 'Signed' : 'Add Signature',
+                    showing.podSignature != null
+                        ? l10n.orderSignatureSigned
+                        : l10n.orderSignatureAdd,
                   ),
                   onPressed: showing.submitting
                       ? null
@@ -158,8 +170,7 @@ class _OrderView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  "A photo of the parcel and the receiver's signature are both "
-                  'required.',
+                  l10n.orderPodRequirementHint,
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context.colorScheme.onSurfaceVariant,
                   ),
@@ -170,45 +181,51 @@ class _OrderView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: StatusBanner(
-                message: 'Error: ${showing.error!.message}',
+                message: l10n.orderErrorPrefix(
+                  FailureMessageMapper.resolve(l10n, showing.error!),
+                ),
                 liveRegion: true,
               ),
             ),
           const SizedBox(height: 24),
           if (canPickup)
             Semantics(
-              label: showing.submitting ? 'Marking as picked up' : null,
+              label: showing.submitting
+                  ? l10n.orderMarkingPickedUpSemantics
+                  : null,
               child: FilledButton(
                 onPressed: showing.submitting
                     ? null
                     : () => unawaited(vm.pickup()),
                 child: showing.submitting
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          semanticsLabel: 'Marking as picked up',
+                          semanticsLabel: l10n.orderMarkingPickedUpSemantics,
                         ),
                       )
-                    : const Text('Mark as Picked Up'),
+                    : Text(l10n.orderMarkPickedUpButton),
               ),
             ),
           if (pickedUp)
             Semantics(
-              label: showing.submitting ? 'Submitting delivery proof' : null,
+              label: showing.submitting
+                  ? l10n.orderSubmittingDeliverySemantics
+                  : null,
               child: FilledButton(
                 onPressed: showing.canDeliver
                     ? () => unawaited(vm.delivered())
                     : null,
                 child: showing.submitting
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          semanticsLabel: 'Submitting delivery proof',
+                          semanticsLabel: l10n.orderSubmittingDeliverySemantics,
                         ),
                       )
-                    : const Text('Mark as Delivered'),
+                    : Text(l10n.orderMarkDeliveredButton),
               ),
             ),
         ],

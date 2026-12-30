@@ -1,4 +1,4 @@
-part of '../../screens/present_screen.dart';
+part of '../../screens/credential/present_screen.dart';
 
 class _QrFramePresenter extends StatelessWidget {
   const _QrFramePresenter({required this.frames});
@@ -7,6 +7,7 @@ class _QrFramePresenter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final PresentViewModel vm = context.read<PresentViewModel>();
     final (int frame, bool paused) = context
         .select<PresentViewModel, (int, bool)>(
@@ -31,9 +32,8 @@ class _QrFramePresenter extends StatelessWidget {
         Center(
           child: Semantics(
             label: frames.length > 1
-                ? 'Verification QR code, frame ${safeIndex + 1} of '
-                      '${frames.length}'
-                : 'Verification QR code',
+                ? l10n.presentQrSemanticsFrame(safeIndex + 1, frames.length)
+                : l10n.presentQrSemanticsSingle,
             child: RepaintBoundary(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -65,7 +65,7 @@ class _QrFramePresenter extends StatelessWidget {
         if (frames.length > 1) ...<Widget>[
           const SizedBox(height: 12),
           Text(
-            'Frame ${safeIndex + 1} of ${frames.length}',
+            l10n.presentQrFrameCounter(safeIndex + 1, frames.length),
             style: context.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
@@ -75,17 +75,21 @@ class _QrFramePresenter extends StatelessWidget {
             runSpacing: 8,
             children: <Widget>[
               IconButton(
-                tooltip: 'Previous frame',
+                tooltip: l10n.presentQrPreviousFrameTooltip,
                 onPressed: vm.previousFrame,
                 icon: const Icon(Icons.skip_previous),
               ),
               OutlinedButton.icon(
                 onPressed: vm.togglePause,
                 icon: Icon(paused ? Icons.play_arrow : Icons.pause),
-                label: Text(paused ? 'Resume' : 'Pause'),
+                label: Text(
+                  paused
+                      ? l10n.presentQrResumeButton
+                      : l10n.presentQrPauseButton,
+                ),
               ),
               IconButton(
-                tooltip: 'Next frame',
+                tooltip: l10n.presentQrNextFrameTooltip,
                 onPressed: vm.nextFrame,
                 icon: const Icon(Icons.skip_next),
               ),

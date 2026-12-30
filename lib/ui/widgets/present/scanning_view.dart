@@ -1,4 +1,4 @@
-part of '../../screens/present_screen.dart';
+part of '../../screens/credential/present_screen.dart';
 
 class _Scanning extends StatefulWidget {
   const _Scanning({required this.error, required this.onScanned});
@@ -35,6 +35,7 @@ class _ScanningState extends State<_Scanning> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final double cameraHeight = min(
       MediaQuery.sizeOf(context).height * 0.45,
       360.0,
@@ -45,7 +46,7 @@ class _ScanningState extends State<_Scanning> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text('Scan the code the verifier shows you.'),
+          Text(l10n.presentScanPrompt),
           const SizedBox(height: 12),
           if (_manualEntry) ...<Widget>[
             TextField(
@@ -53,40 +54,35 @@ class _ScanningState extends State<_Scanning> {
               controller: _manualController,
               textInputAction: TextInputAction.done,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Verifier request link',
-                hintText: 'kinetix-seal:present?v=1&…',
+              decoration: InputDecoration(
+                labelText: l10n.presentManualLinkLabel,
+                hintText: l10n.presentManualLinkHint,
               ),
               onSubmitted: (_) => _submitManual(),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _submitManual,
-              child: const Text('Continue'),
+              child: Text(l10n.commonContinue),
             ),
           ] else
             Semantics(
-              label: 'QR code camera scanner',
-              hint:
-                  'Point the camera at the verifier QR code, or enter the '
-                  'request link manually below.',
+              label: l10n.presentCameraSemanticsLabel,
+              hint: l10n.presentCameraSemanticsHint,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
                   height: cameraHeight,
                   child: MobileScanner(
                     errorBuilder:
-                        (
-                          BuildContext context,
-                          MobileScannerException error,
-                        ) {
+                        (BuildContext context, MobileScannerException error) {
                           return Center(
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: StatusBanner(
-                                message:
-                                    'Camera unavailable (${error.errorCode.name}). '
-                                    'Use manual link entry below.',
+                                message: l10n.presentCameraUnavailable(
+                                  error.errorCode.name,
+                                ),
                                 tone: StatusBannerTone.warning,
                                 liveRegion: true,
                               ),
@@ -94,7 +90,8 @@ class _ScanningState extends State<_Scanning> {
                           );
                         },
                     onDetect: (BarcodeCapture capture) {
-                      final String? text = capture.barcodes.firstOrNull?.rawValue;
+                      final String? text =
+                          capture.barcodes.firstOrNull?.rawValue;
 
                       if (text != null) {
                         widget.onScanned(text);
@@ -114,15 +111,15 @@ class _ScanningState extends State<_Scanning> {
             icon: Icon(_manualEntry ? Icons.qr_code_scanner : Icons.link),
             label: Text(
               _manualEntry
-                  ? 'Scan QR code instead'
-                  : 'Paste verifier link instead',
+                  ? l10n.presentSwitchToScan
+                  : l10n.presentSwitchToManual,
             ),
           ),
           if (widget.error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: StatusBanner(
-                message: widget.error!.message,
+                message: FailureMessageMapper.resolve(l10n, widget.error!),
                 liveRegion: true,
               ),
             ),

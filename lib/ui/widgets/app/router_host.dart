@@ -1,7 +1,9 @@
 part of '../../app.dart';
 
 class _RouterHost extends StatelessWidget {
-  const _RouterHost();
+  const _RouterHost({required this.root});
+
+  final AppRootViewModel root;
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +33,7 @@ class _RouterHost extends StatelessWidget {
             Positioned(
               left: 0,
               top: 0,
-              child: HolderRuntimeView(
-                controller: getIt<HolderRuntime>().controller,
-              ),
+              child: HolderRuntimeView(controller: root.holderController),
             ),
         ],
       ),

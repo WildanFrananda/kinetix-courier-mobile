@@ -1,4 +1,4 @@
-part of '../../screens/credential_screen.dart';
+part of '../../screens/credential/credential_screen.dart';
 
 class _Showing extends StatelessWidget {
   const _Showing({
@@ -17,6 +17,7 @@ class _Showing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final bool ready = credential.standing == CredentialStanding.issued;
     final String rating = (credential.ratingHundredths / 100).toStringAsFixed(
       2,
@@ -37,26 +38,33 @@ class _Showing extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   ResponsiveKeyValueRow(
-                    label: 'Deliveries',
+                    label: l10n.credentialFieldDeliveries,
                     value: '${credential.deliveries}',
                   ),
                   const Divider(height: 1),
-                  ResponsiveKeyValueRow(label: 'Rating', value: rating),
+                  ResponsiveKeyValueRow(
+                    label: l10n.credentialFieldRating,
+                    value: rating,
+                  ),
                   const Divider(height: 1),
                   ResponsiveKeyValueRow(
-                    label: 'Days active',
+                    label: l10n.credentialFieldDaysActive,
                     value: '${credential.daysActive}',
                   ),
                   const Divider(height: 1),
-                  ResponsiveKeyValueRow(label: 'As of', value: issued),
+                  ResponsiveKeyValueRow(
+                    label: l10n.credentialFieldAsOf,
+                    value: issued,
+                  ),
                   const Divider(height: 1),
                   ResponsiveKeyValueRow(
-                    label: 'Status',
+                    label: l10n.credentialFieldStatus,
                     value: switch (credential.standing) {
-                      CredentialStanding.issued => 'Ready',
-                      CredentialStanding.pending => 'Being issued',
+                      CredentialStanding.issued => l10n.credentialStandingReady,
+                      CredentialStanding.pending =>
+                        l10n.credentialStandingPending,
                       CredentialStanding.superseded =>
-                        'Replaced by a newer one',
+                        l10n.credentialStandingSuperseded,
                     },
                   ),
                 ],
@@ -65,17 +73,24 @@ class _Showing extends StatelessWidget {
           ),
           if (error != null) ...<Widget>[
             const SizedBox(height: 12),
-            StatusBanner(message: error!.message, liveRegion: true),
+            StatusBanner(
+              message: FailureMessageMapper.resolve(l10n, error!),
+              liveRegion: true,
+            ),
           ],
           const SizedBox(height: 16),
           FilledButton(
             onPressed: ready ? onShow : null,
-            child: const Text('Show to a verifier'),
+            child: Text(l10n.credentialShowToVerifierButton),
           ),
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: requesting ? null : onRequest,
-            child: Text(requesting ? 'Asking…' : 'Update with today’s numbers'),
+            child: Text(
+              requesting
+                  ? l10n.credentialAskingButton
+                  : l10n.credentialUpdateTodayButton,
+            ),
           ),
         ],
       ),

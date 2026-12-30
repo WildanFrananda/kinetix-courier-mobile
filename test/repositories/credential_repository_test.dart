@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/credential_repository_impl.dart';
+import 'package:kinetix_courier/repositories/credential/credential_repository_impl.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/seal/holder_runtime.dart';
@@ -139,7 +139,9 @@ void main() {
       runtime,
     );
 
-    when(() => api.latestCredential(any())).thenThrow(refused(404, 'NOT_FOUND'));
+    when(
+      () => api.latestCredential(any()),
+    ).thenThrow(refused(404, 'NOT_FOUND'));
     when(() => tokens.read()).thenAnswer((_) async => session);
     when(() => api.snapshot()).thenAnswer((_) async => snapshot);
     when(() => api.predicates()).thenAnswer((_) async => predicates);
@@ -199,11 +201,7 @@ void main() {
 
       expect(
         (requested as Err<CourierCredential>).failure,
-        isA<CredentialFailure>(),
-      );
-      expect(
-        requested.failure.message,
-        'A credential needs at least one delivered job.',
+        const CredentialFailure('NO_DELIVERIES'),
       );
     });
 
@@ -243,8 +241,8 @@ void main() {
       final Result<CourierCredential> requested = await repository.request();
 
       expect(
-        (requested as Err<CourierCredential>).failure.message,
-        'The credential could not be shown. Try again.',
+        (requested as Err<CourierCredential>).failure,
+        const CredentialFailure('holder_failed'),
       );
       verifyNever(() => api.requestCredential(any(), any()));
     });

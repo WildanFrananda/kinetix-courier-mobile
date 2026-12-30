@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:injectable/injectable.dart';
-import 'package:kinetix_courier/config/app_config.dart';
-import 'package:kinetix_courier/core/app_logger.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
+import 'package:kinetix_courier/core/logging/app_logger.dart';
 import 'package:kinetix_courier/services/seal/holder_answers.dart';
 import 'package:kinetix_courier/services/seal/holder_runtime_exception.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -17,8 +17,10 @@ class HolderRuntime {
   static const Duration _answerTimeout = Duration(minutes: 5);
   static const String _bridgeName = 'SealHolderBridge';
 
-  final WebViewController controller = new WebViewController();
   final HolderAnswers _answers = new HolderAnswers();
+  WebViewController? _controller;
+
+  WebViewController get controller => _controller ??= new WebViewController();
 
   late final Future<void> _configured = _configure();
 
@@ -96,10 +98,15 @@ class HolderRuntime {
     _allowedHost = null;
     _answers.cancelAll();
 
+    final WebViewController? active = _controller;
+    if (active == null) {
+      return;
+    }
+
     try {
-      await controller.removeJavaScriptChannel(_bridgeName);
-      await controller.setNavigationDelegate(new NavigationDelegate());
-      await controller.loadRequest(Uri.parse('about:blank'));
+      await active.removeJavaScriptChannel(_bridgeName);
+      await active.setNavigationDelegate(new NavigationDelegate());
+      await active.loadRequest(Uri.parse('about:blank'));
     } on Object catch (e) {
       AppLogger.debug('holder runtime teardown skipped: $e');
     }

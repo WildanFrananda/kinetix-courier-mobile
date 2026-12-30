@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
-import 'package:kinetix_courier/state/approval_check_state.dart';
-import 'package:kinetix_courier/viewmodels/pending_approval_view_model.dart';
+import 'package:kinetix_courier/state/auth/approval_check_state.dart';
+import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSession extends Mock implements SessionRepository {}
@@ -75,15 +75,17 @@ void main() {
       () async {
         when(session.standing).thenAnswer(
           (_) async => const Err<DriverProfile>(
-            ServiceUnavailableFailure('The fleet could not be reached.'),
+            ServiceUnavailableFailure(reason: ServiceUnavailableReason.fleet),
           ),
         );
 
         await sut.checkAgain();
 
         expect(
-          (sut.state as ApprovalCheckFailed).message,
-          'The fleet could not be reached.',
+          (sut.state as ApprovalCheckFailed).failure,
+          const ServiceUnavailableFailure(
+            reason: ServiceUnavailableReason.fleet,
+          ),
         );
         verifyNever(session.logout);
       },

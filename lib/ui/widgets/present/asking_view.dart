@@ -1,4 +1,4 @@
-part of '../../screens/present_screen.dart';
+part of '../../screens/credential/present_screen.dart';
 
 class _Asking extends StatelessWidget {
   const _Asking({
@@ -15,6 +15,7 @@ class _Asking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final String rating = (offer.ratingHundredths / 100).toStringAsFixed(2);
 
     return AdaptivePageBody(
@@ -27,9 +28,7 @@ class _Asking extends StatelessWidget {
             child: Text(offer.label, style: context.textTheme.titleLarge),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'The verifier will learn only that all of this is true of you:',
-          ),
+          Text(l10n.presentAskingIntro),
           const SizedBox(height: 12),
           Card(
             child: Padding(
@@ -37,40 +36,47 @@ class _Asking extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   ResponsiveKeyValueRow(
-                    label: 'Deliveries',
-                    value: 'at least ${offer.deliveries}',
+                    label: l10n.credentialFieldDeliveries,
+                    value: l10n.presentAskingAtLeast('${offer.deliveries}'),
                   ),
                   const Divider(height: 1),
                   ResponsiveKeyValueRow(
-                    label: 'Rating',
-                    value: 'at least $rating',
+                    label: l10n.credentialFieldRating,
+                    value: l10n.presentAskingAtLeast(rating),
                   ),
                   const Divider(height: 1),
                   ResponsiveKeyValueRow(
-                    label: 'Days active',
-                    value: 'at least ${offer.daysActive}',
+                    label: l10n.credentialFieldDaysActive,
+                    value: l10n.presentAskingAtLeast('${offer.daysActive}'),
                   ),
                   const Divider(height: 1),
                   ResponsiveKeyValueRow(
-                    label: 'Numbers as of',
-                    value: '${offer.issuedSince} or later',
+                    label: l10n.presentAskingNumbersAsOfLabel,
+                    value: l10n.presentAskingOrLater(offer.issuedSince),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'They will not see your name, your exact numbers or your account.',
-          ),
+          Text(l10n.presentAskingPrivacyNote),
           if (error != null) ...<Widget>[
             const SizedBox(height: 12),
-            StatusBanner(message: error!.message, liveRegion: true),
+            StatusBanner(
+              message: FailureMessageMapper.resolve(l10n, error!),
+              liveRegion: true,
+            ),
           ],
           const SizedBox(height: 16),
-          FilledButton(onPressed: onConfirm, child: const Text('Show')),
+          FilledButton(
+            onPressed: onConfirm,
+            child: Text(l10n.presentAskingConfirmButton),
+          ),
           const SizedBox(height: 8),
-          TextButton(onPressed: onDecline, child: const Text('Not now')),
+          TextButton(
+            onPressed: onDecline,
+            child: Text(l10n.presentAskingDeclineButton),
+          ),
         ],
       ),
     );

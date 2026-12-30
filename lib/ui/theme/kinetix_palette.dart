@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+
+abstract final class KinetixPalette {
+  static const Color darkCanvas = Color(0xFF131210);
+  static const Color darkSurface = Color(0xFF191815);
+  static const Color darkSurfaceElevated = Color(0xFF1C1A17);
+  static const Color darkSurfaceRaised = Color(0xFF1F1D1A);
+  static const Color darkSurfaceHighest = Color(0xFF26231F);
+  static const Color darkRule = Color(0xFF34312C);
+  static const Color darkRuleStrong = Color(0xFF4A463F);
+  static const Color darkMuted = Color(0xFF5D584F);
+  static const Color darkTextPrimary = Color(0xFFF6F2EA);
+  static const Color darkTextSubtle = Color(0xFFE9E4DA);
+  static const Color darkTextSecondary = Color(0xFFCFC9BD);
+  static const Color darkTextMuted = Color(0xFF969083);
+  static const Color darkAccent = Color(0xFFF0742F);
+  static const Color darkAccentLow = Color(0xFF3B1E0F);
+  static const Color darkAccentHigh = Color(0xFFFFC9A6);
+  static const Color darkTile = Color(0xFFF3EFE7);
+  static const Color darkInfo = Color(0xFF74A9D6);
+  static const Color darkInfoLow = Color(0xFF162533);
+  static const Color darkSuccess = Color(0xFF74C29D);
+  static const Color darkSuccessLow = Color(0xFF172D23);
+  static const Color darkWarning = Color(0xFFE6A756);
+  static const Color darkWarningLow = Color(0xFF332614);
+  static const Color darkDanger = Color(0xFFE05D5D);
+  static const Color darkDangerLow = Color(0xFF3B1818);
+
+  static const Color lightCanvas = Color(0xFFF7F5F0);
+  static const Color lightSurface = Color(0xFFF1EEE8);
+  static const Color lightSurfaceElevated = Color(0xFFEBE7DF);
+  static const Color lightSurfaceRaised = Color(0xFFE4DFD5);
+  static const Color lightSurfaceHighest = Color(0xFFD9D4C9);
+  static const Color lightRule = Color(0xFFDCD6CB);
+  static const Color lightRuleStrong = Color(0xFFBDB6A8);
+  static const Color lightMuted = Color(0xFF9B958A);
+  static const Color lightTextPrimary = Color(0xFF171614);
+  static const Color lightTextSubtle = Color(0xFF2A2824);
+  static const Color lightTextSecondary = Color(0xFF3D3A35);
+  static const Color lightTextMuted = Color(0xFF6E6A62);
+  static const Color lightAccent = Color(0xFFC2410C);
+  static const Color lightAccentLow = Color(0xFFFBE4D5);
+  static const Color lightAccentHigh = Color(0xFF8A2D08);
+  static const Color lightTile = Color(0xFFFFFFFF);
+  static const Color lightInfo = Color(0xFF2B5F8F);
+  static const Color lightInfoLow = Color(0xFFDCEBFF);
+  static const Color lightSuccess = Color(0xFF2F7A5F);
+  static const Color lightSuccessLow = Color(0xFFD9F3E7);
+  static const Color lightWarning = Color(0xFF9A4A00);
+  static const Color lightWarningLow = Color(0xFFFFE8CC);
+  static const Color lightDanger = Color(0xFFB91C1C);
+  static const Color lightDangerLow = Color(0xFFFEE2E2);
+}

@@ -4,12 +4,12 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/connection_repository_impl.dart';
+import 'package:kinetix_courier/repositories/tracking/connection_repository_impl.dart';
 import 'package:kinetix_courier/services/auth/fleet_standing.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
-import 'package:kinetix_courier/state/session_end.dart';
+import 'package:kinetix_courier/state/auth/session_end.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockChannel extends Mock implements ChannelClient {}

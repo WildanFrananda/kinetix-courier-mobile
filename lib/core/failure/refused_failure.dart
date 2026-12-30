@@ -1,0 +1,31 @@
+part of 'failure.dart';
+
+enum RefusedReason {
+  checkCredentials,
+  wrongTwoFactorCode,
+  invalidTwoFactorCodeFormat,
+  checkRegistrationDetails,
+  emailAlreadyExists,
+  invalidDispatchFilter,
+  tooManyAttempts,
+  generic,
+}
+
+@immutable
+class RefusedFailure extends Failure {
+  const RefusedFailure({this.reason = RefusedReason.generic, this.errorCode});
+
+  final RefusedReason reason;
+  final String? errorCode;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is RefusedFailure &&
+            other.reason == reason &&
+            other.errorCode == errorCode);
+  }
+
+  @override
+  int get hashCode => Object.hash(reason, errorCode);
+}

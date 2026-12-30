@@ -1,0 +1,1664 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_id.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('id'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kinetix Courier'**
+  String get appTitle;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonTryAgain;
+
+  /// No description provided for @commonShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get commonShowPassword;
+
+  /// No description provided for @commonHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get commonHidePassword;
+
+  /// No description provided for @configErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This build cannot start'**
+  String get configErrorTitle;
+
+  /// No description provided for @configErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was built without settings it needs to reach the Kinetix edge and prove it is genuine, so it does not start.'**
+  String get configErrorBody;
+
+  /// No description provided for @splashLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Kinetix Courier'**
+  String get splashLoadingSemantics;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Required'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app'**
+  String get updateRequiredHeading;
+
+  /// No description provided for @updateRequiredBodyVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Kinetix Courier version {minimumVersion} or newer is required. Install the latest version from Google Play or the App Store, then open it again.'**
+  String updateRequiredBodyVersion(String minimumVersion);
+
+  /// No description provided for @updateRequiredBodyGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Kinetix no longer accepts this version of Kinetix Courier. Install the latest version from Google Play or the App Store, then open it again.'**
+  String get updateRequiredBodyGeneric;
+
+  /// No description provided for @updateRequiredOpenStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open store'**
+  String get updateRequiredOpenStore;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver Login'**
+  String get loginTitle;
+
+  /// No description provided for @loginTwoFactorPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the six-digit code from your authenticator app.'**
+  String get loginTwoFactorPrompt;
+
+  /// No description provided for @loginAuthCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication code'**
+  String get loginAuthCodeLabel;
+
+  /// No description provided for @loginEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmailLabel;
+
+  /// No description provided for @loginPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPasswordLabel;
+
+  /// No description provided for @loginSubmitVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get loginSubmitVerify;
+
+  /// No description provided for @loginSubmitLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginSubmitLogIn;
+
+  /// No description provided for @loginLoadingVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying code'**
+  String get loginLoadingVerify;
+
+  /// No description provided for @loginLoadingSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in'**
+  String get loginLoadingSignIn;
+
+  /// No description provided for @loginSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get loginSignInAgain;
+
+  /// No description provided for @loginGoToRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account? Register'**
+  String get loginGoToRegister;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Driver'**
+  String get registerTitle;
+
+  /// No description provided for @registerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver Account Registration'**
+  String get registerHeading;
+
+  /// No description provided for @registerFullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get registerFullNameLabel;
+
+  /// No description provided for @registerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get registerPhoneLabel;
+
+  /// No description provided for @registerPhoneHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'8 to 15 digits, optionally after a +'**
+  String get registerPhoneHelper;
+
+  /// No description provided for @registerPasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'12 characters or more, at most 72 bytes'**
+  String get registerPasswordHelper;
+
+  /// No description provided for @registerVehiclePlateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Plate (e.g. B 1234 XYZ)'**
+  String get registerVehiclePlateLabel;
+
+  /// No description provided for @registerCapacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle Capacity (kg)'**
+  String get registerCapacityLabel;
+
+  /// No description provided for @registerCapacityHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 5000'**
+  String get registerCapacityHelper;
+
+  /// No description provided for @registerSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Registration'**
+  String get registerSubmitButton;
+
+  /// No description provided for @registerSubmittingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting registration'**
+  String get registerSubmittingSemantics;
+
+  /// No description provided for @registerBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login'**
+  String get registerBackToLogin;
+
+  /// No description provided for @registerSubmittedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration received. An administrator will approve your account.'**
+  String get registerSubmittedSuccess;
+
+  /// No description provided for @pendingApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Approval'**
+  String get pendingApprovalTitle;
+
+  /// No description provided for @pendingApprovalHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is awaiting admin approval'**
+  String get pendingApprovalHeading;
+
+  /// No description provided for @pendingApprovalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This courier account is not approved to drive, or its approval was withdrawn. You can go on duty once an administrator approves it.'**
+  String get pendingApprovalBody;
+
+  /// No description provided for @pendingApprovalStillWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting for approval.'**
+  String get pendingApprovalStillWaiting;
+
+  /// No description provided for @pendingApprovalCheckingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking approval status'**
+  String get pendingApprovalCheckingSemantics;
+
+  /// No description provided for @pendingApprovalCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get pendingApprovalCheckAgain;
+
+  /// No description provided for @turnstileDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security Verification'**
+  String get turnstileDialogTitle;
+
+  /// No description provided for @turnstileChallengeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Security verification challenge'**
+  String get turnstileChallengeSemantics;
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get trackingTitle;
+
+  /// No description provided for @trackingMyCredentialTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'My credential'**
+  String get trackingMyCredentialTooltip;
+
+  /// No description provided for @trackingSignOutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get trackingSignOutTooltip;
+
+  /// No description provided for @trackingConnectingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to dispatch'**
+  String get trackingConnectingSemantics;
+
+  /// No description provided for @trackingOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — reconnecting…'**
+  String get trackingOfflineBanner;
+
+  /// No description provided for @trackingAvailabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability: {availability}'**
+  String trackingAvailabilityLabel(String availability);
+
+  /// No description provided for @trackingOnDutyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty'**
+  String get trackingOnDutyTitle;
+
+  /// No description provided for @trackingOnDutySubtitleActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing live location for nearby dispatches'**
+  String get trackingOnDutySubtitleActive;
+
+  /// No description provided for @trackingOnDutySubtitleInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on to receive delivery jobs'**
+  String get trackingOnDutySubtitleInactive;
+
+  /// No description provided for @trackingLastPingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ping: —'**
+  String get trackingLastPingEmpty;
+
+  /// No description provided for @trackingLastPingValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ping: {latitude}, {longitude}'**
+  String trackingLastPingValue(String latitude, String longitude);
+
+  /// No description provided for @trackingOpenLocationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings to grant location'**
+  String get trackingOpenLocationSettings;
+
+  /// No description provided for @trackingActiveDeliveriesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Active deliveries'**
+  String get trackingActiveDeliveriesHeading;
+
+  /// No description provided for @trackingRecentDeliveriesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent deliveries'**
+  String get trackingRecentDeliveriesHeading;
+
+  /// No description provided for @trackingRefreshDeliveriesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh deliveries'**
+  String get trackingRefreshDeliveriesTooltip;
+
+  /// No description provided for @trackingLoadingDeliveriesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading deliveries'**
+  String get trackingLoadingDeliveriesSemantics;
+
+  /// No description provided for @trackingNoDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries recorded yet.'**
+  String get trackingNoDeliveries;
+
+  /// No description provided for @orderJobTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Job #{orderId}'**
+  String orderJobTitleFallback(int orderId);
+
+  /// No description provided for @orderStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get orderStatusPending;
+
+  /// No description provided for @orderStatusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get orderStatusAssigned;
+
+  /// No description provided for @orderStatusPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get orderStatusPickedUp;
+
+  /// No description provided for @orderStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderStatusDelivered;
+
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderStatusCancelled;
+
+  /// No description provided for @connectionStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectionStatusConnected;
+
+  /// No description provided for @connectionStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connectionStatusConnecting;
+
+  /// No description provided for @connectionStatusReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get connectionStatusReconnecting;
+
+  /// No description provided for @connectionStatusDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get connectionStatusDisconnected;
+
+  /// No description provided for @availabilityOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get availabilityOnline;
+
+  /// No description provided for @availabilityBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get availabilityBusy;
+
+  /// No description provided for @availabilityOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get availabilityOffline;
+
+  /// No description provided for @serviceTierInstant.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant'**
+  String get serviceTierInstant;
+
+  /// No description provided for @serviceTierSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Same Day'**
+  String get serviceTierSameDay;
+
+  /// No description provided for @serviceTierRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get serviceTierRegular;
+
+  /// No description provided for @serviceTierCargo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cargo'**
+  String get serviceTierCargo;
+
+  /// No description provided for @orderCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled'**
+  String get orderCancelledTitle;
+
+  /// No description provided for @orderUnassignedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch has taken this job off you'**
+  String get orderUnassignedTitle;
+
+  /// No description provided for @orderNoLongerActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This job is no longer active for you'**
+  String get orderNoLongerActiveTitle;
+
+  /// No description provided for @orderDetailsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery details'**
+  String get orderDetailsHeading;
+
+  /// No description provided for @orderFieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get orderFieldStatus;
+
+  /// No description provided for @orderFieldWaybill.
+  ///
+  /// In en, this message translates to:
+  /// **'Waybill'**
+  String get orderFieldWaybill;
+
+  /// No description provided for @orderFieldWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get orderFieldWeight;
+
+  /// No description provided for @orderWeightValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{weightKg} kg'**
+  String orderWeightValue(num weightKg);
+
+  /// No description provided for @orderFieldService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get orderFieldService;
+
+  /// No description provided for @orderFieldShippingFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping fee'**
+  String get orderFieldShippingFee;
+
+  /// No description provided for @orderPickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get orderPickupLabel;
+
+  /// No description provided for @orderPickupStoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup · {storeName}'**
+  String orderPickupStoreLabel(String storeName);
+
+  /// No description provided for @orderDropoffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropoff'**
+  String get orderDropoffLabel;
+
+  /// No description provided for @orderDropoffRecipientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropoff · {recipientName}'**
+  String orderDropoffRecipientLabel(String recipientName);
+
+  /// No description provided for @orderNavigateToPickupTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to pickup'**
+  String get orderNavigateToPickupTooltip;
+
+  /// No description provided for @orderNavigateToDropoffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to drop-off'**
+  String get orderNavigateToDropoffTooltip;
+
+  /// No description provided for @orderPodHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof of Delivery (POD)'**
+  String get orderPodHeading;
+
+  /// No description provided for @orderPhotoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading Photo'**
+  String get orderPhotoUploading;
+
+  /// No description provided for @orderPhotoAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Attached'**
+  String get orderPhotoAttached;
+
+  /// No description provided for @orderPhotoCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Photo'**
+  String get orderPhotoCapture;
+
+  /// No description provided for @orderSignatureSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get orderSignatureSigned;
+
+  /// No description provided for @orderSignatureAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Signature'**
+  String get orderSignatureAdd;
+
+  /// No description provided for @orderPodRequirementHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo of the parcel and the receiver\'s signature are both required.'**
+  String get orderPodRequirementHint;
+
+  /// No description provided for @orderErrorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String orderErrorPrefix(String message);
+
+  /// No description provided for @orderMarkingPickedUpSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Marking as picked up'**
+  String get orderMarkingPickedUpSemantics;
+
+  /// No description provided for @orderMarkPickedUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Picked Up'**
+  String get orderMarkPickedUpButton;
+
+  /// No description provided for @orderSubmittingDeliverySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting delivery proof'**
+  String get orderSubmittingDeliverySemantics;
+
+  /// No description provided for @orderMarkDeliveredButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Delivered'**
+  String get orderMarkDeliveredButton;
+
+  /// No description provided for @signatureDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Signature'**
+  String get signatureDialogTitle;
+
+  /// No description provided for @signatureTypedNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient full name'**
+  String get signatureTypedNameLabel;
+
+  /// No description provided for @signatureTypedNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a signed receipt image for delivery proof'**
+  String get signatureTypedNameHelper;
+
+  /// No description provided for @signatureDrawingSemanticsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient signature drawing area'**
+  String get signatureDrawingSemanticsLabel;
+
+  /// No description provided for @signatureDrawingSemanticsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the recipient signature inside the box, or switch to typed confirmation below.'**
+  String get signatureDrawingSemanticsHint;
+
+  /// No description provided for @signatureSwitchToDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw signature instead'**
+  String get signatureSwitchToDraw;
+
+  /// No description provided for @signatureSwitchToTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Type recipient name instead'**
+  String get signatureSwitchToTyped;
+
+  /// No description provided for @signatureValidationTypedMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recipient name (at least 2 characters).'**
+  String get signatureValidationTypedMin;
+
+  /// No description provided for @signatureValidationEmptyPad.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a signature or switch to typed confirmation.'**
+  String get signatureValidationEmptyPad;
+
+  /// No description provided for @signatureValidationCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not capture the signature. Try again.'**
+  String get signatureValidationCaptureFailed;
+
+  /// No description provided for @signatureSavingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving signature'**
+  String get signatureSavingSemantics;
+
+  /// No description provided for @credentialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My credential'**
+  String get credentialTitle;
+
+  /// No description provided for @credentialLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading courier credential'**
+  String get credentialLoadingSemantics;
+
+  /// No description provided for @credentialAbsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A credential lets you show a lender or an employer how much you have delivered and how you are rated, without sharing your account.'**
+  String get credentialAbsentIntro;
+
+  /// No description provided for @credentialAskingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking…'**
+  String get credentialAskingButton;
+
+  /// No description provided for @credentialGetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get my credential'**
+  String get credentialGetButton;
+
+  /// No description provided for @credentialFieldDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get credentialFieldDeliveries;
+
+  /// No description provided for @credentialFieldRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get credentialFieldRating;
+
+  /// No description provided for @credentialFieldDaysActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Days active'**
+  String get credentialFieldDaysActive;
+
+  /// No description provided for @credentialFieldAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'As of'**
+  String get credentialFieldAsOf;
+
+  /// No description provided for @credentialFieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get credentialFieldStatus;
+
+  /// No description provided for @credentialStandingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get credentialStandingReady;
+
+  /// No description provided for @credentialStandingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Being issued'**
+  String get credentialStandingPending;
+
+  /// No description provided for @credentialStandingSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by a newer one'**
+  String get credentialStandingSuperseded;
+
+  /// No description provided for @credentialShowToVerifierButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Show to a verifier'**
+  String get credentialShowToVerifierButton;
+
+  /// No description provided for @credentialUpdateTodayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update with today’s numbers'**
+  String get credentialUpdateTodayButton;
+
+  /// No description provided for @presentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show to a verifier'**
+  String get presentTitle;
+
+  /// No description provided for @presentProvingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating zero-knowledge proof'**
+  String get presentProvingSemantics;
+
+  /// No description provided for @presentProvingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your answer. This takes about a minute; keep the app open.'**
+  String get presentProvingBody;
+
+  /// No description provided for @presentScanPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code the verifier shows you.'**
+  String get presentScanPrompt;
+
+  /// No description provided for @presentManualLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifier request link'**
+  String get presentManualLinkLabel;
+
+  /// No description provided for @presentManualLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'kinetix-seal:present?v=1&…'**
+  String get presentManualLinkHint;
+
+  /// No description provided for @presentCameraSemanticsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code camera scanner'**
+  String get presentCameraSemanticsLabel;
+
+  /// No description provided for @presentCameraSemanticsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the verifier QR code, or enter the request link manually below.'**
+  String get presentCameraSemanticsHint;
+
+  /// No description provided for @presentCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable ({errorCode}). Use manual link entry below.'**
+  String presentCameraUnavailable(String errorCode);
+
+  /// No description provided for @presentSwitchToScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code instead'**
+  String get presentSwitchToScan;
+
+  /// No description provided for @presentSwitchToManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste verifier link instead'**
+  String get presentSwitchToManual;
+
+  /// No description provided for @presentAskingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The verifier will learn only that all of this is true of you:'**
+  String get presentAskingIntro;
+
+  /// No description provided for @presentAskingAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'at least {value}'**
+  String presentAskingAtLeast(String value);
+
+  /// No description provided for @presentAskingNumbersAsOfLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers as of'**
+  String get presentAskingNumbersAsOfLabel;
+
+  /// No description provided for @presentAskingOrLater.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} or later'**
+  String presentAskingOrLater(String date);
+
+  /// No description provided for @presentAskingPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'They will not see your name, your exact numbers or your account.'**
+  String get presentAskingPrivacyNote;
+
+  /// No description provided for @presentAskingConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get presentAskingConfirmButton;
+
+  /// No description provided for @presentAskingDeclineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get presentAskingDeclineButton;
+
+  /// No description provided for @presentAnsweringIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the verifier scan this, or send them the link. It is valid for an hour.'**
+  String get presentAnsweringIntro;
+
+  /// No description provided for @presentAnsweringSendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link instead'**
+  String get presentAnsweringSendLink;
+
+  /// No description provided for @presentQrSemanticsSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification QR code'**
+  String get presentQrSemanticsSingle;
+
+  /// No description provided for @presentQrSemanticsFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification QR code, frame {current} of {total}'**
+  String presentQrSemanticsFrame(int current, int total);
+
+  /// No description provided for @presentQrFrameCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame {current} of {total}'**
+  String presentQrFrameCounter(int current, int total);
+
+  /// No description provided for @presentQrPreviousFrameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous frame'**
+  String get presentQrPreviousFrameTooltip;
+
+  /// No description provided for @presentQrNextFrameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next frame'**
+  String get presentQrNextFrameTooltip;
+
+  /// No description provided for @presentQrResumeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get presentQrResumeButton;
+
+  /// No description provided for @presentQrPauseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get presentQrPauseButton;
+
+  /// No description provided for @errorNetworkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Network unavailable. Check your connection and try again.'**
+  String get errorNetworkUnavailable;
+
+  /// No description provided for @errorRequestTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out. Try again shortly.'**
+  String get errorRequestTimedOut;
+
+  /// No description provided for @errorAuthSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Sign in again.'**
+  String get errorAuthSessionExpired;
+
+  /// No description provided for @errorAuthInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is not correct.'**
+  String get errorAuthInvalidCredentials;
+
+  /// No description provided for @errorAuthFleetRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The fleet refused this session. Sign in again.'**
+  String get errorAuthFleetRefused;
+
+  /// No description provided for @errorAuthOtherClient.
+  ///
+  /// In en, this message translates to:
+  /// **'This session was started by another app, so this one cannot renew it. Sign in again.'**
+  String get errorAuthOtherClient;
+
+  /// No description provided for @errorAuthRenewalLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped while the session was being renewed, so it cannot be renewed safely. Sign in again.'**
+  String get errorAuthRenewalLost;
+
+  /// No description provided for @errorUntrustedClient.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of the app could not prove it is the genuine Kinetix courier app. Install it from Google Play or the App Store.'**
+  String get errorUntrustedClient;
+
+  /// No description provided for @errorPendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is waiting for approval.'**
+  String get errorPendingApproval;
+
+  /// No description provided for @errorRegistrationIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no vehicle yet. Finish registering to continue.'**
+  String get errorRegistrationIncomplete;
+
+  /// No description provided for @errorAdminAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an administrator account, and this app is for couriers. Sign in with a courier account.'**
+  String get errorAdminAccount;
+
+  /// No description provided for @errorAppUpdateRequiredVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {minimumVersion} or newer is required to continue.'**
+  String errorAppUpdateRequiredVersion(String minimumVersion);
+
+  /// No description provided for @errorAppUpdateRequiredGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity does not accept this version of the app.'**
+  String get errorAppUpdateRequiredGeneric;
+
+  /// No description provided for @errorBotChallengeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete the security check to continue.'**
+  String get errorBotChallengeRequired;
+
+  /// No description provided for @errorBotChallengeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Security verification failed. Please try again.'**
+  String get errorBotChallengeFailed;
+
+  /// No description provided for @errorBotChallengeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Security verification is unavailable in this build.'**
+  String get errorBotChallengeUnavailable;
+
+  /// No description provided for @errorSignInDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Too many sign-in attempts. Try again in 1 second.} other{Too many sign-in attempts. Try again in {seconds} seconds.}}'**
+  String errorSignInDelayed(int seconds);
+
+  /// No description provided for @errorChallengeSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in can no longer be completed. Enter your password again.'**
+  String get errorChallengeSpent;
+
+  /// No description provided for @errorChallengeExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes for this sign-in. Enter your password again, then the current code.'**
+  String get errorChallengeExhausted;
+
+  /// No description provided for @errorPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get errorPermissionDenied;
+
+  /// No description provided for @errorPermissionDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission permanently denied.'**
+  String get errorPermissionDeniedForever;
+
+  /// No description provided for @errorPermissionServiceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services disabled.'**
+  String get errorPermissionServiceDisabled;
+
+  /// No description provided for @errorPermissionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is not available.'**
+  String get errorPermissionUnavailable;
+
+  /// No description provided for @errorPodPhotoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be uploaded.'**
+  String get errorPodPhotoUploadFailed;
+
+  /// No description provided for @errorPodCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be opened; check permissions.'**
+  String get errorPodCameraUnavailable;
+
+  /// No description provided for @errorPodPhotoNotJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not return a JPEG photo; take it again.'**
+  String get errorPodPhotoNotJpeg;
+
+  /// No description provided for @errorPodSignatureInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The signature could not be prepared; sign again.'**
+  String get errorPodSignatureInvalid;
+
+  /// No description provided for @errorRefusedCheckCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email and password.'**
+  String get errorRefusedCheckCredentials;
+
+  /// No description provided for @errorRefusedWrongTwoFactorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not valid.'**
+  String get errorRefusedWrongTwoFactorCode;
+
+  /// No description provided for @errorRefusedInvalidTwoFactorFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the six-digit code from your authenticator app.'**
+  String get errorRefusedInvalidTwoFactorFormat;
+
+  /// No description provided for @errorRefusedCheckRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the details and submit again.'**
+  String get errorRefusedCheckRegistration;
+
+  /// No description provided for @errorRefusedEmailExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get errorRefusedEmailExists;
+
+  /// No description provided for @errorRefusedInvalidDispatchFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery filter was not accepted.'**
+  String get errorRefusedInvalidDispatchFilter;
+
+  /// No description provided for @errorRefusedTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute, then try again.'**
+  String get errorRefusedTooManyAttempts;
+
+  /// No description provided for @errorRefusedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was refused. Check your input and try again.'**
+  String get errorRefusedGeneric;
+
+  /// No description provided for @errorServiceUnavailableGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Service is temporarily unavailable. Try again shortly.'**
+  String get errorServiceUnavailableGeneric;
+
+  /// No description provided for @errorServiceUnavailableFleet.
+  ///
+  /// In en, this message translates to:
+  /// **'The fleet could not be reached. Try again shortly.'**
+  String get errorServiceUnavailableFleet;
+
+  /// No description provided for @errorServiceUnavailableSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in is not available right now. Try again shortly.'**
+  String get errorServiceUnavailableSignIn;
+
+  /// No description provided for @errorServiceUnavailableSecondFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be checked right now. Try again shortly.'**
+  String get errorServiceUnavailableSecondFactor;
+
+  /// No description provided for @errorServiceUnavailableRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration did not finish. Submit the same details again; nothing will be duplicated.'**
+  String get errorServiceUnavailableRegistration;
+
+  /// No description provided for @errorServiceUnavailableDispatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent deliveries could not be loaded right now. Try again shortly.'**
+  String get errorServiceUnavailableDispatches;
+
+  /// No description provided for @errorServiceUnavailableNoProof.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not prove the app is genuine just now. Check the connection and try again.'**
+  String get errorServiceUnavailableNoProof;
+
+  /// No description provided for @errorServiceUnavailableProofUnverifiable.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity could not check this app just now. Try again shortly.'**
+  String get errorServiceUnavailableProofUnverifiable;
+
+  /// No description provided for @errorUnreadableGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered in a form this app cannot read. Try again shortly.'**
+  String get errorUnreadableGeneric;
+
+  /// No description provided for @errorUnreadableIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity answered in a way this app cannot read. Try again shortly.'**
+  String get errorUnreadableIdentity;
+
+  /// No description provided for @errorUnreadableIdentitySession.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity accepted the sign-in, but its answer could not be read. Sign in again.'**
+  String get errorUnreadableIdentitySession;
+
+  /// No description provided for @errorUnreadableIdentityRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration finished, but its answer could not be read. Go back and sign in with the same email and password.'**
+  String get errorUnreadableIdentityRegistration;
+
+  /// No description provided for @errorUnreadableFleet.
+  ///
+  /// In en, this message translates to:
+  /// **'The fleet answered in a way this app cannot read. Try again shortly.'**
+  String get errorUnreadableFleet;
+
+  /// No description provided for @errorUnreadableDispatches.
+  ///
+  /// In en, this message translates to:
+  /// **'The fleet answered with a delivery list this app cannot read.'**
+  String get errorUnreadableDispatches;
+
+  /// No description provided for @errorUnreadableSeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Seal answered in a form this app cannot read.'**
+  String get errorUnreadableSeal;
+
+  /// No description provided for @errorValidationEmailAndPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email and password are required.'**
+  String get errorValidationEmailAndPasswordRequired;
+
+  /// No description provided for @errorValidationTwoFactorSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the six-digit code from your authenticator app.'**
+  String get errorValidationTwoFactorSixDigits;
+
+  /// No description provided for @errorValidationTwoFactorExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in request expired. Sign in again.'**
+  String get errorValidationTwoFactorExpired;
+
+  /// No description provided for @errorValidationAllFieldsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'All fields are required.'**
+  String get errorValidationAllFieldsRequired;
+
+  /// No description provided for @errorValidationInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get errorValidationInvalidEmail;
+
+  /// No description provided for @errorValidationFullNameLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name, 2 to 120 characters.'**
+  String get errorValidationFullNameLength;
+
+  /// No description provided for @errorValidationInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone number must be 8 to 15 digits, optionally after a +.'**
+  String get errorValidationInvalidPhone;
+
+  /// No description provided for @errorValidationVehiclePlateTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The vehicle plate can be at most 20 characters.'**
+  String get errorValidationVehiclePlateTooLong;
+
+  /// No description provided for @errorValidationCapacityOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity must be a whole number of kilograms from 1 to 5000.'**
+  String get errorValidationCapacityOutOfRange;
+
+  /// No description provided for @errorValidationPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 12 characters.'**
+  String get errorValidationPasswordTooShort;
+
+  /// No description provided for @errorValidationPasswordTooLongBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at most 72 bytes; accented letters and emoji take more than one.'**
+  String get errorValidationPasswordTooLongBytes;
+
+  /// No description provided for @errorChannelAheadOfServerClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions kept while offline were refused because the phone clock is ahead. Set the date and time automatically.'**
+  String get errorChannelAheadOfServerClock;
+
+  /// No description provided for @errorChannelForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'That job belongs to another courier.'**
+  String get errorChannelForbidden;
+
+  /// No description provided for @errorChannelInvalidOrderId.
+  ///
+  /// In en, this message translates to:
+  /// **'The job number was not accepted.'**
+  String get errorChannelInvalidOrderId;
+
+  /// No description provided for @errorChannelInvalidPhotoHash.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be prepared; take it again.'**
+  String get errorChannelInvalidPhotoHash;
+
+  /// No description provided for @errorChannelInvalidProof.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be verified; take it again.'**
+  String get errorChannelInvalidProof;
+
+  /// No description provided for @errorChannelInvalidStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'That availability is not accepted.'**
+  String get errorChannelInvalidStatus;
+
+  /// No description provided for @errorChannelInvalidTelemetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position was refused. Check that the phone\'s date and time are set automatically.'**
+  String get errorChannelInvalidTelemetry;
+
+  /// No description provided for @errorChannelInvalidTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'This job cannot move to that step now.'**
+  String get errorChannelInvalidTransition;
+
+  /// No description provided for @errorChannelNoActiveJob.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only be busy while carrying a job.'**
+  String get errorChannelNoActiveJob;
+
+  /// No description provided for @errorChannelNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That job no longer exists.'**
+  String get errorChannelNotFound;
+
+  /// No description provided for @errorChannelProofUnverifiable.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be checked just now. Try again in a moment.'**
+  String get errorChannelProofUnverifiable;
+
+  /// No description provided for @errorChannelRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many updates were sent; slowing down.'**
+  String get errorChannelRateLimited;
+
+  /// No description provided for @errorChannelSignatureRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The receiver\'s signature is required.'**
+  String get errorChannelSignatureRequired;
+
+  /// No description provided for @errorChannelUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not linked to a courier in the fleet.'**
+  String get errorChannelUnlinked;
+
+  /// No description provided for @errorChannelUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch could not complete that action ({reason}).'**
+  String errorChannelUnknown(String reason);
+
+  /// No description provided for @errorCredentialNoDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'A credential needs at least one delivered job.'**
+  String get errorCredentialNoDeliveries;
+
+  /// No description provided for @errorCredentialIssuedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'A credential was already issued today on another phone. Try again tomorrow.'**
+  String get errorCredentialIssuedToday;
+
+  /// No description provided for @errorCredentialFactsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your deliveries and ratings are being updated. Try again in a minute.'**
+  String get errorCredentialFactsUnavailable;
+
+  /// No description provided for @errorCredentialCourierRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a courier account holds a courier credential.'**
+  String get errorCredentialCourierRequired;
+
+  /// No description provided for @errorCredentialRegistryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials cannot be checked now. Try again later.'**
+  String get errorCredentialRegistryUnavailable;
+
+  /// No description provided for @errorCredentialNotIssuedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your credential is still being issued. It is usually ready within a minute.'**
+  String get errorCredentialNotIssuedYet;
+
+  /// No description provided for @errorCredentialNoCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your credential first.'**
+  String get errorCredentialNoCredential;
+
+  /// No description provided for @errorCredentialNotARequest.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not a request to show a credential.'**
+  String get errorCredentialNotARequest;
+
+  /// No description provided for @errorCredentialOtherRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'That request is for credentials this app does not hold. Ask the verifier for a new code.'**
+  String get errorCredentialOtherRegistry;
+
+  /// No description provided for @errorCredentialUnknownPredicate.
+  ///
+  /// In en, this message translates to:
+  /// **'That request asks for something this phone does not know yet. Open the credential screen to update it, then scan again.'**
+  String get errorCredentialUnknownPredicate;
+
+  /// No description provided for @errorCredentialInsecureAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'That request does not say where to send the answer safely.'**
+  String get errorCredentialInsecureAnswer;
+
+  /// No description provided for @errorCredentialHolderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The credential could not be shown. Try again.'**
+  String get errorCredentialHolderFailed;
+
+  /// No description provided for @errorCredentialStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not keep what seal sent. Open the credential screen again.'**
+  String get errorCredentialStorageFailed;
+
+  /// No description provided for @errorCredentialUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential error ({reason}).'**
+  String errorCredentialUnknown(String reason);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'id'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'id':
+      return AppLocalizationsId();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

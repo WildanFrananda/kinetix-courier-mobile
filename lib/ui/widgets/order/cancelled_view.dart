@@ -1,4 +1,4 @@
-part of '../../screens/order_screen.dart';
+part of '../../screens/order/order_screen.dart';
 
 class _CancelledView extends StatelessWidget {
   const _CancelledView({required this.title, required this.onBack});
@@ -8,6 +8,8 @@ class _CancelledView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
     return AdaptivePageBody(
       centerVertically: true,
       child: Column(
@@ -20,7 +22,7 @@ class _CancelledView extends StatelessWidget {
             liveRegion: true,
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: onBack, child: const Text('Back')),
+          FilledButton(onPressed: onBack, child: Text(l10n.commonBack)),
         ],
       ),
     );

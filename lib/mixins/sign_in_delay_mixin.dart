@@ -13,10 +13,10 @@ mixin SignInDelayMixin on ChangeNotifier {
 
   bool get delayed => _left() != null;
 
-  String? get delayMessage {
+  SignInDelayedFailure? get delayFailure {
     final Duration? left = _left();
 
-    return left == null ? null : SignInDelayedFailure.tryAgainIn(left);
+    return left == null ? null : new SignInDelayedFailure(left);
   }
 
   void delayFor(Duration wait) {

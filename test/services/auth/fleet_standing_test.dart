@@ -93,8 +93,10 @@ void main() {
 
       final Failure failure = failureOf(await sut.check('tok'));
 
-      expect(failure, isA<AuthFailure>());
-      expect(failure.message, isNot(contains('password')));
+      expect(
+        failure,
+        const AuthFailure(reason: AuthFailureReason.fleetRefused),
+      );
     },
   );
 
@@ -122,7 +124,9 @@ void main() {
 
     final Failure failure = failureOf(await sut.check('tok'));
 
-    expect(failure, isNot(isA<NetworkFailure>()));
-    expect(failure.message, contains('cannot read'));
+    expect(
+      failure,
+      const UnreadableAnswerFailure(source: UnreadableAnswerSource.fleet),
+    );
   });
 }

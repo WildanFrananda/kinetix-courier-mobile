@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/config/turnstile_config.dart';
-import 'package:kinetix_courier/core/bot_challenge_reason.dart';
-import 'package:kinetix_courier/core/failure.dart';
-import 'package:kinetix_courier/core/result.dart';
-import 'package:kinetix_courier/models/driver_session.dart';
-import 'package:kinetix_courier/models/ids.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/core/config/turnstile_config.dart';
+import 'package:kinetix_courier/core/failure/bot_challenge_reason.dart';
+import 'package:kinetix_courier/core/failure/failure.dart';
+import 'package:kinetix_courier/core/result/result.dart';
+import 'package:kinetix_courier/models/auth/driver_session.dart';
+import 'package:kinetix_courier/models/common/ids.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
-import 'package:kinetix_courier/viewmodels/register_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSession extends Mock implements SessionRepository {}
@@ -73,7 +73,7 @@ void main() {
     fill(sut);
     sut.setEmail('driver.kinetix.test');
     await sut.submit();
-    expect(sut.error, contains('email'));
+    expect(sut.error, const ValidationFailure(ValidationReason.invalidEmail));
     verifyNeverRegistered();
   });
 
@@ -81,7 +81,10 @@ void main() {
     fill(sut);
     sut.setPassword('short');
     await sut.submit();
-    expect(sut.error, contains('12'));
+    expect(
+      sut.error,
+      const ValidationFailure(ValidationReason.passwordTooShort),
+    );
     verifyNeverRegistered();
   });
 
@@ -90,7 +93,10 @@ void main() {
       fill(sut);
       sut.setCapacityKg(bad);
       await sut.submit();
-      expect(sut.error, contains('Capacity'));
+      expect(
+        sut.error,
+        const ValidationFailure(ValidationReason.capacityOutOfRange),
+      );
       verifyNeverRegistered();
     });
   }
@@ -114,7 +120,7 @@ void main() {
     );
     fill(sut);
     await sut.submit();
-    expect(sut.successMessage, isNotNull);
+    expect(sut.submitted, isTrue);
     expect(sut.error, isNull);
   });
 
@@ -174,14 +180,14 @@ void main() {
     stubRegister(const Err<DriverSession>(ChannelFailure('name taken')));
     fill(sut);
     await sut.submit();
-    expect(sut.error, 'name taken');
+    expect(sut.error, const ChannelFailure('name taken'));
   });
 
   test('a phone number that is too short is refused before sending', () async {
     fill(sut);
     sut.setPhone('0812');
     await sut.submit();
-    expect(sut.error, contains('8 to 15 digits'));
+    expect(sut.error, const ValidationFailure(ValidationReason.invalidPhone));
     verifyNeverRegistered();
   });
 
@@ -221,7 +227,10 @@ void main() {
     fill(sut);
     sut.setPassword('é' * 37);
     await sut.submit();
-    expect(sut.error, contains('72 bytes'));
+    expect(
+      sut.error,
+      const ValidationFailure(ValidationReason.passwordTooLongBytes),
+    );
     verifyNeverRegistered();
   });
 
@@ -229,7 +238,10 @@ void main() {
     fill(sut);
     sut.setCapacityKg('5001');
     await sut.submit();
-    expect(sut.error, contains('Capacity'));
+    expect(
+      sut.error,
+      const ValidationFailure(ValidationReason.capacityOutOfRange),
+    );
     verifyNeverRegistered();
   });
 
@@ -237,20 +249,31 @@ void main() {
     fill(sut);
     sut.setCapacityKg('');
     await sut.submit();
-    expect(sut.error, 'All fields are required');
+    expect(
+      sut.error,
+      const ValidationFailure(ValidationReason.allFieldsRequired),
+    );
     verifyNeverRegistered();
   });
 
   test(
-    "identity's advice after the account was made is shown as it is",
+    'registration service unavailable failure is preserved for UI localization',
     () async {
-      const String advice =
-          'Your account exists, but the fleet could not be reached to file your '
-          'vehicle. Submit the same details again to finish.';
-      stubRegister(const Err<DriverSession>(ServiceUnavailableFailure(advice)));
+      stubRegister(
+        const Err<DriverSession>(
+          ServiceUnavailableFailure(
+            reason: ServiceUnavailableReason.registration,
+          ),
+        ),
+      );
       fill(sut);
       await sut.submit();
-      expect(sut.error, advice);
+      expect(
+        sut.error,
+        const ServiceUnavailableFailure(
+          reason: ServiceUnavailableReason.registration,
+        ),
+      );
     },
   );
 
@@ -266,7 +289,7 @@ void main() {
         async.flushMicrotasks();
 
         expect(sut.delayed, isTrue);
-        expect(sut.error, 'Too many sign-in attempts. Try again in 2 seconds.');
+        expect((sut.error as SignInDelayedFailure).waitSeconds, 2);
 
         unawaited(sut.submit());
         async.flushMicrotasks();
@@ -299,64 +322,65 @@ void main() {
     expect(router.stack.single, isA<UpdateRequiredRoute>());
   });
 
-  test('Turnstile challenge opens when configured and retries registration', () async {
-    const TurnstileConfig configured = TurnstileConfig(
-      baseUrl: 'https://api.example.test',
-    );
-    final RegisterViewModel configuredVm = new RegisterViewModel(
-      router,
-      session,
-      configured,
-    );
-    const DriverSession registeredSession = DriverSession(
-      courierPrincipalId: courierFive,
-      token: 't',
-      refreshToken: 'r',
-    );
-    when(
-      () => session.register(
-        email: any(named: 'email'),
-        name: any(named: 'name'),
-        phone: any(named: 'phone'),
-        password: any(named: 'password'),
-        vehiclePlate: any(named: 'vehiclePlate'),
-        capacityKg: any(named: 'capacityKg'),
-        turnstileToken: null,
-      ),
-    ).thenAnswer(
-      (_) async => const Err<DriverSession>(
-        BotChallengeRequiredFailure(
-          BotChallengeReason.required,
-          challengePath: '/api/v1/edge/turnstile/challenge',
+  test(
+    'Turnstile challenge opens when configured and retries registration',
+    () async {
+      const TurnstileConfig configured = TurnstileConfig(
+        baseUrl: 'https://api.example.test',
+      );
+      final RegisterViewModel configuredVm = new RegisterViewModel(
+        router,
+        session,
+        configured,
+      );
+      const DriverSession registeredSession = DriverSession(
+        courierPrincipalId: courierFive,
+        token: 't',
+        refreshToken: 'r',
+      );
+      when(
+        () => session.register(
+          email: any(named: 'email'),
+          name: any(named: 'name'),
+          phone: any(named: 'phone'),
+          password: any(named: 'password'),
+          vehiclePlate: any(named: 'vehiclePlate'),
+          capacityKg: any(named: 'capacityKg'),
+          turnstileToken: null,
         ),
-      ),
-    );
-    when(
-      () => session.register(
-        email: any(named: 'email'),
-        name: any(named: 'name'),
-        phone: any(named: 'phone'),
-        password: any(named: 'password'),
-        vehiclePlate: any(named: 'vehiclePlate'),
-        capacityKg: any(named: 'capacityKg'),
-        turnstileToken: 'cf-reg-token',
-      ),
-    ).thenAnswer(
-      (_) async => const Ok<DriverSession>(registeredSession),
-    );
+      ).thenAnswer(
+        (_) async => const Err<DriverSession>(
+          BotChallengeRequiredFailure(
+            BotChallengeReason.required,
+            challengePath: '/api/v1/edge/turnstile/challenge',
+          ),
+        ),
+      );
+      when(
+        () => session.register(
+          email: any(named: 'email'),
+          name: any(named: 'name'),
+          phone: any(named: 'phone'),
+          password: any(named: 'password'),
+          vehiclePlate: any(named: 'vehiclePlate'),
+          capacityKg: any(named: 'capacityKg'),
+          turnstileToken: 'cf-reg-token',
+        ),
+      ).thenAnswer((_) async => const Ok<DriverSession>(registeredSession));
 
-    fill(configuredVm);
-    await configuredVm.submit();
+      fill(configuredVm);
+      await configuredVm.submit();
 
-    expect(configuredVm.awaitingBotChallenge, isTrue);
-    expect(
-      configuredVm.botChallengeUri?.toString(),
-      'https://api.example.test/api/v1/edge/turnstile/challenge',
-    );
+      expect(configuredVm.awaitingBotChallenge, isTrue);
+      expect(
+        configuredVm.botChallengeUri?.toString(),
+        'https://api.example.test/api/v1/edge/turnstile/challenge',
+      );
 
-    await configuredVm.submit(turnstileToken: 'cf-reg-token');
+      await configuredVm.submit(turnstileToken: 'cf-reg-token');
 
-    expect(configuredVm.awaitingBotChallenge, isFalse);
-    expect(router.stack.single, isA<PendingApprovalRoute>());
-  });
+      expect(configuredVm.awaitingBotChallenge, isFalse);
+      expect(router.stack.single, isA<PendingApprovalRoute>());
+    },
+  );
 }

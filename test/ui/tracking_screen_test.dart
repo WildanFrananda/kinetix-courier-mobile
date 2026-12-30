@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/models/enums.dart';
-import 'package:kinetix_courier/state/tracking_state.dart';
-import 'package:kinetix_courier/ui/screens/tracking_screen.dart';
-import 'package:kinetix_courier/viewmodels/tracking_view_model.dart';
+import 'package:kinetix_courier/models/common/enums.dart';
+import 'package:kinetix_courier/state/tracking/tracking_state.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/tracking/tracking_screen.dart';
+import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
@@ -21,6 +22,8 @@ class _MockVm extends Mock implements TrackingViewModel {
 Future<void> _pump(WidgetTester tester, TrackingViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(splashFactory: InkRipple.splashFactory),
       home: ChangeNotifierProvider<TrackingViewModel>.value(
         value: vm,

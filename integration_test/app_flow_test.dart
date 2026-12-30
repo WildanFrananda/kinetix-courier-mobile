@@ -8,14 +8,14 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/connection_repository.dart';
-import 'package:kinetix_courier/repositories/duty_repository.dart';
-import 'package:kinetix_courier/repositories/order_repository.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
+import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
+import 'package:kinetix_courier/repositories/order/order_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
-import 'package:kinetix_courier/ui/screens/order_screen.dart';
-import 'package:kinetix_courier/viewmodels/order_view_model.dart';
+import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:signature/signature.dart';
 
@@ -92,12 +92,14 @@ class FakeSession implements SessionRepository {
 
     if (codesTried > 5) {
       return const Err<DriverSession>(
-        ChallengeSpentFailure('Too many wrong codes for this sign-in.'),
+        ChallengeSpentFailure(reason: ChallengeSpentReason.exhausted),
       );
     }
 
     if (code != _code) {
-      return const Err<DriverSession>(RefusedFailure('That code is not valid'));
+      return const Err<DriverSession>(
+        RefusedFailure(reason: RefusedReason.wrongTwoFactorCode),
+      );
     }
 
     stored = _session;
@@ -180,9 +182,8 @@ class FakeOrders implements OrderRepository {
     String? status,
     int? limit,
     int? before,
-  }) async => const Ok<CourierDispatchPage>(
-    CourierDispatchPage(orders: <Order>[]),
-  );
+  }) async =>
+      const Ok<CourierDispatchPage>(CourierDispatchPage(orders: <Order>[]));
 
   @override
   Future<Result<Unit>> pickup(OrderId orderId) async {
@@ -192,10 +193,11 @@ class FakeOrders implements OrderRepository {
   }
 
   @override
-  Future<Result<String?>> capturePodPhoto(OrderId orderId) async =>
-      new Ok<String?>(
-        'https://storage.kinetix.test/kinetix-pod/pod/${orderId.value}/photo.jpg',
-      );
+  Future<Result<String?>> capturePodPhoto(
+    OrderId orderId,
+  ) async => new Ok<String?>(
+    'https://storage.kinetix.test/kinetix-pod/pod/${orderId.value}/photo.jpg',
+  );
 
   @override
   Future<Result<String>> attachPodSignature(
@@ -412,7 +414,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '000000');
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
     await tester.pumpAndSettle();
-    expect(find.text('That code is not valid'), findsOneWidget);
+    expect(find.text('That code is not valid.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), _code);
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
@@ -433,7 +435,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Too many wrong codes for this sign-in.'), findsOneWidget);
+    expect(
+      find.text(
+        'Too many wrong codes for this sign-in. Enter your password again, '
+        'then the current code.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Authentication code'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
   });

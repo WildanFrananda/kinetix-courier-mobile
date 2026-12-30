@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:kinetix_courier/config/app_check_mode.dart';
-import 'package:kinetix_courier/config/app_config.dart';
-import 'package:kinetix_courier/config/app_config_check.dart';
-import 'package:kinetix_courier/core/app_logger.dart';
+import 'package:kinetix_courier/core/config/app_check_mode.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
+import 'package:kinetix_courier/core/config/app_config_check.dart';
+import 'package:kinetix_courier/core/logging/app_logger.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/services/attestation/app_check_activation.dart';
 import 'package:kinetix_courier/ui/app.dart';

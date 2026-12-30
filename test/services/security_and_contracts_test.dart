@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -8,12 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/extensions/order_display_extensions.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/credential_repository_impl.dart';
-import 'package:kinetix_courier/repositories/order_repository_impl.dart';
+import 'package:kinetix_courier/repositories/credential/credential_repository_impl.dart';
+import 'package:kinetix_courier/repositories/order/order_repository_impl.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
-import 'package:kinetix_courier/services/auth/turnstile_message_parser.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
 import 'package:kinetix_courier/services/channel/channel_event.dart';
 import 'package:kinetix_courier/services/seal/holder_answers.dart';
@@ -23,7 +23,8 @@ import 'package:kinetix_courier/services/seal/seal_api.dart';
 import 'package:kinetix_courier/services/storage/pod_photo_picker.dart';
 import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
-import 'package:kinetix_courier/state/job_update.dart';
+import 'package:kinetix_courier/state/order/job_update.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSealApi extends Mock implements SealApi {}
@@ -142,30 +143,33 @@ void main() {
       );
     });
 
-    test('HolderRuntime URL allowlist restricts navigation to HTTPS entry host', () {
-      expect(
-        HolderRuntime.shouldAllowUrl(
-          'https://api.wildanfrananda.my.id/api/v1/seal/holder/abc/index.html',
-          'api.wildanfrananda.my.id',
-        ),
-        isTrue,
-      );
-      expect(HolderRuntime.shouldAllowUrl('about:blank', 'api.test'), isTrue);
-      expect(
-        HolderRuntime.shouldAllowUrl(
-          'https://evil.example/steal',
-          'api.wildanfrananda.my.id',
-        ),
-        isFalse,
-      );
-      expect(
-        HolderRuntime.shouldAllowUrl(
-          'http://api.wildanfrananda.my.id/holder',
-          'api.wildanfrananda.my.id',
-        ),
-        isFalse,
-      );
-    });
+    test(
+      'HolderRuntime URL allowlist restricts navigation to HTTPS entry host',
+      () {
+        expect(
+          HolderRuntime.shouldAllowUrl(
+            'https://api.wildanfrananda.my.id/api/v1/seal/holder/abc/index.html',
+            'api.wildanfrananda.my.id',
+          ),
+          isTrue,
+        );
+        expect(HolderRuntime.shouldAllowUrl('about:blank', 'api.test'), isTrue);
+        expect(
+          HolderRuntime.shouldAllowUrl(
+            'https://evil.example/steal',
+            'api.wildanfrananda.my.id',
+          ),
+          isFalse,
+        );
+        expect(
+          HolderRuntime.shouldAllowUrl(
+            'http://api.wildanfrananda.my.id/holder',
+            'api.wildanfrananda.my.id',
+          ),
+          isFalse,
+        );
+      },
+    );
 
     test('HolderAnswers ignores malformed JSON without throwing', () {
       final HolderAnswers answers = new HolderAnswers();
@@ -191,11 +195,16 @@ void main() {
         assignedAt: DateTime.utc(2026),
       );
 
-      expect(order.displayTitle, 'ORD-2026-012');
-      expect(order.status.displayLabel, 'Picked up');
+      final AppLocalizations en = lookupAppLocalizations(const Locale('en'));
+      final AppLocalizations id = lookupAppLocalizations(const Locale('id'));
+
+      expect(order.localizedTitle(en), 'ORD-2026-012');
+      expect(order.status.localizedLabel(en), 'Picked up');
+      expect(order.status.localizedLabel(id), 'Diambil');
       expect(order.pickupSummary, 'Jl. Thamrin No. 1');
       expect(order.dropoffSummary, 'Jl. Senopati No. 8');
-      expect(order.serviceTierLabel, 'Same Day');
+      expect(order.localizedServiceTier(en), 'Same Day');
+      expect(order.localizedServiceTier(id), 'Hari Sama');
       expect(order.formattedShippingFee, 'Rp 25,000');
 
       final Order fallback = new Order(
@@ -210,7 +219,7 @@ void main() {
         assignedAt: DateTime.utc(2026),
       );
 
-      expect(fallback.displayTitle, 'KX-99');
+      expect(fallback.localizedTitle(en), 'KX-99');
       expect(fallback.pickupSummary, '-6.10000, 106.80000');
       expect(fallback.formattedShippingFee, 'USD 12.50');
     });
@@ -341,7 +350,8 @@ void main() {
           status: 'all',
           limit: 10,
         );
-        final CourierDispatchPage value = (page as Ok<CourierDispatchPage>).value;
+        final CourierDispatchPage value =
+            (page as Ok<CourierDispatchPage>).value;
         expect(value.orders, hasLength(1));
         expect(value.orders.single.pickupAddress, 'Jl. A');
         expect(value.orders.single.shippingFeeMinor, 1500000);
@@ -395,59 +405,62 @@ void main() {
       },
     );
 
-    test('OrderRepositoryImpl.listDispatches maps 403 pending_approval', () async {
-      final _MockChannel channel = new _MockChannel();
-      final _MockUploader uploader = new _MockUploader();
-      final _MockDrafts drafts = new _MockDrafts();
-      final _MockPicker picker = new _MockPicker();
-      final _MockDriverApi api = new _MockDriverApi();
-      final _MockTokens tokens = new _MockTokens();
-      final _MockRenewer renewer = new _MockRenewer();
+    test(
+      'OrderRepositoryImpl.listDispatches maps 403 pending_approval',
+      () async {
+        final _MockChannel channel = new _MockChannel();
+        final _MockUploader uploader = new _MockUploader();
+        final _MockDrafts drafts = new _MockDrafts();
+        final _MockPicker picker = new _MockPicker();
+        final _MockDriverApi api = new _MockDriverApi();
+        final _MockTokens tokens = new _MockTokens();
+        final _MockRenewer renewer = new _MockRenewer();
 
-      when(tokens.read).thenAnswer(
-        (_) async => const DriverSession(
-          courierPrincipalId: CourierPrincipalId('c-1'),
-          token: 'tok-1',
-          refreshToken: 'ref-1',
-        ),
-      );
-      when(
-        () => api.dispatches(
-          any(),
-          status: any(named: 'status'),
-          limit: any(named: 'limit'),
-          before: any(named: 'before'),
-        ),
-      ).thenThrow(
-        new DioException(
-          requestOptions: new RequestOptions(
-            path: '/api/v1/matching/driver/dispatches',
+        when(tokens.read).thenAnswer(
+          (_) async => const DriverSession(
+            courierPrincipalId: CourierPrincipalId('c-1'),
+            token: 'tok-1',
+            refreshToken: 'ref-1',
           ),
-          response: new Response<Map<String, dynamic>>(
+        );
+        when(
+          () => api.dispatches(
+            any(),
+            status: any(named: 'status'),
+            limit: any(named: 'limit'),
+            before: any(named: 'before'),
+          ),
+        ).thenThrow(
+          new DioException(
             requestOptions: new RequestOptions(
               path: '/api/v1/matching/driver/dispatches',
             ),
-            statusCode: 403,
-            data: <String, dynamic>{'error': 'pending_approval'},
+            response: new Response<Map<String, dynamic>>(
+              requestOptions: new RequestOptions(
+                path: '/api/v1/matching/driver/dispatches',
+              ),
+              statusCode: 403,
+              data: <String, dynamic>{'error': 'pending_approval'},
+            ),
           ),
-        ),
-      );
+        );
 
-      final OrderRepositoryImpl sut = new OrderRepositoryImpl(
-        channel,
-        uploader,
-        drafts,
-        picker,
-        api,
-        tokens,
-        renewer,
-      );
+        final OrderRepositoryImpl sut = new OrderRepositoryImpl(
+          channel,
+          uploader,
+          drafts,
+          picker,
+          api,
+          tokens,
+          renewer,
+        );
 
-      final Result<CourierDispatchPage> res = await sut.listDispatches();
-      expect(
-        (res as Err<CourierDispatchPage>).failure,
-        isA<PendingApprovalFailure>(),
-      );
-    });
+        final Result<CourierDispatchPage> res = await sut.listDispatches();
+        expect(
+          (res as Err<CourierDispatchPage>).failure,
+          isA<PendingApprovalFailure>(),
+        );
+      },
+    );
   });
 }

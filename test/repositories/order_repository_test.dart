@@ -10,7 +10,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/order_repository_impl.dart';
+import 'package:kinetix_courier/repositories/order/order_repository_impl.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
@@ -22,7 +22,7 @@ import 'package:kinetix_courier/services/channel/push_timeout_exception.dart';
 import 'package:kinetix_courier/services/storage/pod_photo_picker.dart';
 import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
-import 'package:kinetix_courier/state/job_update.dart';
+import 'package:kinetix_courier/state/order/job_update.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockChannel extends Mock implements ChannelClient {}
@@ -237,8 +237,7 @@ void main() {
             'x-amz-checksum-sha256':
                 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=',
           },
-          'photoUrl':
-              'https://storage.test/kinetix-pod/pod/1/$photoSha256.jpg',
+          'photoUrl': 'https://storage.test/kinetix-pod/pod/1/$photoSha256.jpg',
         }),
       );
       when(() => uploader.upload(any(), any(), any())).thenAnswer((_) async {});
@@ -370,9 +369,7 @@ void main() {
 
   test('a job taken off the courier names it', () async {
     final List<JobUpdate> seen = await updatesFor(<ChannelEvent>[
-      const ChannelEvent('matching.job.unassigned', <String, dynamic>{
-        'id': 3,
-      }),
+      const ChannelEvent('matching.job.unassigned', <String, dynamic>{'id': 3}),
     ]);
 
     expect((seen.single as JobUnassigned).id, const OrderId(3));
@@ -536,7 +533,7 @@ void main() {
     );
 
     final Failure failure = (res as Err<Unit>).failure;
-    expect(failure.message, contains('signature'));
+    expect(failure, const ChannelFailure('signature_required'));
     verify(
       () => channel.delivered(
         any(),

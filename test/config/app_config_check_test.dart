@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/config/app_config_check.dart';
-import 'package:kinetix_courier/config/turnstile_config.dart';
+import 'package:kinetix_courier/core/config/app_config_check.dart';
+import 'package:kinetix_courier/core/config/turnstile_config.dart';
 
 void main() {
   const Map<String, String> firebase = <String, String>{
@@ -170,24 +170,31 @@ void main() {
     );
   }
 
-  test('TurnstileConfig resolves hosted challenge URI and rejects unsafe paths', () {
-    const TurnstileConfig config = TurnstileConfig(
-      baseUrl: 'https://edge.example',
-    );
-    expect(
-      config.resolveChallengeUri()?.toString(),
-      'https://edge.example/api/v1/edge/turnstile/challenge',
-    );
-    expect(
-      config.resolveChallengeUri('/api/v1/edge/turnstile/challenge')?.toString(),
-      'https://edge.example/api/v1/edge/turnstile/challenge',
-    );
-    expect(config.resolveChallengeUri('//evil.example/x'), isNull);
-    expect(config.resolveChallengeUri('https://evil.example/x'), isNull);
-    expect(config.resolveChallengeUri('/api/../evil'), isNull);
-    expect(
-      const TurnstileConfig(baseUrl: 'http://edge.example').resolveChallengeUri(),
-      isNull,
-    );
-  });
+  test(
+    'TurnstileConfig resolves hosted challenge URI and rejects unsafe paths',
+    () {
+      const TurnstileConfig config = TurnstileConfig(
+        baseUrl: 'https://edge.example',
+      );
+      expect(
+        config.resolveChallengeUri()?.toString(),
+        'https://edge.example/api/v1/edge/turnstile/challenge',
+      );
+      expect(
+        config
+            .resolveChallengeUri('/api/v1/edge/turnstile/challenge')
+            ?.toString(),
+        'https://edge.example/api/v1/edge/turnstile/challenge',
+      );
+      expect(config.resolveChallengeUri('//evil.example/x'), isNull);
+      expect(config.resolveChallengeUri('https://evil.example/x'), isNull);
+      expect(config.resolveChallengeUri('/api/../evil'), isNull);
+      expect(
+        const TurnstileConfig(
+          baseUrl: 'http://edge.example',
+        ).resolveChallengeUri(),
+        isNull,
+      );
+    },
+  );
 }

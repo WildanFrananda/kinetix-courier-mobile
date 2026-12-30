@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart' hide Headers;
-import 'package:kinetix_courier/config/app_config.dart';
-import 'package:kinetix_courier/models/models.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:retrofit/retrofit.dart';
 
 part '../../generated/services/auth/driver_api.g.dart';

@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/di/injection.dart';
-import 'package:kinetix_courier/models/order.dart';
+import 'package:kinetix_courier/models/order/order.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
-import 'package:kinetix_courier/ui/screens/credential_screen.dart';
-import 'package:kinetix_courier/ui/screens/login_screen.dart';
-import 'package:kinetix_courier/ui/screens/order_screen.dart';
-import 'package:kinetix_courier/ui/screens/pending_approval_screen.dart';
-import 'package:kinetix_courier/ui/screens/present_screen.dart';
-import 'package:kinetix_courier/ui/screens/register_screen.dart';
-import 'package:kinetix_courier/ui/screens/splash_screen.dart';
-import 'package:kinetix_courier/ui/screens/tracking_screen.dart';
-import 'package:kinetix_courier/ui/screens/update_required_screen.dart';
-import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
-import 'package:kinetix_courier/viewmodels/login_view_model.dart';
-import 'package:kinetix_courier/viewmodels/order_view_model.dart';
-import 'package:kinetix_courier/viewmodels/pending_approval_view_model.dart';
-import 'package:kinetix_courier/viewmodels/present_view_model.dart';
-import 'package:kinetix_courier/viewmodels/register_view_model.dart';
-import 'package:kinetix_courier/viewmodels/splash_view_model.dart';
-import 'package:kinetix_courier/viewmodels/tracking_view_model.dart';
-import 'package:kinetix_courier/viewmodels/update_required_view_model.dart';
+import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
+import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
+import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/register_screen.dart';
+import 'package:kinetix_courier/ui/screens/root/splash_screen.dart';
+import 'package:kinetix_courier/ui/screens/tracking/tracking_screen.dart';
+import 'package:kinetix_courier/ui/screens/root/update_required_screen.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/splash_view_model.dart';
+import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/update_required_view_model.dart';
 import 'package:provider/provider.dart';
 
 class AppRouteMapper {
@@ -50,8 +50,9 @@ class AppRouteMapper {
         MaterialPage<void>(
           key: const ValueKey<String>('update-required'),
           child: ChangeNotifierProvider<UpdateRequiredViewModel>(
-            create: (_) => getIt<UpdateRequiredViewModel>()
-              ..bind(minimumVersion: minimumVersion, storeUrl: storeUrl),
+            create: (_) =>
+                getIt<UpdateRequiredViewModel>()
+                  ..bind(minimumVersion: minimumVersion, storeUrl: storeUrl),
             child: const UpdateRequiredScreen(),
           ),
         ),

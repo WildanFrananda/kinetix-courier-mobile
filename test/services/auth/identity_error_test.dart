@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
-import 'package:kinetix_courier/models/models.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/auth/identity_error.dart';
 
@@ -133,11 +133,12 @@ void main() {
   );
 
   test('403 bot challenge and 503 unavailable codes are classified', () async {
-    final Response<dynamic>? requiredResp = await _refusal(403, <String, dynamic>{
-      'error': 'BOT_CHALLENGE_REQUIRED',
-      'message': 'verify',
-      'challengeUrl': '/api/v1/edge/turnstile/challenge',
-    });
+    final Response<dynamic>? requiredResp =
+        await _refusal(403, <String, dynamic>{
+          'error': 'BOT_CHALLENGE_REQUIRED',
+          'message': 'verify',
+          'challengeUrl': '/api/v1/edge/turnstile/challenge',
+        });
     final Response<dynamic>? failedResp = await _refusal(403, <String, dynamic>{
       'error': 'BOT_CHALLENGE_FAILED',
       'message': 'retry',
@@ -165,41 +166,51 @@ void main() {
     expect(IdentityError.isBotChallengeUnavailable(unavailableResp), isTrue);
   });
 
-  test('426 UPGRADE_REQUIRED extracts minimumVersion and HTTPS storeUrl', () async {
-    final Response<dynamic>? upgrade = await _refusal(426, <String, dynamic>{
-      'error': 'UPGRADE_REQUIRED',
-      'message': 'App version is too old',
-      'minimumVersion': '2.0.0',
-      'storeUrl': 'https://play.google.com/store/apps/details?id=com.kinetix.courier',
-    });
+  test(
+    '426 UPGRADE_REQUIRED extracts minimumVersion and HTTPS storeUrl',
+    () async {
+      final Response<dynamic>? upgrade = await _refusal(426, <String, dynamic>{
+        'error': 'UPGRADE_REQUIRED',
+        'message': 'App version is too old',
+        'minimumVersion': '2.0.0',
+        'storeUrl':
+            'https://play.google.com/store/apps/details?id=com.kinetix.courier',
+      });
 
-    expect(IdentityError.outdatedClient(upgrade), isTrue);
-    final AppUpdateRequiredFailure failure = IdentityError.updateFailureOf(
-      upgrade,
-    );
-    expect(failure.minimumVersion, '2.0.0');
-    expect(
-      failure.storeUrl,
-      'https://play.google.com/store/apps/details?id=com.kinetix.courier',
-    );
-  });
+      expect(IdentityError.outdatedClient(upgrade), isTrue);
+      final AppUpdateRequiredFailure failure = IdentityError.updateFailureOf(
+        upgrade,
+      );
+      expect(failure.minimumVersion, '2.0.0');
+      expect(
+        failure.storeUrl,
+        'https://play.google.com/store/apps/details?id=com.kinetix.courier',
+      );
+    },
+  );
 
-  test('structured 2FA error codes are classified regardless of message copy', () async {
-    final Response<dynamic>? wrong = await _refusal(401, <String, dynamic>{
-      'error': 'WRONG_CODE',
-      'message': 'Localized copy',
-    });
-    final Response<dynamic>? exhausted = await _refusal(401, <String, dynamic>{
-      'error': 'CHALLENGE_EXHAUSTED',
-      'message': 'Localized copy',
-    });
-    final Response<dynamic>? spent = await _refusal(401, <String, dynamic>{
-      'error': 'CHALLENGE_SPENT',
-      'message': 'Localized copy',
-    });
+  test(
+    'structured 2FA error codes are classified regardless of message copy',
+    () async {
+      final Response<dynamic>? wrong = await _refusal(401, <String, dynamic>{
+        'error': 'WRONG_CODE',
+        'message': 'Localized copy',
+      });
+      final Response<dynamic>? exhausted = await _refusal(
+        401,
+        <String, dynamic>{
+          'error': 'CHALLENGE_EXHAUSTED',
+          'message': 'Localized copy',
+        },
+      );
+      final Response<dynamic>? spent = await _refusal(401, <String, dynamic>{
+        'error': 'CHALLENGE_SPENT',
+        'message': 'Localized copy',
+      });
 
-    expect(IdentityError.wrongCode(wrong), isTrue);
-    expect(IdentityError.challengeExhausted(exhausted), isTrue);
-    expect(IdentityError.challengeSpent(spent), isTrue);
-  });
+      expect(IdentityError.wrongCode(wrong), isTrue);
+      expect(IdentityError.challengeExhausted(exhausted), isTrue);
+      expect(IdentityError.challengeSpent(spent), isTrue);
+    },
+  );
 }

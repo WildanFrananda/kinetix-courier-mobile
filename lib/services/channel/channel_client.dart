@@ -4,12 +4,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:injectable/injectable.dart';
-import 'package:kinetix_courier/config/app_config.dart';
-import 'package:kinetix_courier/core/app_logger.dart';
-import 'package:kinetix_courier/models/driver_session.dart';
-import 'package:kinetix_courier/models/enums.dart';
-import 'package:kinetix_courier/models/ids.dart';
-import 'package:kinetix_courier/models/telemetry_ping.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
+import 'package:kinetix_courier/core/logging/app_logger.dart';
+import 'package:kinetix_courier/models/auth/driver_session.dart';
+import 'package:kinetix_courier/models/common/enums.dart';
+import 'package:kinetix_courier/models/common/ids.dart';
+import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
 import 'package:kinetix_courier/services/channel/channel_event.dart';
 import 'package:kinetix_courier/services/channel/channel_exception.dart';
 import 'package:kinetix_courier/services/channel/channel_reply.dart';

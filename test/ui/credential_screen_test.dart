@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/state/credential_ui_state.dart';
-import 'package:kinetix_courier/ui/screens/credential_screen.dart';
-import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
+import 'package:kinetix_courier/state/credential/credential_ui_state.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
@@ -36,6 +37,8 @@ const CourierCredential issued = CourierCredential(
 Future<void> _pump(WidgetTester tester, CredentialViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: ChangeNotifierProvider<CredentialViewModel>.value(
         value: vm,
         child: const CredentialScreen(),

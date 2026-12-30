@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kinetix_courier/config/app_config.dart';
-import 'package:kinetix_courier/config/turnstile_config.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
+import 'package:kinetix_courier/core/config/turnstile_config.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/seal/seal_api.dart';
 

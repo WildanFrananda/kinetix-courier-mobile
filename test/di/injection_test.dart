@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/di/injection.dart';
-import 'package:kinetix_courier/repositories/connection_repository.dart';
-import 'package:kinetix_courier/repositories/duty_repository.dart';
-import 'package:kinetix_courier/repositories/order_repository.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
-import 'package:kinetix_courier/viewmodels/login_view_model.dart';
-import 'package:kinetix_courier/viewmodels/register_view_model.dart';
-import 'package:kinetix_courier/viewmodels/update_required_view_model.dart';
+import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
+import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
+import 'package:kinetix_courier/repositories/order/order_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/update_required_view_model.dart';
 
 void main() {
   tearDown(getIt.reset);

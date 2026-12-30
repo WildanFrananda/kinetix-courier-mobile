@@ -5,11 +5,20 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  test-and-analyze:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: subosito/flutter-action@v2
         with:
@@ -19,25 +28,33 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Codegen
-        run: dart run build_runner build --delete-conflicting-outputs
+      - name: Generate l10n and codegen
+        run: |
+          flutter gen-l10n
+          dart run build_runner build
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
 
       - name: Analyze
         run: flutter analyze
 
-      - name: Test + coverage
+      - name: Unit, architecture, l10n, and widget tests with coverage
         run: flutter test --coverage
 
-      - name: App flows (headless)
+      - name: App flows (headless integration)
         run: flutter test integration_test -d flutter-tester
 
       - name: Filter coverage
         run: |
           sudo apt-get update && sudo apt-get install -y lcov
           lcov --remove coverage/lcov.info \
+            'lib/generated/**' \
             '*.g.dart' \
+            '*.freezed.dart' \
+            '*.config.dart' \
             '*/services/location/location_service.dart' \
-            '*/maps/maps_launcher.dart' \
+            '*/services/device/maps_launcher.dart' \
             '*/services/channel/ws_channel_socket.dart' \
             -o coverage/lcov.info
           lcov --summary coverage/lcov.info
@@ -52,3 +69,87 @@ jobs:
         with:
           name: coverage
           path: coverage/lcov.info
+          retention-days: 7
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Generate l10n and codegen
+        run: |
+          flutter gen-l10n
+          dart run build_runner build
+
+      - name: Build Android debug APK
+        run: |
+          flutter build apk --debug \
+            --dart-define=HTTP_BASE=https://api.kinetix.invalid \
+            --dart-define=WS_BASE=wss://api.kinetix.invalid \
+            --dart-define=APP_CHECK_PROVIDER=debug \
+            --dart-define=FIREBASE_PROJECT_ID=kinetix-ci \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID=123456789012 \
+            --dart-define=FIREBASE_API_KEY_ANDROID=ci-key \
+            --dart-define=FIREBASE_APP_ID_ANDROID=1:123456789012:android:ci \
+            --dart-define=FIREBASE_API_KEY_IOS=ci-key \
+            --dart-define=FIREBASE_APP_ID_IOS=1:123456789012:ios:ci
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Scan dependencies for critical vulnerabilities
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Generate SPDX SBOM
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: spdx-json
+          output: sbom.spdx.json
+          exit-code: "0"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom.spdx.json
+          retention-days: 30
+
+  verify:
+    needs: [test-and-analyze, build-android, security]
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require test-and-analyze, build-android, and security to succeed
+        run: |
+          test "${{ needs.test-and-analyze.result }}" = success
+          test "${{ needs.build-android.result }}" = success
+          test "${{ needs.security.result }}" = success

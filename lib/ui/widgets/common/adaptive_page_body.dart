@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:kinetix_courier/ui/theme/app_theme.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
 
 abstract final class LayoutBreakpoints {
   static const double compact = 600;
@@ -29,9 +29,8 @@ class AdaptivePageBody extends StatelessWidget {
     return SafeArea(
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final double horizontal = constraints.maxWidth >= LayoutBreakpoints.compact
-              ? 28
-              : 20;
+          final double horizontal =
+              constraints.maxWidth >= LayoutBreakpoints.compact ? 28 : 20;
           final EdgeInsets padding = EdgeInsets.symmetric(
             horizontal: horizontal,
             vertical: 16,
@@ -68,10 +67,7 @@ class AdaptivePageBody extends StatelessWidget {
             );
           }
 
-          return SingleChildScrollView(
-            padding: padding,
-            child: constrained,
-          );
+          return SingleChildScrollView(padding: padding, child: constrained);
         },
       ),
     );
@@ -131,9 +127,7 @@ class StatusBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            ExcludeSemantics(
-              child: Icon(icon, size: 20, color: fg),
-            ),
+            ExcludeSemantics(child: Icon(icon, size: 20, color: fg)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

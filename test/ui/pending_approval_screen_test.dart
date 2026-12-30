@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/state/approval_check_state.dart';
-import 'package:kinetix_courier/ui/screens/pending_approval_screen.dart';
-import 'package:kinetix_courier/viewmodels/pending_approval_view_model.dart';
+import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/state/auth/approval_check_state.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
@@ -21,7 +24,11 @@ void main() {
   Future<void> pump(WidgetTester tester, _MockVm vm) {
     return tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(splashFactory: InkRipple.splashFactory),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: KinetixTheme.light().copyWith(
+          splashFactory: InkRipple.splashFactory,
+        ),
         home: ChangeNotifierProvider<PendingApprovalViewModel>.value(
           value: vm,
           child: const PendingApprovalScreen(),
@@ -45,6 +52,7 @@ void main() {
     await tester.tap(find.text('Back to Login'));
     verify(vm.backToLogin).called(1);
   });
+
   testWidgets('the courier can ask again whether the account is approved', (
     WidgetTester tester,
   ) async {
@@ -62,11 +70,16 @@ void main() {
     WidgetTester tester,
   ) async {
     final _MockVm vm = new _MockVm();
-    when(
-      () => vm.state,
-    ).thenReturn(const ApprovalCheckFailed('The fleet could not be reached.'));
+    when(() => vm.state).thenReturn(
+      const ApprovalCheckFailed(
+        ServiceUnavailableFailure(reason: ServiceUnavailableReason.fleet),
+      ),
+    );
     await pump(tester, vm);
 
-    expect(find.text('The fleet could not be reached.'), findsOneWidget);
+    expect(
+      find.text('The fleet could not be reached. Try again shortly.'),
+      findsOneWidget,
+    );
   });
 }

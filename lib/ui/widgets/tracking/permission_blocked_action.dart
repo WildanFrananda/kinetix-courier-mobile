@@ -1,10 +1,11 @@
-part of '../../screens/tracking_screen.dart';
+part of '../../screens/tracking/tracking_screen.dart';
 
 class _PermissionBlockedAction extends StatelessWidget {
   const _PermissionBlockedAction();
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
     final bool permissionBlocked = context.select<TrackingViewModel, bool>(
       (TrackingViewModel model) => switch (model.state) {
@@ -24,7 +25,7 @@ class _PermissionBlockedAction extends StatelessWidget {
         child: TextButton.icon(
           onPressed: vm.openSettings,
           icon: const Icon(Icons.settings_outlined),
-          label: const Text('Open settings to grant location'),
+          label: Text(l10n.trackingOpenLocationSettings),
         ),
       ),
     );

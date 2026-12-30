@@ -1,18 +1,19 @@
-part of '../../screens/tracking_screen.dart';
+part of '../../screens/tracking/tracking_screen.dart';
 
 class _RecentDispatchesSection extends StatelessWidget {
   const _RecentDispatchesSection();
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
-    final (List<Order> dispatches, bool loading, String? error) = context
-        .select<TrackingViewModel, (List<Order>, bool, String?)>(
+    final (List<Order> dispatches, bool loading, Failure? error) = context
+        .select<TrackingViewModel, (List<Order>, bool, Failure?)>(
           (TrackingViewModel model) => switch (model.state) {
             TrackingOnline(
               :final List<Order> recentDispatches,
               :final bool loadingDispatches,
-              :final String? dispatchError,
+              :final Failure? dispatchError,
             ) =>
               (recentDispatches, loadingDispatches, dispatchError),
             _ => (const <Order>[], false, null),
@@ -28,22 +29,22 @@ class _RecentDispatchesSection extends StatelessWidget {
               child: Semantics(
                 header: true,
                 child: Text(
-                  'Recent deliveries',
+                  l10n.trackingRecentDeliveriesHeading,
                   style: context.textTheme.titleMedium,
                 ),
               ),
             ),
             IconButton(
-              tooltip: 'Refresh deliveries',
+              tooltip: l10n.trackingRefreshDeliveriesTooltip,
               onPressed: loading
                   ? null
                   : () => unawaited(vm.refreshDispatches()),
               icon: loading
-                  ? const SizedBox.square(
+                  ? SizedBox.square(
                       dimension: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        semanticsLabel: 'Loading deliveries',
+                        semanticsLabel: l10n.trackingLoadingDeliveriesSemantics,
                       ),
                     )
                   : const Icon(Icons.refresh),
@@ -53,13 +54,20 @@ class _RecentDispatchesSection extends StatelessWidget {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: StatusBanner(message: error, liveRegion: true),
+            child: StatusBanner(
+              message: FailureMessageMapper.resolve(l10n, error),
+              liveRegion: true,
+            ),
           ),
-        if (dispatches.isEmpty && !loading && error == null)
+        if (loading && dispatches.isEmpty) ...<Widget>[
+          const KinetixCardSkeleton(lines: 2),
+          const SizedBox(height: 8),
+          const KinetixCardSkeleton(lines: 2),
+        ] else if (dispatches.isEmpty && !loading && error == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'No deliveries recorded yet.',
+              l10n.trackingNoDeliveries,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colorScheme.onSurfaceVariant,
               ),
@@ -67,27 +75,30 @@ class _RecentDispatchesSection extends StatelessWidget {
           )
         else
           for (final Order order in dispatches)
-            Card(
-              child: ListTile(
-                title: Text(order.displayTitle),
-                subtitle: Text(
-                  <String>[
-                    order.status.displayLabel,
-                    if (order.recipientName != null &&
-                        order.recipientName!.trim().isNotEmpty)
-                      order.recipientName!.trim(),
-                    order.dropoffSummary,
-                    if (order.formattedShippingFee != null)
-                      order.formattedShippingFee!,
-                  ].join(' · '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Card(
+                child: ListTile(
+                  title: Text(order.localizedTitle(l10n)),
+                  subtitle: Text(
+                    <String>[
+                      order.status.localizedLabel(l10n),
+                      if (order.recipientName != null &&
+                          order.recipientName!.trim().isNotEmpty)
+                        order.recipientName!.trim(),
+                      order.dropoffSummary,
+                      if (order.formattedShippingFee != null)
+                        order.formattedShippingFee!,
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap:
+                      order.status == OrderStatus.assigned ||
+                          order.status == OrderStatus.pickedUp
+                      ? () => vm.openOrder(order)
+                      : null,
                 ),
-                onTap:
-                    order.status == OrderStatus.assigned ||
-                        order.status == OrderStatus.pickedUp
-                    ? () => vm.openOrder(order)
-                    : null,
               ),
             ),
       ],

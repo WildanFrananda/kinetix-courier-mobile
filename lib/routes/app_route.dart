@@ -1,4 +1,4 @@
-import 'package:kinetix_courier/models/order.dart';
+import 'package:kinetix_courier/models/order/order.dart';
 
 sealed class AppRoute {
   const AppRoute();

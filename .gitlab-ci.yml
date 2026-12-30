@@ -20,16 +20,21 @@ analyze_and_test:
     - flutter --version
     - flutter pub get
   script:
-    - dart run build_runner build --delete-conflicting-outputs
+    - flutter gen-l10n
+    - dart run build_runner build
+    - dart format --output=none --set-exit-if-changed lib test integration_test
     - flutter analyze
     - flutter test --coverage
     - flutter test integration_test -d flutter-tester
     - apt-get update -qq && apt-get install -y -qq lcov
     - |
       lcov --remove coverage/lcov.info \
+        'lib/generated/**' \
         '*.g.dart' \
+        '*.freezed.dart' \
+        '*.config.dart' \
         '*/services/location/location_service.dart' \
-        '*/maps/maps_launcher.dart' \
+        '*/services/device/maps_launcher.dart' \
         '*/services/channel/ws_channel_socket.dart' \
         -o coverage/lcov.info
     - lcov --summary coverage/lcov.info

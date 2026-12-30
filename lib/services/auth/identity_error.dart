@@ -1,8 +1,8 @@
 import 'dart:io' show HttpHeaders, HttpStatus;
 
 import 'package:dio/dio.dart';
-import 'package:kinetix_courier/core/bot_challenge_reason.dart';
-import 'package:kinetix_courier/core/failure.dart';
+import 'package:kinetix_courier/core/failure/bot_challenge_reason.dart';
+import 'package:kinetix_courier/core/failure/failure.dart';
 
 abstract final class IdentityError {
   static const String proofRequired = 'CLIENT_PROOF_REQUIRED';
@@ -91,7 +91,9 @@ abstract final class IdentityError {
     }
 
     final Uri? uri = Uri.tryParse(raw.trim());
-    if (uri == null || uri.scheme.toLowerCase() != 'https' || uri.host.isEmpty) {
+    if (uri == null ||
+        uri.scheme.toLowerCase() != 'https' ||
+        uri.host.isEmpty) {
       return null;
     }
 

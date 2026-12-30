@@ -1,10 +1,11 @@
-part of '../../screens/tracking_screen.dart';
+part of '../../screens/tracking/tracking_screen.dart';
 
 class _ActiveOrdersSection extends StatelessWidget {
   const _ActiveOrdersSection();
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
     final List<Order> activeOrders = context
         .select<TrackingViewModel, List<Order>>(
@@ -23,23 +24,30 @@ class _ActiveOrdersSection extends StatelessWidget {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text('Active deliveries', style: context.textTheme.titleMedium),
+          child: Text(
+            l10n.trackingActiveDeliveriesHeading,
+            style: context.textTheme.titleMedium,
+          ),
         ),
         const SizedBox(height: 8),
         for (final Order order in activeOrders)
-          Card(
-            child: ListTile(
-              title: Text(order.displayTitle),
-              subtitle: Text(
-                '${order.status.displayLabel} · ${order.dropoffSummary}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Card(
+              child: ListTile(
+                title: Text(order.localizedTitle(l10n)),
+                subtitle: Text(
+                  '${order.status.localizedLabel(l10n)} · '
+                  '${order.dropoffSummary}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => vm.openOrder(order),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => vm.openOrder(order),
             ),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
       ],
     );
   }

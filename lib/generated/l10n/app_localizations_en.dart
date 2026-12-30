@@ -1,0 +1,907 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Kinetix Courier';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonTryAgain => 'Try again';
+
+  @override
+  String get commonShowPassword => 'Show password';
+
+  @override
+  String get commonHidePassword => 'Hide password';
+
+  @override
+  String get configErrorTitle => 'This build cannot start';
+
+  @override
+  String get configErrorBody =>
+      'The app was built without settings it needs to reach the Kinetix edge and prove it is genuine, so it does not start.';
+
+  @override
+  String get splashLoadingSemantics => 'Starting Kinetix Courier';
+
+  @override
+  String get updateRequiredTitle => 'Update Required';
+
+  @override
+  String get updateRequiredHeading => 'Update the app';
+
+  @override
+  String updateRequiredBodyVersion(String minimumVersion) {
+    return 'Kinetix Courier version $minimumVersion or newer is required. Install the latest version from Google Play or the App Store, then open it again.';
+  }
+
+  @override
+  String get updateRequiredBodyGeneric =>
+      'Kinetix no longer accepts this version of Kinetix Courier. Install the latest version from Google Play or the App Store, then open it again.';
+
+  @override
+  String get updateRequiredOpenStore => 'Open store';
+
+  @override
+  String get loginTitle => 'Driver Login';
+
+  @override
+  String get loginTwoFactorPrompt =>
+      'Enter the six-digit code from your authenticator app.';
+
+  @override
+  String get loginAuthCodeLabel => 'Authentication code';
+
+  @override
+  String get loginEmailLabel => 'Email';
+
+  @override
+  String get loginPasswordLabel => 'Password';
+
+  @override
+  String get loginSubmitVerify => 'Verify';
+
+  @override
+  String get loginSubmitLogIn => 'Log in';
+
+  @override
+  String get loginLoadingVerify => 'Verifying code';
+
+  @override
+  String get loginLoadingSignIn => 'Signing in';
+
+  @override
+  String get loginSignInAgain => 'Sign in again';
+
+  @override
+  String get loginGoToRegister => 'Don\'t have an account? Register';
+
+  @override
+  String get registerTitle => 'Register Driver';
+
+  @override
+  String get registerHeading => 'Driver Account Registration';
+
+  @override
+  String get registerFullNameLabel => 'Full Name';
+
+  @override
+  String get registerPhoneLabel => 'Phone Number';
+
+  @override
+  String get registerPhoneHelper => '8 to 15 digits, optionally after a +';
+
+  @override
+  String get registerPasswordHelper =>
+      '12 characters or more, at most 72 bytes';
+
+  @override
+  String get registerVehiclePlateLabel => 'Vehicle Plate (e.g. B 1234 XYZ)';
+
+  @override
+  String get registerCapacityLabel => 'Vehicle Capacity (kg)';
+
+  @override
+  String get registerCapacityHelper => '1 to 5000';
+
+  @override
+  String get registerSubmitButton => 'Submit Registration';
+
+  @override
+  String get registerSubmittingSemantics => 'Submitting registration';
+
+  @override
+  String get registerBackToLogin => 'Back to Login';
+
+  @override
+  String get registerSubmittedSuccess =>
+      'Registration received. An administrator will approve your account.';
+
+  @override
+  String get pendingApprovalTitle => 'Pending Approval';
+
+  @override
+  String get pendingApprovalHeading =>
+      'Your account is awaiting admin approval';
+
+  @override
+  String get pendingApprovalBody =>
+      'This courier account is not approved to drive, or its approval was withdrawn. You can go on duty once an administrator approves it.';
+
+  @override
+  String get pendingApprovalStillWaiting => 'Still waiting for approval.';
+
+  @override
+  String get pendingApprovalCheckingSemantics => 'Checking approval status';
+
+  @override
+  String get pendingApprovalCheckAgain => 'Check again';
+
+  @override
+  String get turnstileDialogTitle => 'Security Verification';
+
+  @override
+  String get turnstileChallengeSemantics => 'Security verification challenge';
+
+  @override
+  String get trackingTitle => 'Tracking';
+
+  @override
+  String get trackingMyCredentialTooltip => 'My credential';
+
+  @override
+  String get trackingSignOutTooltip => 'Sign out';
+
+  @override
+  String get trackingConnectingSemantics => 'Connecting to dispatch';
+
+  @override
+  String get trackingOfflineBanner => 'Offline — reconnecting…';
+
+  @override
+  String trackingAvailabilityLabel(String availability) {
+    return 'Availability: $availability';
+  }
+
+  @override
+  String get trackingOnDutyTitle => 'On duty';
+
+  @override
+  String get trackingOnDutySubtitleActive =>
+      'Sharing live location for nearby dispatches';
+
+  @override
+  String get trackingOnDutySubtitleInactive =>
+      'Turn on to receive delivery jobs';
+
+  @override
+  String get trackingLastPingEmpty => 'Last ping: —';
+
+  @override
+  String trackingLastPingValue(String latitude, String longitude) {
+    return 'Last ping: $latitude, $longitude';
+  }
+
+  @override
+  String get trackingOpenLocationSettings => 'Open settings to grant location';
+
+  @override
+  String get trackingActiveDeliveriesHeading => 'Active deliveries';
+
+  @override
+  String get trackingRecentDeliveriesHeading => 'Recent deliveries';
+
+  @override
+  String get trackingRefreshDeliveriesTooltip => 'Refresh deliveries';
+
+  @override
+  String get trackingLoadingDeliveriesSemantics => 'Loading deliveries';
+
+  @override
+  String get trackingNoDeliveries => 'No deliveries recorded yet.';
+
+  @override
+  String orderJobTitleFallback(int orderId) {
+    return 'Job #$orderId';
+  }
+
+  @override
+  String get orderStatusPending => 'Pending';
+
+  @override
+  String get orderStatusAssigned => 'Assigned';
+
+  @override
+  String get orderStatusPickedUp => 'Picked up';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get connectionStatusConnected => 'Connected';
+
+  @override
+  String get connectionStatusConnecting => 'Connecting…';
+
+  @override
+  String get connectionStatusReconnecting => 'Reconnecting…';
+
+  @override
+  String get connectionStatusDisconnected => 'Disconnected';
+
+  @override
+  String get availabilityOnline => 'Online';
+
+  @override
+  String get availabilityBusy => 'Busy';
+
+  @override
+  String get availabilityOffline => 'Offline';
+
+  @override
+  String get serviceTierInstant => 'Instant';
+
+  @override
+  String get serviceTierSameDay => 'Same Day';
+
+  @override
+  String get serviceTierRegular => 'Regular';
+
+  @override
+  String get serviceTierCargo => 'Cargo';
+
+  @override
+  String get orderCancelledTitle => 'Order cancelled';
+
+  @override
+  String get orderUnassignedTitle => 'Dispatch has taken this job off you';
+
+  @override
+  String get orderNoLongerActiveTitle => 'This job is no longer active for you';
+
+  @override
+  String get orderDetailsHeading => 'Delivery details';
+
+  @override
+  String get orderFieldStatus => 'Status';
+
+  @override
+  String get orderFieldWaybill => 'Waybill';
+
+  @override
+  String get orderFieldWeight => 'Weight';
+
+  @override
+  String orderWeightValue(num weightKg) {
+    return '$weightKg kg';
+  }
+
+  @override
+  String get orderFieldService => 'Service';
+
+  @override
+  String get orderFieldShippingFee => 'Shipping fee';
+
+  @override
+  String get orderPickupLabel => 'Pickup';
+
+  @override
+  String orderPickupStoreLabel(String storeName) {
+    return 'Pickup · $storeName';
+  }
+
+  @override
+  String get orderDropoffLabel => 'Dropoff';
+
+  @override
+  String orderDropoffRecipientLabel(String recipientName) {
+    return 'Dropoff · $recipientName';
+  }
+
+  @override
+  String get orderNavigateToPickupTooltip => 'Navigate to pickup';
+
+  @override
+  String get orderNavigateToDropoffTooltip => 'Navigate to drop-off';
+
+  @override
+  String get orderPodHeading => 'Proof of Delivery (POD)';
+
+  @override
+  String get orderPhotoUploading => 'Uploading Photo';
+
+  @override
+  String get orderPhotoAttached => 'Photo Attached';
+
+  @override
+  String get orderPhotoCapture => 'Capture Photo';
+
+  @override
+  String get orderSignatureSigned => 'Signed';
+
+  @override
+  String get orderSignatureAdd => 'Add Signature';
+
+  @override
+  String get orderPodRequirementHint =>
+      'A photo of the parcel and the receiver\'s signature are both required.';
+
+  @override
+  String orderErrorPrefix(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get orderMarkingPickedUpSemantics => 'Marking as picked up';
+
+  @override
+  String get orderMarkPickedUpButton => 'Mark as Picked Up';
+
+  @override
+  String get orderSubmittingDeliverySemantics => 'Submitting delivery proof';
+
+  @override
+  String get orderMarkDeliveredButton => 'Mark as Delivered';
+
+  @override
+  String get signatureDialogTitle => 'Customer Signature';
+
+  @override
+  String get signatureTypedNameLabel => 'Recipient full name';
+
+  @override
+  String get signatureTypedNameHelper =>
+      'Creates a signed receipt image for delivery proof';
+
+  @override
+  String get signatureDrawingSemanticsLabel =>
+      'Recipient signature drawing area';
+
+  @override
+  String get signatureDrawingSemanticsHint =>
+      'Draw the recipient signature inside the box, or switch to typed confirmation below.';
+
+  @override
+  String get signatureSwitchToDraw => 'Draw signature instead';
+
+  @override
+  String get signatureSwitchToTyped => 'Type recipient name instead';
+
+  @override
+  String get signatureValidationTypedMin =>
+      'Enter the recipient name (at least 2 characters).';
+
+  @override
+  String get signatureValidationEmptyPad =>
+      'Draw a signature or switch to typed confirmation.';
+
+  @override
+  String get signatureValidationCaptureFailed =>
+      'Could not capture the signature. Try again.';
+
+  @override
+  String get signatureSavingSemantics => 'Saving signature';
+
+  @override
+  String get credentialTitle => 'My credential';
+
+  @override
+  String get credentialLoadingSemantics => 'Loading courier credential';
+
+  @override
+  String get credentialAbsentIntro =>
+      'A credential lets you show a lender or an employer how much you have delivered and how you are rated, without sharing your account.';
+
+  @override
+  String get credentialAskingButton => 'Asking…';
+
+  @override
+  String get credentialGetButton => 'Get my credential';
+
+  @override
+  String get credentialFieldDeliveries => 'Deliveries';
+
+  @override
+  String get credentialFieldRating => 'Rating';
+
+  @override
+  String get credentialFieldDaysActive => 'Days active';
+
+  @override
+  String get credentialFieldAsOf => 'As of';
+
+  @override
+  String get credentialFieldStatus => 'Status';
+
+  @override
+  String get credentialStandingReady => 'Ready';
+
+  @override
+  String get credentialStandingPending => 'Being issued';
+
+  @override
+  String get credentialStandingSuperseded => 'Replaced by a newer one';
+
+  @override
+  String get credentialShowToVerifierButton => 'Show to a verifier';
+
+  @override
+  String get credentialUpdateTodayButton => 'Update with today’s numbers';
+
+  @override
+  String get presentTitle => 'Show to a verifier';
+
+  @override
+  String get presentProvingSemantics => 'Generating zero-knowledge proof';
+
+  @override
+  String get presentProvingBody =>
+      'Preparing your answer. This takes about a minute; keep the app open.';
+
+  @override
+  String get presentScanPrompt => 'Scan the code the verifier shows you.';
+
+  @override
+  String get presentManualLinkLabel => 'Verifier request link';
+
+  @override
+  String get presentManualLinkHint => 'kinetix-seal:present?v=1&…';
+
+  @override
+  String get presentCameraSemanticsLabel => 'QR code camera scanner';
+
+  @override
+  String get presentCameraSemanticsHint =>
+      'Point the camera at the verifier QR code, or enter the request link manually below.';
+
+  @override
+  String presentCameraUnavailable(String errorCode) {
+    return 'Camera unavailable ($errorCode). Use manual link entry below.';
+  }
+
+  @override
+  String get presentSwitchToScan => 'Scan QR code instead';
+
+  @override
+  String get presentSwitchToManual => 'Paste verifier link instead';
+
+  @override
+  String get presentAskingIntro =>
+      'The verifier will learn only that all of this is true of you:';
+
+  @override
+  String presentAskingAtLeast(String value) {
+    return 'at least $value';
+  }
+
+  @override
+  String get presentAskingNumbersAsOfLabel => 'Numbers as of';
+
+  @override
+  String presentAskingOrLater(String date) {
+    return '$date or later';
+  }
+
+  @override
+  String get presentAskingPrivacyNote =>
+      'They will not see your name, your exact numbers or your account.';
+
+  @override
+  String get presentAskingConfirmButton => 'Show';
+
+  @override
+  String get presentAskingDeclineButton => 'Not now';
+
+  @override
+  String get presentAnsweringIntro =>
+      'Let the verifier scan this, or send them the link. It is valid for an hour.';
+
+  @override
+  String get presentAnsweringSendLink => 'Send the link instead';
+
+  @override
+  String get presentQrSemanticsSingle => 'Verification QR code';
+
+  @override
+  String presentQrSemanticsFrame(int current, int total) {
+    return 'Verification QR code, frame $current of $total';
+  }
+
+  @override
+  String presentQrFrameCounter(int current, int total) {
+    return 'Frame $current of $total';
+  }
+
+  @override
+  String get presentQrPreviousFrameTooltip => 'Previous frame';
+
+  @override
+  String get presentQrNextFrameTooltip => 'Next frame';
+
+  @override
+  String get presentQrResumeButton => 'Resume';
+
+  @override
+  String get presentQrPauseButton => 'Pause';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Network unavailable. Check your connection and try again.';
+
+  @override
+  String get errorRequestTimedOut => 'Request timed out. Try again shortly.';
+
+  @override
+  String get errorAuthSessionExpired => 'Session expired. Sign in again.';
+
+  @override
+  String get errorAuthInvalidCredentials =>
+      'The email or password is not correct.';
+
+  @override
+  String get errorAuthFleetRefused =>
+      'The fleet refused this session. Sign in again.';
+
+  @override
+  String get errorAuthOtherClient =>
+      'This session was started by another app, so this one cannot renew it. Sign in again.';
+
+  @override
+  String get errorAuthRenewalLost =>
+      'The connection dropped while the session was being renewed, so it cannot be renewed safely. Sign in again.';
+
+  @override
+  String get errorUntrustedClient =>
+      'This copy of the app could not prove it is the genuine Kinetix courier app. Install it from Google Play or the App Store.';
+
+  @override
+  String get errorPendingApproval => 'Your account is waiting for approval.';
+
+  @override
+  String get errorRegistrationIncomplete =>
+      'Your account has no vehicle yet. Finish registering to continue.';
+
+  @override
+  String get errorAdminAccount =>
+      'This is an administrator account, and this app is for couriers. Sign in with a courier account.';
+
+  @override
+  String errorAppUpdateRequiredVersion(String minimumVersion) {
+    return 'Version $minimumVersion or newer is required to continue.';
+  }
+
+  @override
+  String get errorAppUpdateRequiredGeneric =>
+      'Identity does not accept this version of the app.';
+
+  @override
+  String get errorBotChallengeRequired =>
+      'Please complete the security check to continue.';
+
+  @override
+  String get errorBotChallengeFailed =>
+      'Security verification failed. Please try again.';
+
+  @override
+  String get errorBotChallengeUnavailable =>
+      'Security verification is unavailable in this build.';
+
+  @override
+  String errorSignInDelayed(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Too many sign-in attempts. Try again in $seconds seconds.',
+      one: 'Too many sign-in attempts. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorChallengeSpent =>
+      'This sign-in can no longer be completed. Enter your password again.';
+
+  @override
+  String get errorChallengeExhausted =>
+      'Too many wrong codes for this sign-in. Enter your password again, then the current code.';
+
+  @override
+  String get errorPermissionDenied => 'Location permission denied.';
+
+  @override
+  String get errorPermissionDeniedForever =>
+      'Location permission permanently denied.';
+
+  @override
+  String get errorPermissionServiceDisabled => 'Location services disabled.';
+
+  @override
+  String get errorPermissionUnavailable => 'Location is not available.';
+
+  @override
+  String get errorPodPhotoUploadFailed => 'The photo could not be uploaded.';
+
+  @override
+  String get errorPodCameraUnavailable =>
+      'The camera could not be opened; check permissions.';
+
+  @override
+  String get errorPodPhotoNotJpeg =>
+      'The camera did not return a JPEG photo; take it again.';
+
+  @override
+  String get errorPodSignatureInvalid =>
+      'The signature could not be prepared; sign again.';
+
+  @override
+  String get errorRefusedCheckCredentials => 'Check the email and password.';
+
+  @override
+  String get errorRefusedWrongTwoFactorCode => 'That code is not valid.';
+
+  @override
+  String get errorRefusedInvalidTwoFactorFormat =>
+      'Enter the six-digit code from your authenticator app.';
+
+  @override
+  String get errorRefusedCheckRegistration =>
+      'Check the details and submit again.';
+
+  @override
+  String get errorRefusedEmailExists =>
+      'An account with this email already exists.';
+
+  @override
+  String get errorRefusedInvalidDispatchFilter =>
+      'The delivery filter was not accepted.';
+
+  @override
+  String get errorRefusedTooManyAttempts =>
+      'Too many attempts. Wait a minute, then try again.';
+
+  @override
+  String get errorRefusedGeneric =>
+      'The request was refused. Check your input and try again.';
+
+  @override
+  String get errorServiceUnavailableGeneric =>
+      'Service is temporarily unavailable. Try again shortly.';
+
+  @override
+  String get errorServiceUnavailableFleet =>
+      'The fleet could not be reached. Try again shortly.';
+
+  @override
+  String get errorServiceUnavailableSignIn =>
+      'Signing in is not available right now. Try again shortly.';
+
+  @override
+  String get errorServiceUnavailableSecondFactor =>
+      'The code could not be checked right now. Try again shortly.';
+
+  @override
+  String get errorServiceUnavailableRegistration =>
+      'Registration did not finish. Submit the same details again; nothing will be duplicated.';
+
+  @override
+  String get errorServiceUnavailableDispatches =>
+      'Recent deliveries could not be loaded right now. Try again shortly.';
+
+  @override
+  String get errorServiceUnavailableNoProof =>
+      'This phone could not prove the app is genuine just now. Check the connection and try again.';
+
+  @override
+  String get errorServiceUnavailableProofUnverifiable =>
+      'Identity could not check this app just now. Try again shortly.';
+
+  @override
+  String get errorUnreadableGeneric =>
+      'The server answered in a form this app cannot read. Try again shortly.';
+
+  @override
+  String get errorUnreadableIdentity =>
+      'Identity answered in a way this app cannot read. Try again shortly.';
+
+  @override
+  String get errorUnreadableIdentitySession =>
+      'Identity accepted the sign-in, but its answer could not be read. Sign in again.';
+
+  @override
+  String get errorUnreadableIdentityRegistration =>
+      'Registration finished, but its answer could not be read. Go back and sign in with the same email and password.';
+
+  @override
+  String get errorUnreadableFleet =>
+      'The fleet answered in a way this app cannot read. Try again shortly.';
+
+  @override
+  String get errorUnreadableDispatches =>
+      'The fleet answered with a delivery list this app cannot read.';
+
+  @override
+  String get errorUnreadableSeal =>
+      'Seal answered in a form this app cannot read.';
+
+  @override
+  String get errorValidationEmailAndPasswordRequired =>
+      'Email and password are required.';
+
+  @override
+  String get errorValidationTwoFactorSixDigits =>
+      'Enter the six-digit code from your authenticator app.';
+
+  @override
+  String get errorValidationTwoFactorExpired =>
+      'The sign-in request expired. Sign in again.';
+
+  @override
+  String get errorValidationAllFieldsRequired => 'All fields are required.';
+
+  @override
+  String get errorValidationInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get errorValidationFullNameLength =>
+      'Enter your full name, 2 to 120 characters.';
+
+  @override
+  String get errorValidationInvalidPhone =>
+      'The phone number must be 8 to 15 digits, optionally after a +.';
+
+  @override
+  String get errorValidationVehiclePlateTooLong =>
+      'The vehicle plate can be at most 20 characters.';
+
+  @override
+  String get errorValidationCapacityOutOfRange =>
+      'Capacity must be a whole number of kilograms from 1 to 5000.';
+
+  @override
+  String get errorValidationPasswordTooShort =>
+      'Password must be at least 12 characters.';
+
+  @override
+  String get errorValidationPasswordTooLongBytes =>
+      'Password must be at most 72 bytes; accented letters and emoji take more than one.';
+
+  @override
+  String get errorChannelAheadOfServerClock =>
+      'Positions kept while offline were refused because the phone clock is ahead. Set the date and time automatically.';
+
+  @override
+  String get errorChannelForbidden => 'That job belongs to another courier.';
+
+  @override
+  String get errorChannelInvalidOrderId => 'The job number was not accepted.';
+
+  @override
+  String get errorChannelInvalidPhotoHash =>
+      'The photo could not be prepared; take it again.';
+
+  @override
+  String get errorChannelInvalidProof =>
+      'The photo could not be verified; take it again.';
+
+  @override
+  String get errorChannelInvalidStatus => 'That availability is not accepted.';
+
+  @override
+  String get errorChannelInvalidTelemetry =>
+      'Your position was refused. Check that the phone\'s date and time are set automatically.';
+
+  @override
+  String get errorChannelInvalidTransition =>
+      'This job cannot move to that step now.';
+
+  @override
+  String get errorChannelNoActiveJob =>
+      'You can only be busy while carrying a job.';
+
+  @override
+  String get errorChannelNotFound => 'That job no longer exists.';
+
+  @override
+  String get errorChannelProofUnverifiable =>
+      'The photo could not be checked just now. Try again in a moment.';
+
+  @override
+  String get errorChannelRateLimited =>
+      'Too many updates were sent; slowing down.';
+
+  @override
+  String get errorChannelSignatureRequired =>
+      'The receiver\'s signature is required.';
+
+  @override
+  String get errorChannelUnlinked =>
+      'This account is not linked to a courier in the fleet.';
+
+  @override
+  String errorChannelUnknown(String reason) {
+    return 'Dispatch could not complete that action ($reason).';
+  }
+
+  @override
+  String get errorCredentialNoDeliveries =>
+      'A credential needs at least one delivered job.';
+
+  @override
+  String get errorCredentialIssuedToday =>
+      'A credential was already issued today on another phone. Try again tomorrow.';
+
+  @override
+  String get errorCredentialFactsUnavailable =>
+      'Your deliveries and ratings are being updated. Try again in a minute.';
+
+  @override
+  String get errorCredentialCourierRequired =>
+      'Only a courier account holds a courier credential.';
+
+  @override
+  String get errorCredentialRegistryUnavailable =>
+      'Credentials cannot be checked now. Try again later.';
+
+  @override
+  String get errorCredentialNotIssuedYet =>
+      'Your credential is still being issued. It is usually ready within a minute.';
+
+  @override
+  String get errorCredentialNoCredential => 'Ask for your credential first.';
+
+  @override
+  String get errorCredentialNotARequest =>
+      'That code is not a request to show a credential.';
+
+  @override
+  String get errorCredentialOtherRegistry =>
+      'That request is for credentials this app does not hold. Ask the verifier for a new code.';
+
+  @override
+  String get errorCredentialUnknownPredicate =>
+      'That request asks for something this phone does not know yet. Open the credential screen to update it, then scan again.';
+
+  @override
+  String get errorCredentialInsecureAnswer =>
+      'That request does not say where to send the answer safely.';
+
+  @override
+  String get errorCredentialHolderFailed =>
+      'The credential could not be shown. Try again.';
+
+  @override
+  String get errorCredentialStorageFailed =>
+      'This phone could not keep what seal sent. Open the credential screen again.';
+
+  @override
+  String errorCredentialUnknown(String reason) {
+    return 'Credential error ($reason).';
+  }
+}

@@ -1,25 +1,26 @@
-part of '../../screens/tracking_screen.dart';
+part of '../../screens/tracking/tracking_screen.dart';
 
 class _TrackingMessageBanner extends StatelessWidget {
   const _TrackingMessageBanner();
 
   @override
   Widget build(BuildContext context) {
-    final String? message = context.select<TrackingViewModel, String?>(
+    final AppLocalizations l10n = context.l10n;
+    final Failure? problem = context.select<TrackingViewModel, Failure?>(
       (TrackingViewModel model) => switch (model.state) {
-        TrackingOnline(:final String? lastMessage) => lastMessage,
+        TrackingOnline(:final Failure? lastProblem) => lastProblem,
         _ => null,
       },
     );
 
-    if (message == null) {
+    if (problem == null) {
       return const SizedBox.shrink();
     }
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: StatusBanner(
-        message: message,
+        message: FailureMessageMapper.resolve(l10n, problem),
         tone: StatusBannerTone.warning,
         liveRegion: true,
       ),

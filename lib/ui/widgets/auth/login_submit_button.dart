@@ -1,4 +1,4 @@
-part of '../../screens/login_screen.dart';
+part of '../../screens/auth/login_screen.dart';
 
 class _LoginSubmitButton extends StatelessWidget {
   const _LoginSubmitButton({
@@ -11,12 +11,17 @@ class _LoginSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final LoginViewModel vm = context.read<LoginViewModel>();
     final bool delayed = context.select<LoginViewModel, bool>(
       (LoginViewModel model) => model.delayed,
     );
-    final String actionLabel = awaitingCode ? 'Verify' : 'Log in';
-    final String loadingLabel = awaitingCode ? 'Verifying code' : 'Signing in';
+    final String actionLabel = awaitingCode
+        ? l10n.loginSubmitVerify
+        : l10n.loginSubmitLogIn;
+    final String loadingLabel = awaitingCode
+        ? l10n.loginLoadingVerify
+        : l10n.loginLoadingSignIn;
 
     return Semantics(
       label: submitting ? loadingLabel : null,

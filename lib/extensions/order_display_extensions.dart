@@ -1,50 +1,7 @@
-import 'package:kinetix_courier/models/driver_availability.dart';
-import 'package:kinetix_courier/models/enums.dart';
-import 'package:kinetix_courier/models/lat_lng.dart';
-import 'package:kinetix_courier/models/order.dart';
-
-extension OrderStatusDisplayX on OrderStatus {
-  String get displayLabel => switch (this) {
-    OrderStatus.pending => 'Pending',
-    OrderStatus.assigned => 'Assigned',
-    OrderStatus.pickedUp => 'Picked up',
-    OrderStatus.delivered => 'Delivered',
-    OrderStatus.cancelled => 'Cancelled',
-  };
-}
-
-extension ConnectionStatusDisplayX on ConnectionStatus {
-  String get displayLabel => switch (this) {
-    ConnectionStatus.connected => 'Connected',
-    ConnectionStatus.connecting => 'Connecting…',
-    ConnectionStatus.reconnecting => 'Reconnecting…',
-    ConnectionStatus.disconnected => 'Disconnected',
-  };
-}
-
-extension DriverAvailabilityDisplayX on DriverAvailability {
-  String get displayLabel => switch (this) {
-    DriverAvailability.online => 'Online',
-    DriverAvailability.busy => 'Busy',
-    DriverAvailability.offline => 'Offline',
-  };
-}
+import 'package:kinetix_courier/models/common/lat_lng.dart';
+import 'package:kinetix_courier/models/order/order.dart';
 
 extension OrderDisplayX on Order {
-  String get displayTitle {
-    final String? orderNo = orderNumber?.trim();
-    if (orderNo != null && orderNo.isNotEmpty) {
-      return orderNo;
-    }
-
-    final String? awb = awbNumber?.trim();
-    if (awb != null && awb.isNotEmpty) {
-      return awb;
-    }
-
-    return 'Job #${id.value}';
-  }
-
   String get pickupSummary {
     final String? address = pickupAddress?.trim();
     if (address != null && address.isNotEmpty) {
@@ -61,21 +18,6 @@ extension OrderDisplayX on Order {
     }
 
     return _formatPoint(dropoff);
-  }
-
-  String? get serviceTierLabel {
-    final String? raw = shippingServiceTier?.trim();
-    if (raw == null || raw.isEmpty) {
-      return null;
-    }
-
-    return switch (raw.toLowerCase()) {
-      'instant' => 'Instant',
-      'same_day' => 'Same Day',
-      'regular' => 'Regular',
-      'cargo' => 'Cargo',
-      _ => raw,
-    };
   }
 
   String? get formattedShippingFee {

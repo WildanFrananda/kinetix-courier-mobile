@@ -4,15 +4,15 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/credential_repository.dart';
+import 'package:kinetix_courier/repositories/credential/credential_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/services/device/screen_wake.dart';
 import 'package:kinetix_courier/services/device/share_sheet.dart';
-import 'package:kinetix_courier/state/credential_ui_state.dart';
-import 'package:kinetix_courier/state/present_ui_state.dart';
-import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
-import 'package:kinetix_courier/viewmodels/present_view_model.dart';
+import 'package:kinetix_courier/state/credential/credential_ui_state.dart';
+import 'package:kinetix_courier/state/credential/present_ui_state.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockCredentials extends Mock implements CredentialRepository {}
@@ -98,8 +98,8 @@ void main() {
         await vm.scanned('nope');
 
         expect(
-          (vm.state as PresentScanning).error?.message,
-          'That code is not a request to show a credential.',
+          (vm.state as PresentScanning).error,
+          const CredentialFailure('not_a_request'),
         );
       },
     );
@@ -175,7 +175,9 @@ void main() {
         when(
           () => credentials.offerFor('code'),
         ).thenAnswer((_) async => new Ok<PresentationOffer>(offer));
-        when(() => credentials.present(offer)).thenAnswer((_) => pending.future);
+        when(
+          () => credentials.present(offer),
+        ).thenAnswer((_) => pending.future);
 
         final PresentViewModel vm = model();
 
@@ -192,28 +194,34 @@ void main() {
       },
     );
 
-    test('pause, resume, and step controls work without exceeding 3 Hz', () async {
-      expect(PresentViewModel.frameInterval.inMilliseconds, greaterThanOrEqualTo(400));
-      when(
-        () => credentials.offerFor('code'),
-      ).thenAnswer((_) async => new Ok<PresentationOffer>(offer));
-      when(
-        () => credentials.present(offer),
-      ).thenAnswer((_) async => new Ok<PresentedAnswer>(answer));
+    test(
+      'pause, resume, and step controls work without exceeding 3 Hz',
+      () async {
+        expect(
+          PresentViewModel.frameInterval.inMilliseconds,
+          greaterThanOrEqualTo(400),
+        );
+        when(
+          () => credentials.offerFor('code'),
+        ).thenAnswer((_) async => new Ok<PresentationOffer>(offer));
+        when(
+          () => credentials.present(offer),
+        ).thenAnswer((_) async => new Ok<PresentedAnswer>(answer));
 
-      final PresentViewModel vm = model()..setReduceMotion(enabled: true);
-      await vm.scanned('code');
-      await vm.confirm();
+        final PresentViewModel vm = model()..setReduceMotion(enabled: true);
+        await vm.scanned('code');
+        await vm.confirm();
 
-      expect((vm.state as PresentAnswering).paused, isTrue);
-      vm.nextFrame();
-      expect((vm.state as PresentAnswering).frame, 1);
-      vm.previousFrame();
-      expect((vm.state as PresentAnswering).frame, 0);
-      vm.togglePause();
-      expect((vm.state as PresentAnswering).paused, isFalse);
-      vm.dispose();
-    });
+        expect((vm.state as PresentAnswering).paused, isTrue);
+        vm.nextFrame();
+        expect((vm.state as PresentAnswering).frame, 1);
+        vm.previousFrame();
+        expect((vm.state as PresentAnswering).frame, 0);
+        vm.togglePause();
+        expect((vm.state as PresentAnswering).paused, isFalse);
+        vm.dispose();
+      },
+    );
   });
 
   group('the credential screen', () {
@@ -258,8 +266,8 @@ void main() {
         await vm.request();
 
         expect(
-          (vm.state as CredentialAbsent).error?.message,
-          'A credential needs at least one delivered job.',
+          (vm.state as CredentialAbsent).error,
+          const CredentialFailure('NO_DELIVERIES'),
         );
         verify(() => credentials.refreshPublicState(force: true)).called(1);
       },

@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:kinetix_courier/models/ids.dart';
-import 'package:kinetix_courier/models/telemetry_ping.dart';
+import 'package:kinetix_courier/models/common/ids.dart';
+import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
 import 'package:kinetix_courier/services/offline/offline_position_store.dart';
 
 void main() {

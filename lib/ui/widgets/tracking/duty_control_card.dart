@@ -1,10 +1,11 @@
-part of '../../screens/tracking_screen.dart';
+part of '../../screens/tracking/tracking_screen.dart';
 
 class _DutyControlCard extends StatelessWidget {
   const _DutyControlCard();
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
     final bool onDuty = context.select<TrackingViewModel, bool>(
       (TrackingViewModel model) => switch (model.state) {
@@ -15,11 +16,11 @@ class _DutyControlCard extends StatelessWidget {
 
     return Card(
       child: SwitchListTile(
-        title: const Text('On duty'),
+        title: Text(l10n.trackingOnDutyTitle),
         subtitle: Text(
           onDuty
-              ? 'Sharing live location for nearby dispatches'
-              : 'Turn on to receive delivery jobs',
+              ? l10n.trackingOnDutySubtitleActive
+              : l10n.trackingOnDutySubtitleInactive,
         ),
         value: onDuty,
         onChanged: (_) => unawaited(vm.toggleDuty()),

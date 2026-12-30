@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/state/register_ui_state.dart';
-import 'package:kinetix_courier/ui/screens/register_screen.dart';
-import 'package:kinetix_courier/ui/theme/app_theme.dart';
-import 'package:kinetix_courier/viewmodels/register_view_model.dart';
+import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/state/auth/register_ui_state.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/auth/register_screen.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
@@ -21,7 +23,11 @@ class _MockVm extends Mock implements RegisterViewModel {
 Future<void> _pump(WidgetTester tester, RegisterViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light().copyWith(splashFactory: InkRipple.splashFactory),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: KinetixTheme.light().copyWith(
+        splashFactory: InkRipple.splashFactory,
+      ),
       home: ChangeNotifierProvider<RegisterViewModel>.value(
         value: vm,
         child: const RegisterScreen(),
@@ -38,14 +44,16 @@ void main() {
     when(() => vm.submit()).thenAnswer((_) async {});
     when(() => vm.state).thenReturn(const RegisterEditing());
     when(() => vm.delayed).thenReturn(false);
-    when(() => vm.delayMessage).thenReturn(null);
+    when(() => vm.delayFailure).thenReturn(null);
   });
 
   testWidgets('a delayed registration holds the submit', (
     WidgetTester tester,
   ) async {
     when(() => vm.delayed).thenReturn(true);
-    when(() => vm.delayMessage).thenReturn('Try again in 8 seconds.');
+    when(
+      () => vm.delayFailure,
+    ).thenReturn(const SignInDelayedFailure(Duration(seconds: 8)));
     await _pump(tester, vm);
 
     final Finder submit = find.widgetWithText(
@@ -55,7 +63,10 @@ void main() {
     await tester.ensureVisible(submit);
     await tester.tap(submit);
 
-    expect(find.text('Try again in 8 seconds.'), findsOneWidget);
+    expect(
+      find.text('Too many sign-in attempts. Try again in 8 seconds.'),
+      findsOneWidget,
+    );
     verifyNever(() => vm.submit());
   });
 
@@ -96,16 +107,28 @@ void main() {
     verify(() => vm.setEmail('driver@kinetix.test')).called(1);
   });
 
-  testWidgets('shows error message', (WidgetTester tester) async {
-    when(() => vm.state).thenReturn(const RegisterEditing(error: 'name taken'));
+  testWidgets('shows localized error message', (WidgetTester tester) async {
+    when(() => vm.state).thenReturn(
+      const RegisterEditing(
+        error: RefusedFailure(reason: RefusedReason.emailAlreadyExists),
+      ),
+    );
     await _pump(tester, vm);
-    expect(find.text('name taken'), findsOneWidget);
+    expect(
+      find.text('An account with this email already exists.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows success message', (WidgetTester tester) async {
-    when(() => vm.state).thenReturn(const RegisterSubmitted('pending approval'));
+    when(() => vm.state).thenReturn(const RegisterSubmitted());
     await _pump(tester, vm);
-    expect(find.text('pending approval'), findsOneWidget);
+    expect(
+      find.text(
+        'Registration received. An administrator will approve your account.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('back to login', (WidgetTester tester) async {

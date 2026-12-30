@@ -143,12 +143,15 @@ void main() {
     await pump();
   }
 
-  test('the socket is the unified edge/matching events route without query params', () {
-    expect(
-      ChannelClient.socketUri('wss://edge.test').toString(),
-      'wss://edge.test/ws/v1/events',
-    );
-  });
+  test(
+    'the socket is the unified edge/matching events route without query params',
+    () {
+      expect(
+        ChannelClient.socketUri('wss://edge.test').toString(),
+        'wss://edge.test/ws/v1/events',
+      );
+    },
+  );
 
   test('the bearer token is placed in the upgrade Authorization header', () {
     expect(ChannelClient.headersFor('a.b.c'), <String, String>{
@@ -156,33 +159,39 @@ void main() {
     });
   });
 
-  test('connects on matching.job.snapshot without sending a join frame and emits the snapshot', () async {
-    final List<ChannelEvent> received = <ChannelEvent>[];
-    client.events.listen(received.add);
+  test(
+    'connects on matching.job.snapshot without sending a join frame and emits the snapshot',
+    () async {
+      final List<ChannelEvent> received = <ChannelEvent>[];
+      client.events.listen(received.add);
 
-    await openConnected(dutyStatus: 'online');
+      await openConnected(dutyStatus: 'online');
 
-    expect(fake.sent, isEmpty);
-    expect(client.status, ConnectionStatus.connected);
-    expect(client.joinStatus, 'online');
-    expect(received, hasLength(1));
-    expect(received.single.event, 'matching.job.snapshot');
-    expect(received.single.payload['dutyStatus'], 'online');
-    expect(received.single.eventId, '019a0000-0000-7000-8000-000000000001');
-  });
+      expect(fake.sent, isEmpty);
+      expect(client.status, ConnectionStatus.connected);
+      expect(client.joinStatus, 'online');
+      expect(received, hasLength(1));
+      expect(received.single.event, 'matching.job.snapshot');
+      expect(received.single.payload['dutyStatus'], 'online');
+      expect(received.single.eventId, '019a0000-0000-7000-8000-000000000001');
+    },
+  );
 
-  test('forbidden error during connect emits refused, stays disconnected', () async {
-    bool refused = false;
-    client.refused.listen((_) => refused = true);
+  test(
+    'forbidden error during connect emits refused, stays disconnected',
+    () async {
+      bool refused = false;
+      client.refused.listen((_) => refused = true);
 
-    unawaited(client.connect(session, wsBase: 'wss://edge.test'));
-    await pump();
-    commandError(reason: 'forbidden', code: 'FORBIDDEN');
-    await pump();
+      unawaited(client.connect(session, wsBase: 'wss://edge.test'));
+      await pump();
+      commandError(reason: 'forbidden', code: 'FORBIDDEN');
+      await pump();
 
-    expect(refused, isTrue);
-    expect(client.status, ConnectionStatus.disconnected);
-  });
+      expect(refused, isTrue);
+      expect(client.status, ConnectionStatus.disconnected);
+    },
+  );
 
   test(
     'a connect refused as pending approval says so, and does not reconnect',
@@ -216,42 +225,48 @@ void main() {
     expect(client.status, ConnectionStatus.reconnecting);
   });
 
-  test('command.ack is correlated by requestId and uses camelCase command envelope', () async {
-    await openConnected();
+  test(
+    'command.ack is correlated by requestId and uses camelCase command envelope',
+    () async {
+      await openConnected();
 
-    final Future<ChannelReply> replyFuture = client.setStatus('online');
-    await pump();
-    final Map<String, dynamic> frame = lastFrame();
-    expect(frame['event'], 'courier.duty.set');
-    expect(frame['schemaVersion'], 1);
-    expect(frame['requestId'], matches(uuidv7Pattern));
-    expect(frame['sentAt'], isA<String>());
-    expect(frame['data'], <String, dynamic>{'status': 'online'});
-    ack(frame, <String, dynamic>{'status': 'online'});
+      final Future<ChannelReply> replyFuture = client.setStatus('online');
+      await pump();
+      final Map<String, dynamic> frame = lastFrame();
+      expect(frame['event'], 'courier.duty.set');
+      expect(frame['schemaVersion'], 1);
+      expect(frame['requestId'], matches(uuidv7Pattern));
+      expect(frame['sentAt'], isA<String>());
+      expect(frame['data'], <String, dynamic>{'status': 'online'});
+      ack(frame, <String, dynamic>{'status': 'online'});
 
-    final ChannelReply answered = await replyFuture;
-    expect(answered.isOk, isTrue);
-    expect(answered.response['status'], 'online');
-  });
+      final ChannelReply answered = await replyFuture;
+      expect(answered.isOk, isTrue);
+      expect(answered.response['status'], 'online');
+    },
+  );
 
-  test('command.error correlated by requestId resolves as error ChannelReply with reason', () async {
-    await openConnected();
+  test(
+    'command.error correlated by requestId resolves as error ChannelReply with reason',
+    () async {
+      await openConnected();
 
-    final Future<ChannelReply> replyFuture = client.pickup(42);
-    await pump();
-    final Map<String, dynamic> frame = lastFrame();
-    expect(frame['event'], 'matching.job.pickup');
-    expect(frame['data'], <String, dynamic>{'orderId': 42});
-    commandError(
-      requestId: frame['requestId'] as String,
-      reason: 'invalid_transition',
-      code: 'INVALID_TRANSITION',
-    );
+      final Future<ChannelReply> replyFuture = client.pickup(42);
+      await pump();
+      final Map<String, dynamic> frame = lastFrame();
+      expect(frame['event'], 'matching.job.pickup');
+      expect(frame['data'], <String, dynamic>{'orderId': 42});
+      commandError(
+        requestId: frame['requestId'] as String,
+        reason: 'invalid_transition',
+        code: 'INVALID_TRANSITION',
+      );
 
-    final ChannelReply answered = await replyFuture;
-    expect(answered.isOk, isFalse);
-    expect(answered.reason, 'invalid_transition');
-  });
+      final ChannelReply answered = await replyFuture;
+      expect(answered.isOk, isFalse);
+      expect(answered.reason, 'invalid_transition');
+    },
+  );
 
   test('a push before the snapshot arrives is not sent', () async {
     unawaited(client.connect(session, wsBase: 'wss://edge.test'));
@@ -317,36 +332,41 @@ void main() {
     },
   );
 
-  test('podUpload and delivered use camelCase event names and payload fields', () async {
-    await openConnected();
+  test(
+    'podUpload and delivered use camelCase event names and payload fields',
+    () async {
+      await openConnected();
 
-    unawaited(
-      client
-          .podUpload(9, 'abc123')
-          .then((_) {}, onError: (Object _) {}),
-    );
-    await pump();
-    final Map<String, dynamic> uploadFrame = lastFrame();
-    expect(uploadFrame['event'], 'matching.job.podUpload');
-    expect(uploadFrame['data'], <String, dynamic>{
-      'orderId': 9,
-      'photoSha256': 'abc123',
-    });
+      unawaited(
+        client.podUpload(9, 'abc123').then((_) {}, onError: (Object _) {}),
+      );
+      await pump();
+      final Map<String, dynamic> uploadFrame = lastFrame();
+      expect(uploadFrame['event'], 'matching.job.podUpload');
+      expect(uploadFrame['data'], <String, dynamic>{
+        'orderId': 9,
+        'photoSha256': 'abc123',
+      });
 
-    unawaited(
-      client
-          .delivered(9, podPhotoUrl: 'https://cdn.test/p.jpg', podSignature: 'sig')
-          .then((_) {}, onError: (Object _) {}),
-    );
-    await pump();
-    final Map<String, dynamic> deliveredFrame = lastFrame();
-    expect(deliveredFrame['event'], 'matching.job.delivered');
-    expect(deliveredFrame['data'], <String, dynamic>{
-      'orderId': 9,
-      'podPhotoUrl': 'https://cdn.test/p.jpg',
-      'podSignature': 'sig',
-    });
-  });
+      unawaited(
+        client
+            .delivered(
+              9,
+              podPhotoUrl: 'https://cdn.test/p.jpg',
+              podSignature: 'sig',
+            )
+            .then((_) {}, onError: (Object _) {}),
+      );
+      await pump();
+      final Map<String, dynamic> deliveredFrame = lastFrame();
+      expect(deliveredFrame['event'], 'matching.job.delivered');
+      expect(deliveredFrame['data'], <String, dynamic>{
+        'orderId': 9,
+        'podPhotoUrl': 'https://cdn.test/p.jpg',
+        'podSignature': 'sig',
+      });
+    },
+  );
 
   test('a batch of another courier is never sent on this socket', () async {
     await openConnected();

@@ -3,7 +3,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:kinetix_courier/ui/theme/app_theme.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:signature/signature.dart';
 
 Future<Uint8List?> showSignaturePadDialog(BuildContext context) {
@@ -13,6 +14,8 @@ Future<Uint8List?> showSignaturePadDialog(BuildContext context) {
     builder: (BuildContext _) => const SignaturePadDialog(),
   );
 }
+
+enum _SignatureError { typedMin, emptyPad, captureFailed }
 
 class SignaturePadDialog extends StatefulWidget {
   const SignaturePadDialog({super.key});
@@ -26,7 +29,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
   late final TextEditingController _typedNameController;
   bool _typedMode = false;
   bool _exporting = false;
-  String? _validationError;
+  _SignatureError? _validationError;
 
   @override
   void initState() {
@@ -62,7 +65,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
       if (name.length < 2) {
         setState(() {
           _exporting = false;
-          _validationError = 'Enter the recipient name (at least 2 characters).';
+          _validationError = _SignatureError.typedMin;
         });
 
         return;
@@ -73,7 +76,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
       if (_controller.isEmpty) {
         setState(() {
           _exporting = false;
-          _validationError = 'Draw a signature or switch to typed confirmation.';
+          _validationError = _SignatureError.emptyPad;
         });
 
         return;
@@ -89,7 +92,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
     if (bytes == null || bytes.isEmpty) {
       setState(() {
         _exporting = false;
-        _validationError = 'Could not capture the signature. Try again.';
+        _validationError = _SignatureError.captureFailed;
       });
 
       return;
@@ -102,13 +105,14 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
     const int width = 600;
     const int height = 220;
     final ui.PictureRecorder recorder = ui.PictureRecorder();
-    final Canvas canvas = Canvas(
-      recorder,
-      Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
-    )..drawRect(
-      Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
-      Paint()..color = KinetixSemanticColors.light.signatureCanvas,
-    );
+    final Canvas canvas =
+        Canvas(
+          recorder,
+          Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+        )..drawRect(
+          Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+          Paint()..color = KinetixSemanticColors.light.signatureCanvas,
+        );
 
     final TextPainter painter = TextPainter(
       text: TextSpan(
@@ -144,6 +148,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final ColorScheme scheme = context.colorScheme;
     final KinetixSemanticColors semantic = context.semanticColors;
     final Size screen = MediaQuery.sizeOf(context);
@@ -155,9 +160,15 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
       screen.height * 0.32,
       200.0,
     ).clamp(130.0, 200.0).toDouble();
+    final String? validationText = switch (_validationError) {
+      null => null,
+      _SignatureError.typedMin => l10n.signatureValidationTypedMin,
+      _SignatureError.emptyPad => l10n.signatureValidationEmptyPad,
+      _SignatureError.captureFailed => l10n.signatureValidationCaptureFailed,
+    };
 
     return AlertDialog(
-      title: const Text('Customer Signature'),
+      title: Text(l10n.signatureDialogTitle),
       content: SingleChildScrollView(
         child: SizedBox(
           width: padWidth,
@@ -171,18 +182,16 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
                   controller: _typedNameController,
                   textInputAction: TextInputAction.done,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Recipient full name',
-                    helperText: 'Creates a signed receipt image for delivery proof',
+                  decoration: InputDecoration(
+                    labelText: l10n.signatureTypedNameLabel,
+                    helperText: l10n.signatureTypedNameHelper,
                   ),
                   onSubmitted: (_) => _save(),
                 )
               else
                 Semantics(
-                  label: 'Recipient signature drawing area',
-                  hint:
-                      'Draw the recipient signature inside the box, or switch '
-                      'to typed confirmation below.',
+                  label: l10n.signatureDrawingSemanticsLabel,
+                  hint: l10n.signatureDrawingSemanticsHint,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: semantic.signatureCanvas,
@@ -219,18 +228,18 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
                   icon: Icon(_typedMode ? Icons.draw : Icons.keyboard),
                   label: Text(
                     _typedMode
-                        ? 'Draw signature instead'
-                        : 'Type recipient name instead',
+                        ? l10n.signatureSwitchToDraw
+                        : l10n.signatureSwitchToTyped,
                   ),
                 ),
               ),
-              if (_validationError != null)
+              if (validationText != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
-                      _validationError!,
+                      validationText,
                       style: context.textTheme.bodySmall?.copyWith(
                         color: scheme.error,
                       ),
@@ -244,24 +253,24 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: _exporting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         if (!_typedMode)
           TextButton(
             onPressed: _exporting ? null : _controller.clear,
-            child: const Text('Clear'),
+            child: Text(l10n.commonClear),
           ),
         FilledButton(
           onPressed: _exporting ? null : _save,
           child: _exporting
-              ? const SizedBox.square(
+              ? SizedBox.square(
                   dimension: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    semanticsLabel: 'Saving signature',
+                    semanticsLabel: l10n.signatureSavingSemantics,
                   ),
                 )
-              : const Text('Save'),
+              : Text(l10n.commonSave),
         ),
       ],
     );

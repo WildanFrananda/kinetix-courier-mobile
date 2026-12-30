@@ -1,21 +1,23 @@
-part of '../../screens/login_screen.dart';
+part of '../../screens/auth/login_screen.dart';
 
 class _LoginStatusFeedback extends StatelessWidget {
   const _LoginStatusFeedback({required this.staticError});
 
-  final String? staticError;
+  final Failure? staticError;
 
   @override
   Widget build(BuildContext context) {
-    final String? delayMessage = context.select<LoginViewModel, String?>(
-      (LoginViewModel vm) => vm.delayMessage,
-    );
+    final AppLocalizations l10n = context.l10n;
+    final SignInDelayedFailure? delayFailure = context
+        .select<LoginViewModel, SignInDelayedFailure?>(
+          (LoginViewModel vm) => vm.delayFailure,
+        );
 
-    if (delayMessage != null) {
+    if (delayFailure != null) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: StatusBanner(
-          message: delayMessage,
+          message: FailureMessageMapper.resolve(l10n, delayFailure),
           tone: StatusBannerTone.warning,
           liveRegion: false,
         ),
@@ -25,7 +27,10 @@ class _LoginStatusFeedback extends StatelessWidget {
     if (staticError != null) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: StatusBanner(message: staticError!, liveRegion: true),
+        child: StatusBanner(
+          message: FailureMessageMapper.resolve(l10n, staticError!),
+          liveRegion: true,
+        ),
       );
     }
 
