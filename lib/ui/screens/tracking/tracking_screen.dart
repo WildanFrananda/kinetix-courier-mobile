@@ -11,7 +11,10 @@ import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -44,7 +47,16 @@ class TrackingScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.trackingTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const KinetixMark(size: 26),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(l10n.trackingTitle, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.trackingMyCredentialTooltip,
@@ -74,16 +86,27 @@ class TrackingScreen extends StatelessWidget {
               ),
               const KinetixCardSkeleton(lines: 2),
               const SizedBox(height: 12),
-              const KinetixCardSkeleton(lines: 1),
+              const KinetixCardSkeleton(lines: 2),
             ],
           ),
         ),
         _TrackingPhase.offline => AdaptivePageBody(
           centerVertically: true,
-          child: StatusBanner(
-            message: l10n.trackingOfflineBanner,
-            tone: StatusBannerTone.warning,
-            liveRegion: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              const KinetixIconBadge(
+                icon: Icons.cloud_off_outlined,
+                tone: KinetixTone.warning,
+              ),
+              const SizedBox(height: 16),
+              StatusBanner(
+                message: l10n.trackingOfflineBanner,
+                tone: StatusBannerTone.warning,
+                liveRegion: true,
+              ),
+            ],
           ),
         ),
         _TrackingPhase.online => const _OnlineView(),

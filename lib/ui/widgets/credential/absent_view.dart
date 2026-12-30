@@ -21,7 +21,21 @@ class _Absent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(l10n.credentialAbsentIntro),
+          const KinetixIconBadge(
+            icon: Icons.verified_user_outlined,
+            tone: KinetixTone.accent,
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Text(
+                l10n.credentialAbsentIntro,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyLarge,
+              ),
+            ),
+          ),
           if (error != null) ...<Widget>[
             const SizedBox(height: 16),
             StatusBanner(
@@ -29,7 +43,7 @@ class _Absent extends StatelessWidget {
               liveRegion: true,
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           FilledButton(
             onPressed: requesting ? null : onRequest,
             child: Text(

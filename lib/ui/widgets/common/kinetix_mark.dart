@@ -8,33 +8,41 @@ class KinetixMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return ExcludeSemantics(
       child: SizedBox(
         width: size,
         height: size,
-        child: const CustomPaint(painter: _KinetixMarkPainter()),
+        child: CustomPaint(painter: _KinetixMarkPainter(isDark: isDark)),
       ),
     );
   }
 }
 
 class _KinetixMarkPainter extends CustomPainter {
-  const _KinetixMarkPainter();
+  const _KinetixMarkPainter({required this.isDark});
+
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double scale = size.width / 32.0;
 
     final Paint tilePaint = new Paint()
-      ..color = KinetixPalette.darkTextPrimary
+      ..color = isDark
+          ? KinetixPalette.darkTextPrimary
+          : KinetixPalette.lightTextPrimary
       ..style = PaintingStyle.fill;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(3.0 * scale)),
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(4.0 * scale)),
       tilePaint,
     );
 
     final Paint strokePaint = new Paint()
-      ..color = KinetixPalette.darkCanvas
+      ..color = isDark
+          ? KinetixPalette.darkCanvas
+          : KinetixPalette.darkTextPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.6 * scale
       ..strokeCap = StrokeCap.square;
@@ -63,5 +71,6 @@ class _KinetixMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _KinetixMarkPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _KinetixMarkPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
 }

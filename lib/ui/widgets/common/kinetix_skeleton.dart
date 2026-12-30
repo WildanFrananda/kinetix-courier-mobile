@@ -42,11 +42,17 @@ class KinetixCardSkeleton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const KinetixSkeletonBox(width: 140, height: 18),
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  KinetixSkeletonBox(width: 132, height: 18),
+                  KinetixSkeletonBox(width: 68, height: 22),
+                ],
+              ),
               for (int i = 0; i < lines; i++) ...<Widget>[
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 KinetixSkeletonBox(
-                  width: i.isEven ? double.infinity : 200,
+                  width: i.isEven ? double.infinity : 196,
                   height: 14,
                 ),
               ],

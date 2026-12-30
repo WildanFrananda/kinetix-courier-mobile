@@ -32,30 +32,56 @@ class _ConnectionStatusCard extends StatelessWidget {
       ConnectionStatus.reconnecting => (Icons.sync, semantic.warning),
       ConnectionStatus.disconnected => (Icons.cloud_off_outlined, scheme.error),
     };
+    final KinetixTone availabilityTone = switch (availability) {
+      DriverAvailability.online => KinetixTone.success,
+      DriverAvailability.busy => KinetixTone.warning,
+      DriverAvailability.offline => KinetixTone.neutral,
+    };
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                ExcludeSemantics(child: Icon(icon, size: 18, color: tint)),
-                const SizedBox(width: 8),
-                Text(
-                  connection.localizedLabel(l10n),
-                  style: context.textTheme.titleMedium?.copyWith(color: tint),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tint,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const SizedBox.square(dimension: 8),
                 ),
-              ],
+              ),
+              const SizedBox(width: 8),
+              ExcludeSemantics(child: Icon(icon, size: 18, color: tint)),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Text(
+                    connection.localizedLabel(l10n),
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleMedium?.copyWith(color: tint),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          KinetixStatusPill(
+            label: l10n.trackingAvailabilityLabel(
+              availability.localizedLabel(l10n),
             ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.trackingAvailabilityLabel(availability.localizedLabel(l10n)),
-              style: context.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+            tone: availabilityTone,
+            compact: true,
+          ),
+        ],
       ),
     );
   }

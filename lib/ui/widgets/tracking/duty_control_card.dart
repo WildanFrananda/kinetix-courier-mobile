@@ -13,17 +13,46 @@ class _DutyControlCard extends StatelessWidget {
         _ => false,
       },
     );
+    final ColorScheme scheme = context.colorScheme;
 
-    return Card(
-      child: SwitchListTile(
-        title: Text(l10n.trackingOnDutyTitle),
-        subtitle: Text(
-          onDuty
-              ? l10n.trackingOnDutySubtitleActive
-              : l10n.trackingOnDutySubtitleInactive,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+      child: Material(
+        color: onDuty
+            ? scheme.primaryContainer
+            : scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        shape: RoundedRectangleBorder(
+          borderRadius: KinetixShapes.mediumRadius,
+          side: BorderSide(
+            color: onDuty
+                ? scheme.primary.withValues(alpha: 0.4)
+                : scheme.outlineVariant,
+          ),
         ),
-        value: onDuty,
-        onChanged: (_) => unawaited(vm.toggleDuty()),
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 4,
+          ),
+          shape: KinetixShapes.medium,
+          title: Text(
+            l10n.trackingOnDutyTitle,
+            style: context.textTheme.titleMedium,
+          ),
+          subtitle: Text(
+            onDuty
+                ? l10n.trackingOnDutySubtitleActive
+                : l10n.trackingOnDutySubtitleInactive,
+            style: context.textTheme.bodySmall?.copyWith(
+              color: onDuty
+                  ? scheme.onSurface.withValues(alpha: 0.85)
+                  : scheme.onSurfaceVariant,
+            ),
+          ),
+          value: onDuty,
+          onChanged: (_) => unawaited(vm.toggleDuty()),
+        ),
       ),
     );
   }

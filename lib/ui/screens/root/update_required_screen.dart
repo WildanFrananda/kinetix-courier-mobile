@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/root/update_required_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -26,28 +27,44 @@ class UpdateRequiredScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            ExcludeSemantics(
-              child: Icon(
-                Icons.system_update,
-                size: 64,
-                color: context.colorScheme.primary,
+            Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Container(height: 5, color: context.colorScheme.primary),
+                  Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const KinetixIconBadge(
+                          icon: Icons.system_update,
+                          tone: KinetixTone.accent,
+                        ),
+                        const SizedBox(height: 16),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l10n.updateRequiredHeading,
+                            style: context.textTheme.headlineSmall,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          minimumVersion != null
+                              ? l10n.updateRequiredBodyVersion(minimumVersion)
+                              : l10n.updateRequiredBodyGeneric,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.updateRequiredHeading,
-                style: context.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              minimumVersion != null
-                  ? l10n.updateRequiredBodyVersion(minimumVersion)
-                  : l10n.updateRequiredBodyGeneric,
-              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             if (canOpenStore) ...<Widget>[
@@ -56,7 +73,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 icon: const Icon(Icons.open_in_new),
                 label: Text(l10n.updateRequiredOpenStore),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: vm.tryAgain,
                 child: Text(l10n.commonTryAgain),

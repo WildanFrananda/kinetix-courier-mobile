@@ -4,6 +4,7 @@ import 'package:kinetix_courier/state/auth/approval_check_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -29,53 +30,78 @@ class PendingApprovalScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            ExcludeSemantics(
-              child: Icon(
-                Icons.hourglass_top,
-                size: 64,
-                color: context.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.pendingApprovalHeading,
-                style: context.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.pendingApprovalBody, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            switch (state) {
-              ApprovalWaiting() ||
-              ApprovalChecking() => const SizedBox.shrink(),
-              ApprovalStillPending() => StatusBanner(
-                message: l10n.pendingApprovalStillWaiting,
-                tone: StatusBannerTone.info,
-                liveRegion: true,
-              ),
-              ApprovalCheckFailed(:final Failure failure) => StatusBanner(
-                message: FailureMessageMapper.resolve(l10n, failure),
-                liveRegion: true,
-              ),
-            },
-            const SizedBox(height: 16),
-            Semantics(
-              label: checking ? l10n.pendingApprovalCheckingSemantics : null,
-              child: FilledButton(
-                onPressed: checking ? null : vm.checkAgain,
-                child: checking
-                    ? SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          semanticsLabel: l10n.pendingApprovalCheckingSemantics,
+            Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Container(height: 5, color: context.semanticColors.warning),
+                  Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const KinetixIconBadge(
+                          icon: Icons.hourglass_top,
+                          tone: KinetixTone.warning,
                         ),
-                      )
-                    : Text(l10n.pendingApprovalCheckAgain),
+                        const SizedBox(height: 16),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l10n.pendingApprovalHeading,
+                            style: context.textTheme.headlineSmall,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          l10n.pendingApprovalBody,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        switch (state) {
+                          ApprovalWaiting() ||
+                          ApprovalChecking() => const SizedBox.shrink(),
+                          ApprovalStillPending() => Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: StatusBanner(
+                              message: l10n.pendingApprovalStillWaiting,
+                              tone: StatusBannerTone.info,
+                              liveRegion: true,
+                            ),
+                          ),
+                          ApprovalCheckFailed(:final Failure failure) =>
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: StatusBanner(
+                                message: FailureMessageMapper.resolve(
+                                  l10n,
+                                  failure,
+                                ),
+                                liveRegion: true,
+                              ),
+                            ),
+                        },
+                      ],
+                    ),
+                  ),
+                ],
               ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: checking ? null : vm.checkAgain,
+              child: checking
+                  ? SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        semanticsLabel: l10n.pendingApprovalCheckingSemantics,
+                      ),
+                    )
+                  : Text(l10n.pendingApprovalCheckAgain),
             ),
             const SizedBox(height: 8),
             TextButton(

@@ -153,9 +153,9 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
     final KinetixSemanticColors semantic = context.semanticColors;
     final Size screen = MediaQuery.sizeOf(context);
     final double padWidth = min(
-      screen.width - 80,
+      max(screen.width - 96, 160.0),
       400.0,
-    ).clamp(220.0, 400.0).toDouble();
+    ).toDouble();
     final double padHeight = min(
       screen.height * 0.32,
       200.0,
@@ -237,6 +237,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Semantics(
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       validationText,

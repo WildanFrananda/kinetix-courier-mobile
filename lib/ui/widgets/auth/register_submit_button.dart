@@ -13,20 +13,17 @@ class _RegisterSubmitButton extends StatelessWidget {
       (RegisterViewModel model) => model.delayed,
     );
 
-    return Semantics(
-      label: submitting ? l10n.registerSubmittingSemantics : null,
-      child: FilledButton(
-        onPressed: submitting || delayed ? null : vm.submit,
-        child: submitting
-            ? SizedBox.square(
-                dimension: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  semanticsLabel: l10n.registerSubmittingSemantics,
-                ),
-              )
-            : Text(l10n.registerSubmitButton),
-      ),
+    return FilledButton(
+      onPressed: submitting || delayed ? null : vm.submit,
+      child: submitting
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: l10n.registerSubmittingSemantics,
+              ),
+            )
+          : Text(l10n.registerSubmitButton),
     );
   }
 }

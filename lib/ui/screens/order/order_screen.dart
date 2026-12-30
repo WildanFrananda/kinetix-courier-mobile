@@ -8,6 +8,9 @@ import 'package:kinetix_courier/state/order/order_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_bottom_action_bar.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/ui/widgets/order/signature_pad_dialog.dart';
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:provider/provider.dart';
@@ -42,9 +45,47 @@ class _OrderScreenState extends State<OrderScreen> {
       OrderShowing(:final Order order) => order.localizedTitle(l10n),
       _ => widget.order.localizedTitle(l10n),
     };
+    final bool useStickyBar = MediaQuery.sizeOf(context).height >= 480;
+    final OrderShowing? showing = state is OrderShowing ? state : null;
+    final bool hasPrimaryAction =
+        showing != null &&
+        (showing.order.status == OrderStatus.assigned ||
+            showing.order.status == OrderStatus.pickedUp);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(
+          title,
+          overflow: TextOverflow.ellipsis,
+          style: context.textTheme.titleLarge?.copyWith(
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          ),
+        ),
+        actions: <Widget>[
+          if (showing != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: KinetixStatusPill(
+                  label: showing.order.status.localizedLabel(l10n),
+                  tone: switch (showing.order.status) {
+                    OrderStatus.assigned => KinetixTone.info,
+                    OrderStatus.pickedUp => KinetixTone.accent,
+                    OrderStatus.delivered => KinetixTone.success,
+                    OrderStatus.cancelled => KinetixTone.error,
+                    OrderStatus.pending => KinetixTone.neutral,
+                  },
+                  compact: true,
+                ),
+              ),
+            ),
+        ],
+      ),
+      bottomNavigationBar: useStickyBar && hasPrimaryAction
+          ? KinetixBottomActionBar(
+              child: _OrderPrimaryActionButton(vm: vm, showing: showing),
+            )
+          : null,
       body: switch (state) {
         OrderCancelled() => _CancelledView(
           title: l10n.orderCancelledTitle,
@@ -58,7 +99,11 @@ class _OrderScreenState extends State<OrderScreen> {
           title: l10n.orderNoLongerActiveTitle,
           onBack: vm.back,
         ),
-        final OrderShowing showing => _OrderView(vm: vm, showing: showing),
+        final OrderShowing active => _OrderView(
+          vm: vm,
+          showing: active,
+          inlineAction: !useStickyBar,
+        ),
       },
     );
   }

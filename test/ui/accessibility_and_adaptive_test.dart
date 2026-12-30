@@ -163,6 +163,7 @@ Future<void> _pumpAdaptive(
 Future<void> _assertA11yGuidelines(WidgetTester tester) async {
   final SemanticsHandle handle = tester.ensureSemantics();
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
   handle.dispose();
@@ -284,6 +285,31 @@ void main() {
       expect(find.text('Availability: Busy'), findsOneWidget);
       expect(find.text('Active deliveries'), findsOneWidget);
       expect(find.text('Recent deliveries'), findsOneWidget);
+      await _assertA11yGuidelines(tester);
+
+      await _pumpAdaptive(
+        tester,
+        widget,
+        theme: KinetixTheme.dark(),
+        textScale: 2.0,
+      );
+      expect(tester.takeException(), isNull);
+      await _assertA11yGuidelines(tester);
+
+      await _pumpAdaptive(
+        tester,
+        widget,
+        theme: KinetixTheme.highContrastDark(),
+      );
+      expect(tester.takeException(), isNull);
+      await _assertA11yGuidelines(tester);
+
+      await _pumpAdaptive(
+        tester,
+        widget,
+        theme: KinetixTheme.highContrastLight(),
+      );
+      expect(tester.takeException(), isNull);
       await _assertA11yGuidelines(tester);
     });
 

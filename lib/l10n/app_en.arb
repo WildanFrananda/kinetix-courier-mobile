@@ -26,6 +26,7 @@
   "updateRequiredBodyGeneric": "Kinetix no longer accepts this version of Kinetix Courier. Install the latest version from Google Play or the App Store, then open it again.",
   "updateRequiredOpenStore": "Open store",
   "loginTitle": "Driver Login",
+  "loginSubtitle": "Sign in to connect to dispatch and receive deliveries.",
   "loginTwoFactorPrompt": "Enter the six-digit code from your authenticator app.",
   "loginAuthCodeLabel": "Authentication code",
   "loginEmailLabel": "Email",
@@ -38,6 +39,8 @@
   "loginGoToRegister": "Don't have an account? Register",
   "registerTitle": "Register Driver",
   "registerHeading": "Driver Account Registration",
+  "registerSectionAccount": "Account details",
+  "registerSectionVehicle": "Vehicle details",
   "registerFullNameLabel": "Full Name",
   "registerPhoneLabel": "Phone Number",
   "registerPhoneHelper": "8 to 15 digits, optionally after a +",
@@ -119,6 +122,50 @@
   "orderUnassignedTitle": "Dispatch has taken this job off you",
   "orderNoLongerActiveTitle": "This job is no longer active for you",
   "orderDetailsHeading": "Delivery details",
+  "orderStageDispatch": "Dispatch",
+  "orderStageTransit": "Transit",
+  "orderStageComplete": "Complete",
+  "orderStageCompletedSemantics": "{stage}, completed",
+  "@orderStageCompletedSemantics": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStageCurrentSemantics": "{stage}, current step",
+  "@orderStageCurrentSemantics": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStageUpcomingSemantics": "{stage}, upcoming",
+  "@orderStageUpcomingSemantics": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPodDoneBadge": "Done",
+  "orderPodRequiredBadge": "Required",
+  "orderPodProgressCount": "{completed}/{total}",
+  "@orderPodProgressCount": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "orderPodTapToRetake": "Tap to retake parcel photo",
+  "orderPodTapToCapture": "Take a clear photo of the parcel",
+  "orderPodTapToResign": "Tap to update recipient signature",
+  "orderPodTapToSign": "Collect receiver confirmation",
   "orderFieldStatus": "Status",
   "orderFieldWaybill": "Waybill",
   "orderFieldWeight": "Weight",
@@ -197,6 +244,8 @@
   "credentialStandingSuperseded": "Replaced by a newer one",
   "credentialShowToVerifierButton": "Show to a verifier",
   "credentialUpdateTodayButton": "Update with today’s numbers",
+  "credentialPrivacyBadge": "Verified privately with zero-knowledge proof.",
+  "presentStepPrivacyBadge": "Zero-knowledge verification",
   "presentTitle": "Show to a verifier",
   "presentProvingSemantics": "Generating zero-knowledge proof",
   "presentProvingBody": "Preparing your answer. This takes about a minute; keep the app open.",

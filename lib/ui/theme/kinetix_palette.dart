@@ -7,7 +7,7 @@ abstract final class KinetixPalette {
   static const Color darkSurfaceRaised = Color(0xFF1F1D1A);
   static const Color darkSurfaceHighest = Color(0xFF26231F);
   static const Color darkRule = Color(0xFF34312C);
-  static const Color darkRuleStrong = Color(0xFF4A463F);
+  static const Color darkRuleStrong = Color(0xFF7A756C);
   static const Color darkMuted = Color(0xFF5D584F);
   static const Color darkTextPrimary = Color(0xFFF6F2EA);
   static const Color darkTextSubtle = Color(0xFFE9E4DA);
@@ -32,7 +32,7 @@ abstract final class KinetixPalette {
   static const Color lightSurfaceRaised = Color(0xFFE4DFD5);
   static const Color lightSurfaceHighest = Color(0xFFD9D4C9);
   static const Color lightRule = Color(0xFFDCD6CB);
-  static const Color lightRuleStrong = Color(0xFFBDB6A8);
+  static const Color lightRuleStrong = Color(0xFF767065);
   static const Color lightMuted = Color(0xFF9B958A);
   static const Color lightTextPrimary = Color(0xFF171614);
   static const Color lightTextSubtle = Color(0xFF2A2824);

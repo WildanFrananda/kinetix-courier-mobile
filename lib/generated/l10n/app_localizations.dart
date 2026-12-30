@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Driver Login'**
   String get loginTitle;
 
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to connect to dispatch and receive deliveries.'**
+  String get loginSubtitle;
+
   /// No description provided for @loginTwoFactorPrompt.
   ///
   /// In en, this message translates to:
@@ -283,6 +289,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Driver Account Registration'**
   String get registerHeading;
+
+  /// No description provided for @registerSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details'**
+  String get registerSectionAccount;
+
+  /// No description provided for @registerSectionVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle details'**
+  String get registerSectionVehicle;
 
   /// No description provided for @registerFullNameLabel.
   ///
@@ -626,6 +644,84 @@ abstract class AppLocalizations {
   /// **'Delivery details'**
   String get orderDetailsHeading;
 
+  /// No description provided for @orderStageDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get orderStageDispatch;
+
+  /// No description provided for @orderStageTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit'**
+  String get orderStageTransit;
+
+  /// No description provided for @orderStageComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get orderStageComplete;
+
+  /// No description provided for @orderStageCompletedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage}, completed'**
+  String orderStageCompletedSemantics(String stage);
+
+  /// No description provided for @orderStageCurrentSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage}, current step'**
+  String orderStageCurrentSemantics(String stage);
+
+  /// No description provided for @orderStageUpcomingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage}, upcoming'**
+  String orderStageUpcomingSemantics(String stage);
+
+  /// No description provided for @orderPodDoneBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get orderPodDoneBadge;
+
+  /// No description provided for @orderPodRequiredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get orderPodRequiredBadge;
+
+  /// No description provided for @orderPodProgressCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total}'**
+  String orderPodProgressCount(int completed, int total);
+
+  /// No description provided for @orderPodTapToRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retake parcel photo'**
+  String get orderPodTapToRetake;
+
+  /// No description provided for @orderPodTapToCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a clear photo of the parcel'**
+  String get orderPodTapToCapture;
+
+  /// No description provided for @orderPodTapToResign.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to update recipient signature'**
+  String get orderPodTapToResign;
+
+  /// No description provided for @orderPodTapToSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect receiver confirmation'**
+  String get orderPodTapToSign;
+
   /// No description provided for @orderFieldStatus.
   ///
   /// In en, this message translates to:
@@ -925,6 +1021,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update with today’s numbers'**
   String get credentialUpdateTodayButton;
+
+  /// No description provided for @credentialPrivacyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified privately with zero-knowledge proof.'**
+  String get credentialPrivacyBadge;
+
+  /// No description provided for @presentStepPrivacyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-knowledge verification'**
+  String get presentStepPrivacyBadge;
 
   /// No description provided for @presentTitle.
   ///

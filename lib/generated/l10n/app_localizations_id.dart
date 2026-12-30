@@ -70,6 +70,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get loginTitle => 'Masuk Kurir';
 
   @override
+  String get loginSubtitle =>
+      'Masuk untuk terhubung ke pengiriman dan menerima tugas.';
+
+  @override
   String get loginTwoFactorPrompt =>
       'Masukkan kode enam digit dari aplikasi autentikator Anda.';
 
@@ -105,6 +109,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get registerHeading => 'Pendaftaran Akun Kurir';
+
+  @override
+  String get registerSectionAccount => 'Detail akun';
+
+  @override
+  String get registerSectionVehicle => 'Detail kendaraan';
 
   @override
   String get registerFullNameLabel => 'Nama Lengkap';
@@ -290,6 +300,53 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderDetailsHeading => 'Detail pengantaran';
 
   @override
+  String get orderStageDispatch => 'Penugasan';
+
+  @override
+  String get orderStageTransit => 'Perjalanan';
+
+  @override
+  String get orderStageComplete => 'Selesai';
+
+  @override
+  String orderStageCompletedSemantics(String stage) {
+    return '$stage, selesai';
+  }
+
+  @override
+  String orderStageCurrentSemantics(String stage) {
+    return '$stage, tahap saat ini';
+  }
+
+  @override
+  String orderStageUpcomingSemantics(String stage) {
+    return '$stage, berikutnya';
+  }
+
+  @override
+  String get orderPodDoneBadge => 'Siap';
+
+  @override
+  String get orderPodRequiredBadge => 'Wajib';
+
+  @override
+  String orderPodProgressCount(int completed, int total) {
+    return '$completed/$total';
+  }
+
+  @override
+  String get orderPodTapToRetake => 'Ketuk untuk ambil ulang foto paket';
+
+  @override
+  String get orderPodTapToCapture => 'Ambil foto paket yang jelas';
+
+  @override
+  String get orderPodTapToResign => 'Ketuk untuk ubah tanda tangan penerima';
+
+  @override
+  String get orderPodTapToSign => 'Minta konfirmasi penerima';
+
+  @override
   String get orderFieldStatus => 'Status';
 
   @override
@@ -454,6 +511,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get credentialUpdateTodayButton => 'Perbarui dengan data hari ini';
+
+  @override
+  String get credentialPrivacyBadge =>
+      'Diverifikasi secara privat dengan bukti zero-knowledge.';
+
+  @override
+  String get presentStepPrivacyBadge => 'Verifikasi zero-knowledge';
 
   @override
   String get presentTitle => 'Tunjukkan ke verifikator';

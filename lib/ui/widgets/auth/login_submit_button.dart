@@ -23,24 +23,21 @@ class _LoginSubmitButton extends StatelessWidget {
         ? l10n.loginLoadingVerify
         : l10n.loginLoadingSignIn;
 
-    return Semantics(
-      label: submitting ? loadingLabel : null,
-      child: FilledButton(
-        onPressed: submitting || delayed
-            ? null
-            : awaitingCode
-            ? vm.submitCode
-            : vm.submit,
-        child: submitting
-            ? SizedBox.square(
-                dimension: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  semanticsLabel: loadingLabel,
-                ),
-              )
-            : Text(actionLabel),
-      ),
+    return FilledButton(
+      onPressed: submitting || delayed
+          ? null
+          : awaitingCode
+          ? vm.submitCode
+          : vm.submit,
+      child: submitting
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: loadingLabel,
+              ),
+            )
+          : Text(actionLabel),
     );
   }
 }

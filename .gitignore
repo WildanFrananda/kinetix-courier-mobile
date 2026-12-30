@@ -6,6 +6,7 @@
 
 # Ephemeral Dart, Pub, and Flutter tool caches and logs
 .dart_tool/
+.widget_preview/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages

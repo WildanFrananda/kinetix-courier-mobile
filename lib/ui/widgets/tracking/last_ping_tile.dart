@@ -13,19 +13,35 @@ class _LastPingTile extends StatelessWidget {
             _ => null,
           },
         );
+    final ColorScheme scheme = context.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        lastPing == null
-            ? l10n.trackingLastPingEmpty
-            : l10n.trackingLastPingValue(
-                lastPing.latitude.toStringAsFixed(5),
-                lastPing.longitude.toStringAsFixed(5),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      child: Row(
+        children: <Widget>[
+          ExcludeSemantics(
+            child: Icon(
+              Icons.my_location_outlined,
+              size: 16,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              lastPing == null
+                  ? l10n.trackingLastPingEmpty
+                  : l10n.trackingLastPingValue(
+                      lastPing.latitude.toStringAsFixed(5),
+                      lastPing.longitude.toStringAsFixed(5),
+                    ),
+              style: context.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
-        style: context.textTheme.bodySmall?.copyWith(
-          color: context.colorScheme.onSurfaceVariant,
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

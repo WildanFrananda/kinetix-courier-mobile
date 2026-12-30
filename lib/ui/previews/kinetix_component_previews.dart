@@ -1,0 +1,335 @@
+import 'package:flutter/material.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/previews/kinetix_preview_annotations.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_bottom_action_bar.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+
+void _noop() {}
+
+@KinetixComponentPreview(
+  name: 'Brand Marks',
+  group: 'Brand & Status',
+  size: Size(360, 140),
+)
+Widget kinetixMarkPreview() => const Wrap(
+  spacing: 16,
+  runSpacing: 12,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: <Widget>[
+    KinetixMark(size: 24),
+    KinetixMark(size: 32),
+    KinetixMark(size: 48),
+    KinetixMark(size: 60),
+  ],
+);
+
+@KinetixComponentPreview(
+  name: 'Status Pills',
+  group: 'Brand & Status',
+  size: Size(390, 220),
+  includeHighContrast: true,
+)
+Widget kinetixStatusPillsPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        KinetixStatusPill(
+          label: l10n.connectionStatusConnected,
+          tone: KinetixTone.success,
+          icon: Icons.check,
+        ),
+        KinetixStatusPill(
+          label: l10n.orderStatusPickedUp,
+          tone: KinetixTone.accent,
+          compact: true,
+        ),
+        KinetixStatusPill(
+          label: l10n.orderStatusAssigned,
+          tone: KinetixTone.info,
+          compact: true,
+        ),
+        KinetixStatusPill(
+          label: l10n.trackingAvailabilityLabel(l10n.availabilityBusy),
+          tone: KinetixTone.warning,
+          compact: true,
+        ),
+        KinetixStatusPill(
+          label: l10n.connectionStatusDisconnected,
+          tone: KinetixTone.error,
+          compact: true,
+        ),
+        KinetixStatusPill(
+          label: l10n.availabilityOffline,
+          tone: KinetixTone.neutral,
+          compact: true,
+        ),
+      ],
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Icon Badges',
+  group: 'Brand & Status',
+  size: Size(390, 140),
+)
+Widget kinetixIconBadgesPreview() => const Wrap(
+  spacing: 12,
+  runSpacing: 12,
+  children: <Widget>[
+    KinetixIconBadge(icon: Icons.verified_user_outlined),
+    KinetixIconBadge(icon: Icons.hourglass_top, tone: KinetixTone.warning),
+    KinetixIconBadge(
+      icon: Icons.check_circle_outline,
+      tone: KinetixTone.success,
+    ),
+    KinetixIconBadge(icon: Icons.storefront_outlined, tone: KinetixTone.info),
+    KinetixIconBadge(icon: Icons.cloud_off_outlined, tone: KinetixTone.error),
+  ],
+);
+
+@KinetixComponentPreview(
+  name: 'Status Banners',
+  group: 'Brand & Status',
+  size: Size(412, 340),
+  includeIndonesian: true,
+)
+Widget kinetixStatusBannersPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        StatusBanner(
+          message: l10n.trackingOfflineBanner,
+          tone: StatusBannerTone.warning,
+        ),
+        const SizedBox(height: 10),
+        StatusBanner(
+          message: l10n.pendingApprovalStillWaiting,
+          tone: StatusBannerTone.info,
+        ),
+        const SizedBox(height: 10),
+        StatusBanner(
+          message: l10n.registerSubmittedSuccess,
+          tone: StatusBannerTone.success,
+        ),
+        const SizedBox(height: 10),
+        StatusBanner(message: l10n.errorAuthInvalidCredentials),
+      ],
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Section Header',
+  group: 'Brand & Status',
+  size: Size(412, 120),
+)
+Widget kinetixSectionHeaderPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return KinetixSectionHeader(
+      title: l10n.trackingActiveDeliveriesHeading,
+      countBadge: '2',
+      trailing: IconButton(
+        tooltip: l10n.trackingRefreshDeliveriesTooltip,
+        onPressed: _noop,
+        icon: const Icon(Icons.refresh, size: 20),
+      ),
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Delivery Stage Stepper',
+  group: 'Courier Operations',
+  size: Size(412, 120),
+  edgeToEdge: true,
+  includeIndonesian: true,
+)
+Widget kinetixStageStepperPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return KinetixStageStepper(
+      activeIndex: 1,
+      steps: <KinetixStageStep>[
+        KinetixStageStep(
+          label: l10n.orderStageDispatch,
+          semanticsLabel: l10n.orderStageCompletedSemantics(
+            l10n.orderStageDispatch,
+          ),
+        ),
+        KinetixStageStep(
+          label: l10n.orderStageTransit,
+          semanticsLabel: l10n.orderStageCurrentSemantics(
+            l10n.orderStageTransit,
+          ),
+        ),
+        KinetixStageStep(
+          label: l10n.orderStageComplete,
+          semanticsLabel: l10n.orderStageUpcomingSemantics(
+            l10n.orderStageComplete,
+          ),
+        ),
+      ],
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Route Stops Card',
+  group: 'Courier Operations',
+  size: Size(412, 260),
+  includeIndonesian: true,
+  includeHighContrast: true,
+)
+Widget kinetixRouteStopsCardPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return KinetixRouteStopsCard(
+      pickupTitle: l10n.orderPickupStoreLabel('Kinetix Official Store'),
+      pickupAddress: 'Jl. Merdeka Utara No. 10, Jakarta Pusat',
+      pickupNavigateTooltip: l10n.orderNavigateToPickupTooltip,
+      onNavigatePickup: _noop,
+      dropoffTitle: l10n.orderDropoffRecipientLabel('Siti Rahma'),
+      dropoffAddress: 'Jl. Sudirman Kav. 52, Jakarta Selatan',
+      dropoffNavigateTooltip: l10n.orderNavigateToDropoffTooltip,
+      onNavigateDropoff: _noop,
+      highlightDropoff: true,
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Mini Route Preview',
+  group: 'Courier Operations',
+  size: Size(412, 180),
+)
+Widget kinetixMiniRoutePreviewCard() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: KinetixMiniRoutePreview(
+          pickupSemanticsPrefix: l10n.orderPickupLabel,
+          dropoffSemanticsPrefix: l10n.orderDropoffLabel,
+          pickupPrimary: 'Kinetix Official Store',
+          pickupSecondary: 'Jl. Merdeka Utara No. 10, Jakarta Pusat',
+          dropoffPrimary: 'Siti Rahma',
+          dropoffSecondary: 'Jl. Sudirman Kav. 52, Jakarta Selatan',
+        ),
+      ),
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Sticky Bottom Action Bar',
+  group: 'Courier Operations',
+  size: Size(412, 110),
+  edgeToEdge: true,
+  includeIndonesian: true,
+)
+Widget kinetixBottomActionBarPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: KinetixBottomActionBar(
+        child: FilledButton(
+          onPressed: _noop,
+          child: Text(l10n.orderMarkDeliveredButton),
+        ),
+      ),
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Delivery Details Card',
+  group: 'Data & Loading',
+  size: Size(412, 260),
+)
+Widget kinetixKeyValueRowsPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              l10n.orderDetailsHeading,
+              style: context.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            ResponsiveKeyValueRow(
+              label: l10n.orderFieldWaybill,
+              value: 'KX-42',
+              tabularValue: true,
+            ),
+            const Divider(height: 1),
+            ResponsiveKeyValueRow(
+              label: l10n.orderFieldWeight,
+              value: l10n.orderWeightValue(3),
+              tabularValue: true,
+            ),
+            const Divider(height: 1),
+            ResponsiveKeyValueRow(
+              label: l10n.orderFieldService,
+              value: l10n.serviceTierInstant,
+            ),
+            const Divider(height: 1),
+            ResponsiveKeyValueRow(
+              label: l10n.orderFieldShippingFee,
+              value: 'Rp 15,000',
+              tabularValue: true,
+              emphasizeValue: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Delivery Details (200% Scale)',
+  group: 'Accessibility',
+  size: Size(412, 380),
+  textScaleFactor: 2.0,
+)
+Widget kinetixKeyValueRowsLargeScalePreview() => kinetixKeyValueRowsPreview();
+
+@KinetixComponentPreview(
+  name: 'Card Skeletons',
+  group: 'Data & Loading',
+  size: Size(412, 240),
+)
+Widget kinetixSkeletonsPreview() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: <Widget>[
+    KinetixCardSkeleton(lines: 2),
+    SizedBox(height: 12),
+    KinetixCardSkeleton(lines: 1),
+  ],
+);

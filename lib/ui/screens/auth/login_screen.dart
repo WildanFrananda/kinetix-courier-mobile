@@ -127,6 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
     final LoginViewModel vm = context.read<LoginViewModel>();
     final LoginUiState state = context.select<LoginViewModel, LoginUiState>(
       (LoginViewModel model) => model.state,
@@ -159,8 +160,8 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const Center(child: KinetixMark(size: 44)),
-              const SizedBox(height: 12),
+              const Center(child: KinetixMark(size: 42)),
+              const SizedBox(height: 10),
               Semantics(
                 header: true,
                 child: Text(
@@ -169,81 +170,120 @@ class _LoginScreenState extends State<LoginScreen> {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 24),
-              if (awaitingCode) ...<Widget>[
-                Text(l10n.loginTwoFactorPrompt, textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const ValueKey<String>('two-factor-code'),
-                  controller: _codeController,
-                  focusNode: _codeFocus,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const <String>[AutofillHints.oneTimeCode],
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  autocorrect: false,
-                  maxLength: 6,
-                  decoration: InputDecoration(
-                    labelText: l10n.loginAuthCodeLabel,
+              if (!awaitingCode) ...<Widget>[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.loginSubtitle,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
-                  onChanged: vm.setCode,
-                  onSubmitted: (_) => unawaited(vm.submitCode()),
-                ),
-              ] else ...<Widget>[
-                TextField(
-                  key: const ValueKey<String>('login-email'),
-                  controller: _emailController,
-                  focusNode: _emailFocus,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const <String>[AutofillHints.email],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  decoration: InputDecoration(labelText: l10n.loginEmailLabel),
-                  onChanged: vm.setEmail,
-                  onSubmitted: (_) => _passwordFocus.requestFocus(),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const ValueKey<String>('login-password'),
-                  controller: _passwordController,
-                  focusNode: _passwordFocus,
-                  obscureText: _obscurePassword,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const <String>[AutofillHints.password],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  decoration: InputDecoration(
-                    labelText: l10n.loginPasswordLabel,
-                    suffixIcon: IconButton(
-                      tooltip: _obscurePassword
-                          ? l10n.commonShowPassword
-                          : l10n.commonHidePassword,
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                    ),
-                  ),
-                  onChanged: vm.setPassword,
-                  onSubmitted: (_) => unawaited(vm.submit()),
+                  textAlign: TextAlign.center,
                 ),
               ],
-              const SizedBox(height: 20),
-              _LoginStatusFeedback(staticError: staticError),
-              _LoginSubmitButton(
-                awaitingCode: awaitingCode,
-                submitting: submitting,
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      if (awaitingCode) ...<Widget>[
+                        Text(
+                          l10n.loginTwoFactorPrompt,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          key: const ValueKey<String>('two-factor-code'),
+                          controller: _codeController,
+                          focusNode: _codeFocus,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.headlineSmall?.copyWith(
+                            letterSpacing: 6,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                          autofillHints: const <String>[
+                            AutofillHints.oneTimeCode,
+                          ],
+                          inputFormatters: <TextInputFormatter>[
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          autocorrect: false,
+                          maxLength: 6,
+                          decoration: InputDecoration(
+                            labelText: l10n.loginAuthCodeLabel,
+                          ),
+                          onChanged: vm.setCode,
+                          onSubmitted: (_) => unawaited(vm.submitCode()),
+                        ),
+                      ] else ...<Widget>[
+                        TextField(
+                          key: const ValueKey<String>('login-email'),
+                          controller: _emailController,
+                          focusNode: _emailFocus,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const <String>[AutofillHints.email],
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          decoration: InputDecoration(
+                            labelText: l10n.loginEmailLabel,
+                            prefixIcon: const Icon(Icons.mail_outline),
+                          ),
+                          onChanged: vm.setEmail,
+                          onSubmitted: (_) => _passwordFocus.requestFocus(),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          key: const ValueKey<String>('login-password'),
+                          controller: _passwordController,
+                          focusNode: _passwordFocus,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const <String>[AutofillHints.password],
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          decoration: InputDecoration(
+                            labelText: l10n.loginPasswordLabel,
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? l10n.commonShowPassword
+                                  : l10n.commonHidePassword,
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                          ),
+                          onChanged: vm.setPassword,
+                          onSubmitted: (_) => unawaited(vm.submit()),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      _LoginStatusFeedback(staticError: staticError),
+                      _LoginSubmitButton(
+                        awaitingCode: awaitingCode,
+                        submitting: submitting,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               if (awaitingCode)
                 TextButton(
                   onPressed: submitting ? null : vm.cancelCode,

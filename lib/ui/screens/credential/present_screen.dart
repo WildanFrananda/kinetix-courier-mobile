@@ -8,6 +8,7 @@ import 'package:kinetix_courier/state/credential/present_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
@@ -62,15 +63,24 @@ class PresentScreen extends StatelessWidget {
           ),
         PresentProving() => AdaptivePageBody(
           centerVertically: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              CircularProgressIndicator(
-                semanticsLabel: l10n.presentProvingSemantics,
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  CircularProgressIndicator(
+                    semanticsLabel: l10n.presentProvingSemantics,
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    l10n.presentProvingBody,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.bodyLarge,
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(l10n.presentProvingBody, textAlign: TextAlign.center),
-            ],
+            ),
           ),
         ),
         PresentAnswering(:final PresentedAnswer answer) => _Answering(

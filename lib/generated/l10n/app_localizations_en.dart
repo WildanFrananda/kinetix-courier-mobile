@@ -70,6 +70,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTitle => 'Driver Login';
 
   @override
+  String get loginSubtitle =>
+      'Sign in to connect to dispatch and receive deliveries.';
+
+  @override
   String get loginTwoFactorPrompt =>
       'Enter the six-digit code from your authenticator app.';
 
@@ -105,6 +109,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerHeading => 'Driver Account Registration';
+
+  @override
+  String get registerSectionAccount => 'Account details';
+
+  @override
+  String get registerSectionVehicle => 'Vehicle details';
 
   @override
   String get registerFullNameLabel => 'Full Name';
@@ -290,6 +300,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetailsHeading => 'Delivery details';
 
   @override
+  String get orderStageDispatch => 'Dispatch';
+
+  @override
+  String get orderStageTransit => 'Transit';
+
+  @override
+  String get orderStageComplete => 'Complete';
+
+  @override
+  String orderStageCompletedSemantics(String stage) {
+    return '$stage, completed';
+  }
+
+  @override
+  String orderStageCurrentSemantics(String stage) {
+    return '$stage, current step';
+  }
+
+  @override
+  String orderStageUpcomingSemantics(String stage) {
+    return '$stage, upcoming';
+  }
+
+  @override
+  String get orderPodDoneBadge => 'Done';
+
+  @override
+  String get orderPodRequiredBadge => 'Required';
+
+  @override
+  String orderPodProgressCount(int completed, int total) {
+    return '$completed/$total';
+  }
+
+  @override
+  String get orderPodTapToRetake => 'Tap to retake parcel photo';
+
+  @override
+  String get orderPodTapToCapture => 'Take a clear photo of the parcel';
+
+  @override
+  String get orderPodTapToResign => 'Tap to update recipient signature';
+
+  @override
+  String get orderPodTapToSign => 'Collect receiver confirmation';
+
+  @override
   String get orderFieldStatus => 'Status';
 
   @override
@@ -454,6 +511,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get credentialUpdateTodayButton => 'Update with today’s numbers';
+
+  @override
+  String get credentialPrivacyBadge =>
+      'Verified privately with zero-knowledge proof.';
+
+  @override
+  String get presentStepPrivacyBadge => 'Zero-knowledge verification';
 
   @override
   String get presentTitle => 'Show to a verifier';

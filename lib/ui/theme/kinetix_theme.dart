@@ -88,46 +88,82 @@ abstract final class KinetixTheme {
   static ThemeData highContrastLight() {
     final ColorScheme scheme = _lightScheme.copyWith(
       surface: const Color(0xFFFFFFFF),
+      surfaceContainerLowest: const Color(0xFFFFFFFF),
+      surfaceContainerLow: const Color(0xFFF5F3EE),
+      surfaceContainer: const Color(0xFFECEAE3),
+      surfaceContainerHigh: const Color(0xFFE2DFD7),
+      surfaceContainerHighest: const Color(0xFFD6D2C8),
       onSurface: const Color(0xFF000000),
+      onSurfaceVariant: const Color(0xFF1F1D1A),
       primary: const Color(0xFF9A3412),
       onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: const Color(0xFFFFEDD5),
+      onPrimaryContainer: const Color(0xFF431407),
       outline: const Color(0xFF000000),
+      outlineVariant: const Color(0xFF524E47),
       error: const Color(0xFF991B1B),
+      onError: const Color(0xFFFFFFFF),
+      errorContainer: const Color(0xFFFEE2E2),
+      onErrorContainer: const Color(0xFF450A0A),
     );
-    return _build(scheme, KinetixSemanticColors.highContrastLight);
+    return _build(
+      scheme,
+      KinetixSemanticColors.highContrastLight,
+      highContrast: true,
+    );
   }
 
   static ThemeData highContrastDark() {
     final ColorScheme scheme = _darkScheme.copyWith(
       surface: const Color(0xFF000000),
+      surfaceContainerLowest: const Color(0xFF000000),
+      surfaceContainerLow: const Color(0xFF11100E),
+      surfaceContainer: const Color(0xFF1A1815),
+      surfaceContainerHigh: const Color(0xFF24211D),
+      surfaceContainerHighest: const Color(0xFF2E2A25),
       onSurface: const Color(0xFFFFFFFF),
+      onSurfaceVariant: const Color(0xFFE9E4DA),
       primary: const Color(0xFFFFA570),
       onPrimary: const Color(0xFF000000),
+      primaryContainer: const Color(0xFF54250B),
+      onPrimaryContainer: const Color(0xFFFFFFFF),
       outline: const Color(0xFFFFFFFF),
+      outlineVariant: const Color(0xFF9E988D),
       error: const Color(0xFFFCA5A5),
+      onError: const Color(0xFF000000),
+      errorContainer: const Color(0xFF691212),
+      onErrorContainer: const Color(0xFFFFFFFF),
     );
-    return _build(scheme, KinetixSemanticColors.highContrastDark);
+    return _build(
+      scheme,
+      KinetixSemanticColors.highContrastDark,
+      highContrast: true,
+    );
   }
 
   static ThemeData _build(
     ColorScheme scheme,
-    KinetixSemanticColors semanticColors,
-  ) {
+    KinetixSemanticColors semanticColors, {
+    bool highContrast = false,
+  }) {
     final TextTheme textTheme = KinetixTypography.build(scheme);
+    final bool isDark = scheme.brightness == Brightness.dark;
+    final Color pageBackground = isDark
+        ? scheme.surfaceContainerLowest
+        : scheme.surface;
+    final Color cardSurface = isDark
+        ? scheme.surfaceContainerLow
+        : scheme.surfaceContainerLowest;
 
     return ThemeData(
       useMaterial3: true,
       fontFamily: KinetixTypography.fontFamily,
       colorScheme: scheme,
-      scaffoldBackgroundColor: scheme.brightness == Brightness.dark
-          ? scheme.surfaceContainerLowest
-          : scheme.surface,
+      scaffoldBackgroundColor: pageBackground,
       textTheme: textTheme,
       extensions: <ThemeExtension<dynamic>>[semanticColors],
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.brightness == Brightness.dark
-            ? scheme.surfaceContainerLowest
-            : scheme.surface,
+        backgroundColor: pageBackground,
         foregroundColor: scheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -136,16 +172,17 @@ abstract final class KinetixTheme {
         shape: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLow,
+        color: cardSurface,
         elevation: 0,
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: KinetixShapes.mediumRadius,
+          borderRadius: KinetixShapes.largeRadius,
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: scheme.surfaceContainer,
+        backgroundColor: isDark ? scheme.surfaceContainer : cardSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: KinetixShapes.extraLargeRadius,
@@ -161,20 +198,58 @@ abstract final class KinetixTheme {
         shape: KinetixShapes.small,
         side: BorderSide(color: scheme.outlineVariant),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return scheme.onPrimary;
+          }
+
+          return scheme.onSurfaceVariant;
+        }),
+        trackColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return scheme.primary;
+          }
+
+          return scheme.surfaceContainerHighest;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return Colors.transparent;
+          }
+
+          return scheme.outline;
+        }),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerLow,
+        fillColor: isDark
+            ? scheme.surfaceContainerLowest
+            : scheme.surfaceContainerLow,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: KinetixShapes.mediumRadius,
           borderSide: BorderSide(color: scheme.outline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: KinetixShapes.mediumRadius,
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderSide: BorderSide(color: scheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: KinetixShapes.mediumRadius,
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+          borderSide: BorderSide(
+            color: scheme.primary,
+            width: highContrast ? 2.0 : 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: KinetixShapes.mediumRadius,
@@ -183,13 +258,14 @@ abstract final class KinetixTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, 52),
           shape: KinetixShapes.medium,
           textStyle: textTheme.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
           minimumSize: const Size(64, 48),
           shape: KinetixShapes.medium,
           side: BorderSide(color: scheme.outline),

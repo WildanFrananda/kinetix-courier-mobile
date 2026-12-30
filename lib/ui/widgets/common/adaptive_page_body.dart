@@ -117,25 +117,29 @@ class StatusBanner extends StatelessWidget {
     };
 
     return Semantics(
+      container: true,
       liveRegion: liveRegion,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: DecoratedBox(
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: KinetixShapes.largeRadius,
+          border: Border.all(color: fg.withValues(alpha: 0.24)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            ExcludeSemantics(child: Icon(icon, size: 20, color: fg)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: context.textTheme.bodyMedium?.copyWith(color: fg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ExcludeSemantics(child: Icon(icon, size: 20, color: fg)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  message,
+                  style: context.textTheme.bodyMedium?.copyWith(color: fg),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -146,21 +150,31 @@ class ResponsiveKeyValueRow extends StatelessWidget {
   const ResponsiveKeyValueRow({
     required this.label,
     required this.value,
+    this.tabularValue = false,
+    this.emphasizeValue = false,
     super.key,
   });
 
   final String label;
   final String value;
+  final bool tabularValue;
+  final bool emphasizeValue;
 
   @override
   Widget build(BuildContext context) {
     final double scale = MediaQuery.textScalerOf(context).scale(1);
     final TextTheme textTheme = context.textTheme;
     final ColorScheme scheme = context.colorScheme;
+    final TextStyle? valueStyle = textTheme.bodyLarge?.copyWith(
+      fontWeight: emphasizeValue ? FontWeight.w600 : FontWeight.w500,
+      fontFeatures: tabularValue
+          ? const <FontFeature>[FontFeature.tabularFigures()]
+          : null,
+    );
 
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 11),
         child: scale >= 1.4
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,13 +186,14 @@ class ResponsiveKeyValueRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(value, style: textTheme.bodyLarge),
+                  Text(value, style: valueStyle),
                 ],
               )
             : Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Expanded(
+                  Flexible(
                     child: Text(
                       label,
                       style: textTheme.bodyMedium?.copyWith(
@@ -191,7 +206,7 @@ class ResponsiveKeyValueRow extends StatelessWidget {
                     child: Text(
                       value,
                       textAlign: TextAlign.end,
-                      style: textTheme.bodyLarge,
+                      style: valueStyle,
                     ),
                   ),
                 ],

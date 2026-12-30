@@ -10,14 +10,20 @@ class _OnlineView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _ConnectionStatusCard(),
-          SizedBox(height: 16),
-          _DutyControlCard(),
-          SizedBox(height: 12),
-          _LastPingTile(),
-          _PermissionBlockedAction(),
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _ConnectionStatusCard(),
+                _DutyControlCard(),
+                Divider(height: 1),
+                _LastPingTile(),
+                _PermissionBlockedAction(),
+              ],
+            ),
+          ),
           _TrackingMessageBanner(),
-          SizedBox(height: 16),
+          SizedBox(height: 20),
           _ActiveOrdersSection(),
           _RecentDispatchesSection(),
         ],

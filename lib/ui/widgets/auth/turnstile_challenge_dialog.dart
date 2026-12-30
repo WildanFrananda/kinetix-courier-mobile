@@ -166,9 +166,9 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
     final AppLocalizations l10n = context.l10n;
     final Size screen = MediaQuery.sizeOf(context);
     final double dialogWidth = min(
-      screen.width - 48,
+      max(screen.width - 96, 160.0),
       380.0,
-    ).clamp(240.0, 380.0).toDouble();
+    ).toDouble();
     final double dialogHeight = min(
       screen.height * 0.35,
       220.0,
@@ -176,12 +176,14 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
 
     return AlertDialog(
       title: Text(l10n.turnstileDialogTitle),
-      content: SizedBox(
-        width: dialogWidth,
-        height: dialogHeight,
-        child: Semantics(
-          label: l10n.turnstileChallengeSemantics,
-          child: WebViewWidget(controller: _controller),
+      content: SingleChildScrollView(
+        child: SizedBox(
+          width: dialogWidth,
+          height: dialogHeight,
+          child: Semantics(
+            label: l10n.turnstileChallengeSemantics,
+            child: WebViewWidget(controller: _controller),
+          ),
         ),
       ),
       actions: <Widget>[
