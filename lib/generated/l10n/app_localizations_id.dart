@@ -39,6 +39,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonHidePassword => 'Sembunyikan kata sandi';
 
   @override
+  String get commonPullToRefresh => 'Tarik untuk memuat ulang';
+
+  @override
+  String get commonReleaseToRefresh => 'Lepas untuk memuat ulang';
+
+  @override
+  String get commonRefreshing => 'Memuat ulang…';
+
+  @override
   String get configErrorTitle => 'Aplikasi ini tidak dapat dijalankan';
 
   @override
@@ -105,6 +114,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get loginGoToRegister => 'Belum punya akun? Daftar';
 
   @override
+  String get loginSwitchLanguageTooltip => 'Ganti bahasa';
+
+  @override
+  String loginCodeExpiresIn(String time) {
+    return 'Kode berlaku $time';
+  }
+
+  @override
   String get registerTitle => 'Daftar Kurir';
 
   @override
@@ -115,6 +132,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get registerSectionVehicle => 'Detail kendaraan';
+
+  @override
+  String get registerVehiclePresetsLabel => 'Preset cepat kendaraan';
+
+  @override
+  String get registerPresetMotorcycle => 'Motor · 20 kg';
+
+  @override
+  String get registerPresetCar => 'Mobil · 150 kg';
+
+  @override
+  String get registerPresetVan => 'Van · 800 kg';
+
+  @override
+  String get registerPasswordRuleMin => 'Minimal 12 karakter';
+
+  @override
+  String get registerPasswordRuleMax => 'Maksimal 72 byte';
+
+  @override
+  String get registerPasswordRuleMet => 'terpenuhi';
+
+  @override
+  String get registerPasswordRuleUnmet => 'belum terpenuhi';
 
   @override
   String get registerFullNameLabel => 'Nama Lengkap';
@@ -232,6 +273,222 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trackingNoDeliveries => 'Belum ada pengantaran tercatat.';
+
+  @override
+  String get navDuty => 'Tugas';
+
+  @override
+  String get navHistory => 'Riwayat';
+
+  @override
+  String get navAccount => 'Akun';
+
+  @override
+  String trackingOfflineQueueBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titik GPS tersimpan offline · menyinkronkan otomatis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackingShiftDeliveredLabel => 'Selesai';
+
+  @override
+  String get trackingShiftActiveLabel => 'Aktif';
+
+  @override
+  String get trackingShiftEarningsLabel => 'Total ongkir';
+
+  @override
+  String get trackingViewAllHistory => 'Lihat semua';
+
+  @override
+  String trackingDeliveredToast(String orderTitle) {
+    return 'Pengantaran $orderTitle selesai!';
+  }
+
+  @override
+  String get confirmSignOutTitle => 'Keluar dari akun?';
+
+  @override
+  String get confirmSignOutBody =>
+      'Status bertugas Anda akan dinonaktifkan dan Anda tidak menerima tugas baru sampai masuk kembali.';
+
+  @override
+  String get confirmSignOutActiveWarning =>
+      'Anda masih memiliki pengantaran aktif. Keluar hanya jika ingin berpindah perangkat.';
+
+  @override
+  String get confirmOffDutyTitle => 'Nonaktifkan status bertugas?';
+
+  @override
+  String get confirmOffDutyActiveBody =>
+      'Anda masih membawa tugas pengantaran aktif. Menonaktifkan tugas akan menghentikan pembagian lokasi untuk penugasan baru.';
+
+  @override
+  String get confirmOffDutyAction => 'Nonaktifkan';
+
+  @override
+  String get confirmAbortProofTitle => 'Batalkan pembuatan bukti?';
+
+  @override
+  String get confirmAbortProofBody =>
+      'Bukti zero-knowledge masih sedang dihitung. Keluar sekarang akan membatalkan proses ini.';
+
+  @override
+  String get confirmAbortProofAction => 'Keluar';
+
+  @override
+  String get historyFilterAll => 'Semua';
+
+  @override
+  String get historyFilterDelivered => 'Terkirim';
+
+  @override
+  String get historyFilterCancelled => 'Dibatalkan';
+
+  @override
+  String get historyLoadMore => 'Muat pengantaran lainnya';
+
+  @override
+  String get historyEmptyFiltered => 'Tidak ada pengantaran untuk filter ini.';
+
+  @override
+  String get accountTitle => 'Akun';
+
+  @override
+  String get accountSectionProfile => 'Profil kurir';
+
+  @override
+  String get accountSectionVehicle => 'Kendaraan armada';
+
+  @override
+  String get accountSectionPreferences => 'Preferensi aplikasi';
+
+  @override
+  String get accountSectionSystem => 'Sistem & keamanan';
+
+  @override
+  String get accountFieldEmail => 'Email';
+
+  @override
+  String get accountFieldTwoFactor => 'Autentikasi 2 faktor';
+
+  @override
+  String get accountTwoFactorEnabled => 'Aktif';
+
+  @override
+  String get accountTwoFactorDisabled => 'Belum aktif';
+
+  @override
+  String get accountFieldVehiclePlate => 'Nomor polisi';
+
+  @override
+  String get accountFieldCapacity => 'Kapasitas';
+
+  @override
+  String get accountFieldStanding => 'Status armada';
+
+  @override
+  String get accountStandingApproved => 'Terverifikasi';
+
+  @override
+  String get accountPreferenceTheme => 'Tampilan';
+
+  @override
+  String get accountThemeSystem => 'Sistem';
+
+  @override
+  String get accountThemeLight => 'Terang';
+
+  @override
+  String get accountThemeDark => 'Gelap';
+
+  @override
+  String get accountPreferenceLanguage => 'Bahasa';
+
+  @override
+  String get accountLanguageSystem => 'Otomatis';
+
+  @override
+  String get accountLanguageEn => 'EN';
+
+  @override
+  String get accountLanguageId => 'ID';
+
+  @override
+  String get accountCredentialTileTitle => 'Kredensial armada terverifikasi';
+
+  @override
+  String get accountCredentialTileSubtitle =>
+      'Bagikan riwayat pengantaran secara privat dengan bukti zero-knowledge';
+
+  @override
+  String get accountPermissionsTileTitle => 'Pengaturan lokasi & aplikasi';
+
+  @override
+  String get accountPermissionsTileSubtitle =>
+      'Atur izin lokasi latar belakang dan notifikasi';
+
+  @override
+  String get accountAppVersionLabel => 'Versi aplikasi';
+
+  @override
+  String get accountSignOutButton => 'Keluar';
+
+  @override
+  String get orderSlideToPickup => 'Geser untuk tandai diambil';
+
+  @override
+  String get orderSlideToDeliver => 'Geser untuk tandai terkirim';
+
+  @override
+  String get orderCopyTooltip => 'Salin';
+
+  @override
+  String get orderCopiedToast => 'Disalin ke papan klip';
+
+  @override
+  String get orderPodViewPhoto => 'Lihat foto';
+
+  @override
+  String get orderPodRetakePhoto => 'Ambil ulang';
+
+  @override
+  String get orderPodPreviewPhotoTitle => 'Foto paket';
+
+  @override
+  String get orderPodPhotoPreviewUnavailable =>
+      'Foto tersimpan aman di server. Pratinjau belum tersedia.';
+
+  @override
+  String get orderFieldAssignedAt => 'Ditugaskan';
+
+  @override
+  String get orderFieldDeliveredAt => 'Terkirim';
+
+  @override
+  String get orderDeliveredReadOnlyBanner =>
+      'Pengantaran selesai. Bukti pengantaran tersimpan di bawah.';
+
+  @override
+  String get orderSignatureArchivedSemantics =>
+      'Tanda tangan penerima tersimpan';
+
+  @override
+  String get accountLanguageEnglishFull => 'Bahasa Inggris';
+
+  @override
+  String get accountLanguageIndonesianFull => 'Bahasa Indonesia';
+
+  @override
+  String get presentTorchOnTooltip => 'Nyalakan senter';
+
+  @override
+  String get presentTorchOffTooltip => 'Matikan senter';
 
   @override
   String orderJobTitleFallback(int orderId) {

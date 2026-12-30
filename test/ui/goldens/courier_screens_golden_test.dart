@@ -17,11 +17,25 @@ import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
 import 'golden_test_helper.dart';
+
+const String _validPngDataUri =
+    'data:image/png;base64,'
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+class _MockPreferencesVm extends Mock implements AppPreferencesViewModel {
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
+  @override
+  bool get hasListeners => false;
+}
 
 class _MockTrackingVm extends Mock implements TrackingViewModel {
   @override
@@ -89,6 +103,9 @@ Order _sampleOrder({
   String tier = 'instant',
   int feeMinor = 1500000,
   int weightKg = 3,
+  DateTime? deliveredAt,
+  String? podPhotoUrl,
+  String? podSignature,
 }) => new Order(
   id: new OrderId(id),
   orderNumber: number,
@@ -105,12 +122,26 @@ Order _sampleOrder({
   shippingFeeMinor: feeMinor,
   shippingFeeCurrency: 'IDR',
   assignedAt: DateTime.utc(2026, 12, 30, 8),
+  deliveredAt: deliveredAt,
+  podPhotoUrl: podPhotoUrl,
+  podSignature: podSignature,
 );
 
-TrackingOnline _onlineState() => new TrackingOnline(
+TrackingOnline _onlineState({
+  String? dispatchStatusFilter,
+  int? nextDispatchCursor,
+  CurrentUser? accountUser,
+  DriverProfile? driverProfile,
+  int offlineQueuedCount = 0,
+}) => new TrackingOnline(
   connection: ConnectionStatus.connected,
   onDuty: true,
   availability: DriverAvailability.busy,
+  offlineQueuedCount: offlineQueuedCount,
+  dispatchStatusFilter: dispatchStatusFilter,
+  nextDispatchCursor: nextDispatchCursor,
+  accountUser: accountUser,
+  driverProfile: driverProfile,
   lastPing: new TelemetryPing(
     latitude: -6.17540,
     longitude: 106.82720,
@@ -174,6 +205,12 @@ void main() {
       when(vm.logout).thenAnswer((_) async {});
       when(vm.toggleDuty).thenAnswer((_) async {});
       when(vm.refreshDispatches).thenAnswer((_) async {});
+      when(vm.openSettings).thenAnswer((_) async {});
+      when(
+        () => vm.loadAccountProfile(force: any(named: 'force')),
+      ).thenAnswer((_) async {});
+      when(() => vm.setDispatchFilter(any())).thenAnswer((_) async {});
+      when(vm.loadMoreDispatches).thenAnswer((_) async {});
       when(() => vm.state).thenReturn(state);
 
       return vm;
@@ -263,6 +300,80 @@ void main() {
         matchesGoldenFile('goldens/tracking_offline_dark.png'),
       );
     });
+
+    testWidgets('history tab with filters and load more dark', (
+      WidgetTester tester,
+    ) async {
+      final _MockTrackingVm vm = createVm(
+        _onlineState(dispatchStatusFilter: 'delivered', nextDispatchCursor: 38),
+      );
+      await pumpGoldenScreen(
+        tester,
+        theme: KinetixTheme.dark(),
+        screen: ChangeNotifierProvider<TrackingViewModel>.value(
+          value: vm,
+          child: const TrackingScreen(),
+        ),
+      );
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TrackingScreen),
+        matchesGoldenFile('goldens/tracking_history_tab_dark.png'),
+      );
+    });
+
+    testWidgets('account tab with profile, vehicle, and preferences light', (
+      WidgetTester tester,
+    ) async {
+      final _MockTrackingVm vm = createVm(
+        _onlineState(
+          accountUser: const CurrentUser(
+            principalId: CourierPrincipalId(
+              '11111111-1111-4111-8111-111111111111',
+            ),
+            userId: 42,
+            email: 'wildan.frananda.driver@kinetix.dev',
+            role: 'driver',
+            isTwoFactorEnabled: true,
+          ),
+          driverProfile: const DriverProfile(
+            courierPrincipalId: CourierPrincipalId(
+              '11111111-1111-4111-8111-111111111111',
+            ),
+            vehiclePlate: 'B 1234 KIN',
+            capacityKg: 150,
+            status: 'busy',
+            active: true,
+          ),
+        ),
+      );
+      final _MockPreferencesVm prefsVm = new _MockPreferencesVm();
+      when(() => prefsVm.theme).thenReturn(AppThemePreference.light);
+      when(() => prefsVm.locale).thenReturn(AppLocalePreference.en);
+
+      await pumpGoldenScreen(
+        tester,
+        theme: KinetixTheme.light(),
+        screen: MultiProvider(
+          providers: <ChangeNotifierProvider<ChangeNotifier>>[
+            ChangeNotifierProvider<TrackingViewModel>.value(value: vm),
+            ChangeNotifierProvider<AppPreferencesViewModel>.value(
+              value: prefsVm,
+            ),
+          ],
+          child: const TrackingScreen(),
+        ),
+      );
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TrackingScreen),
+        matchesGoldenFile('goldens/tracking_account_tab_light.png'),
+      );
+    });
   });
 
   group('OrderScreen goldens', () {
@@ -343,7 +454,7 @@ void main() {
         new OrderShowing(
           order,
           podPhotoUrl: 'https://storage.kinetix.test/pod/42/photo.jpg',
-          podSignature: 'data:image/png;base64,iVBORw0KGgo=',
+          podSignature: _validPngDataUri,
         ),
       );
       await pumpGoldenScreen(
@@ -358,6 +469,42 @@ void main() {
       await expectLater(
         find.byType(OrderScreen),
         matchesGoldenFile('goldens/order_picked_up_ready_id_dark.png'),
+      );
+    });
+
+    testWidgets('delivered read-only archive light', (
+      WidgetTester tester,
+    ) async {
+      final Order order = _sampleOrder(
+        id: 39,
+        number: 'ORD-2026-0039',
+        awb: 'KNX-20261108-4Q4PY6WRWE2T2',
+        status: OrderStatus.delivered,
+        recipient: 'Budi Santoso',
+        dropoffAddress: 'Jl. Gatot Subroto No. 18, Jakarta Selatan',
+        feeMinor: 2200000,
+        deliveredAt: DateTime.utc(2026, 12, 30, 9, 15),
+        podPhotoUrl: 'https://storage.kinetix.test/pod/39/photo.jpg',
+        podSignature: _validPngDataUri,
+      );
+      final _MockOrderVm vm = createVm(
+        new OrderShowing(
+          order,
+          podPhotoUrl: order.podPhotoUrl,
+          podSignature: order.podSignature,
+        ),
+      );
+      await pumpGoldenScreen(
+        tester,
+        theme: KinetixTheme.light(),
+        screen: ChangeNotifierProvider<OrderViewModel>.value(
+          value: vm,
+          child: OrderScreen(order: order),
+        ),
+      );
+      await expectLater(
+        find.byType(OrderScreen),
+        matchesGoldenFile('goldens/order_delivered_archive_light.png'),
       );
     });
   });

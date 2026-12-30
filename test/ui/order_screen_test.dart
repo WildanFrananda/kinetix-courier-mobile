@@ -4,6 +4,9 @@ import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_pod_preview.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_slide_to_confirm.dart';
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -19,13 +22,26 @@ class _MockVm extends Mock implements OrderViewModel {
   bool get hasListeners => false;
 }
 
+const String _validPngDataUri =
+    'data:image/png;base64,'
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
 Order _order(OrderStatus status) => new Order(
   id: const OrderId(5),
+  orderNumber: 'ORD-2026-0005',
+  awbNumber: 'KX-0005',
   status: status,
   weightKg: 1,
   pickup: const LatLng(latitude: 1, longitude: 2),
   dropoff: const LatLng(latitude: 3, longitude: 4),
-  assignedAt: DateTime.utc(2026),
+  assignedAt: DateTime.utc(2026, 12, 30, 8),
+  deliveredAt: status == OrderStatus.delivered
+      ? DateTime.utc(2026, 12, 30, 9, 15)
+      : null,
+  podPhotoUrl: status == OrderStatus.delivered
+      ? 'https://storage.kinetix.test/pod/5.jpg'
+      : null,
+  podSignature: status == OrderStatus.delivered ? _validPngDataUri : null,
 );
 
 Future<void> _pump(WidgetTester tester, OrderViewModel vm, Order order) {
@@ -33,7 +49,9 @@ Future<void> _pump(WidgetTester tester, OrderViewModel vm, Order order) {
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(splashFactory: InkRipple.splashFactory),
+      theme: KinetixTheme.light().copyWith(
+        splashFactory: InkRipple.splashFactory,
+      ),
       home: ChangeNotifierProvider<OrderViewModel>.value(
         value: vm,
         child: OrderScreen(order: order),
@@ -61,26 +79,39 @@ void main() {
     when(() => vm.canDeliver).thenReturn(false);
   });
 
-  testWidgets('assigned enables pickup, hides delivered button', (
-    WidgetTester tester,
-  ) async {
-    final Order order = _order(OrderStatus.assigned);
-    when(() => vm.state).thenReturn(new OrderShowing(order));
-    await _pump(tester, vm, order);
+  testWidgets(
+    'assigned enables pickup slider, resists accidental tap, commits on slide',
+    (WidgetTester tester) async {
+      final Order order = _order(OrderStatus.assigned);
+      when(() => vm.state).thenReturn(new OrderShowing(order));
+      await _pump(tester, vm, order);
 
-    final FilledButton pickupBtn = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Mark as Picked Up'),
-        matching: find.byType(FilledButton),
-      ),
-    );
+      final Finder sliderFinder = find.byKey(
+        const ValueKey<String>('order-pickup-slider'),
+      );
+      expect(sliderFinder, findsOneWidget);
+      expect(
+        tester.widget<KinetixSlideToConfirm>(sliderFinder).enabled,
+        isTrue,
+      );
+      expect(find.text('Mark as Delivered'), findsNothing);
 
-    expect(pickupBtn.onPressed, isNotNull);
-    expect(find.text('Mark as Delivered'), findsNothing);
+      await tester.tap(sliderFinder);
+      await tester.pumpAndSettle();
+      verifyNever(() => vm.pickup());
+      expect(find.text('Cancel'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      verifyNever(() => vm.pickup());
 
-    await tester.tap(find.text('Mark as Picked Up'));
-    verify(() => vm.pickup()).called(1);
-  });
+      await tester.drag(
+        sliderFinder,
+        Offset(tester.getSize(sliderFinder).width, 0),
+      );
+      await tester.pumpAndSettle();
+      verify(() => vm.pickup()).called(1);
+    },
+  );
 
   testWidgets('cancelled shows message and back button', (
     WidgetTester tester,
@@ -118,18 +149,80 @@ void main() {
       when(() => vm.state).thenReturn(new OrderShowing(order));
       await _pump(tester, vm, order);
 
-      final FilledButton deliverBtn = tester.widget<FilledButton>(
-        find.ancestor(
-          of: find.text('Mark as Delivered'),
-          matching: find.byType(FilledButton),
-        ),
+      final Finder sliderFinder = find.byKey(
+        const ValueKey<String>('order-deliver-slider'),
       );
-
-      expect(deliverBtn.onPressed, isNull);
+      expect(
+        tester.widget<KinetixSlideToConfirm>(sliderFinder).enabled,
+        isFalse,
+      );
       expect(
         find.textContaining('signature are both required'),
         findsOneWidget,
       );
+
+      await tester.drag(
+        sliderFinder,
+        Offset(tester.getSize(sliderFinder).width, 0),
+      );
+      await tester.pump();
+      verifyNever(() => vm.delivered());
+    },
+  );
+
+  testWidgets(
+    'a picked-up job with photo and signature shows previews and commits delivery on slide',
+    (WidgetTester tester) async {
+      final Order order = _order(OrderStatus.pickedUp);
+      when(() => vm.state).thenReturn(
+        new OrderShowing(
+          order,
+          podPhotoUrl: 'https://storage.kinetix.test/pod/5.jpg',
+          podSignature: _validPngDataUri,
+        ),
+      );
+      await _pump(tester, vm, order);
+
+      expect(find.text('Preview photo'), findsOneWidget);
+      expect(find.byType(KinetixSignatureThumbnail), findsOneWidget);
+
+      final Finder sliderFinder = find.byKey(
+        const ValueKey<String>('order-deliver-slider'),
+      );
+      expect(
+        tester.widget<KinetixSlideToConfirm>(sliderFinder).enabled,
+        isTrue,
+      );
+      await tester.drag(
+        sliderFinder,
+        Offset(tester.getSize(sliderFinder).width, 0),
+      );
+      await tester.pumpAndSettle();
+      verify(() => vm.delivered()).called(1);
+    },
+  );
+
+  testWidgets(
+    'delivered order shows read-only banner, copy waybill button, and archived POD',
+    (WidgetTester tester) async {
+      final Order order = _order(OrderStatus.delivered);
+      when(() => vm.state).thenReturn(
+        new OrderShowing(
+          order,
+          podPhotoUrl: order.podPhotoUrl,
+          podSignature: order.podSignature,
+        ),
+      );
+      await _pump(tester, vm, order);
+
+      expect(
+        find.text('Delivery completed. Proof of delivery is archived below.'),
+        findsOneWidget,
+      );
+      expect(find.byType(KinetixSlideToConfirm), findsNothing);
+      expect(find.byType(KinetixCopyButton), findsOneWidget);
+      expect(find.byType(KinetixSignatureThumbnail), findsOneWidget);
+      expect(find.text('Assigned'), findsOneWidget);
     },
   );
 }

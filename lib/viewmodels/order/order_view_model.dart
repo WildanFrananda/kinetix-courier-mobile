@@ -57,9 +57,18 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
     }
 
     _bound = true;
-    _state = new OrderShowing(order);
-    _jobSub = _orders.watchJobs().listen(_onJob);
-    unawaited(_restoreDraft(order.id));
+    final bool isActive =
+        order.status == OrderStatus.assigned ||
+        order.status == OrderStatus.pickedUp;
+    _state = new OrderShowing(
+      order,
+      podPhotoUrl: order.podPhotoUrl,
+      podSignature: order.podSignature,
+    );
+    if (isActive) {
+      _jobSub = _orders.watchJobs().listen(_onJob);
+      unawaited(_restoreDraft(order.id));
+    }
   }
 
   Future<void> capturePhoto() async {
@@ -378,6 +387,12 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
     }
 
     final Order current = showing.order;
+    final bool isActive =
+        current.status == OrderStatus.assigned ||
+        current.status == OrderStatus.pickedUp;
+    if (!isActive) {
+      return;
+    }
 
     switch (update) {
       case JobActive(:final Order order) when order.id == current.id:

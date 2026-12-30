@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 
+part 'kinetix_mini_stop_row.dart';
+part 'kinetix_route_stop_row.dart';
+part 'kinetix_stage_node.dart';
+
 class KinetixStageStep {
   const KinetixStageStep({required this.label, required this.semanticsLabel});
 
@@ -12,11 +16,13 @@ class KinetixStageStepper extends StatelessWidget {
   const KinetixStageStepper({
     required this.steps,
     required this.activeIndex,
+    this.framed = false,
     super.key,
   });
 
   final List<KinetixStageStep> steps;
   final int activeIndex;
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +35,10 @@ class KinetixStageStepper extends StatelessWidget {
         color: isDark
             ? scheme.surfaceContainerLow
             : scheme.surfaceContainerLowest,
-        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+        borderRadius: framed ? KinetixShapes.largeRadius : null,
+        border: framed
+            ? Border.all(color: scheme.outlineVariant)
+            : Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -69,7 +78,10 @@ class KinetixStageStepper extends StatelessWidget {
                     for (int i = 0; i < steps.length; i++)
                       Expanded(
                         child: Semantics(
-                          selected: i == activeIndex,
+                          selected:
+                              i == activeIndex ||
+                              (activeIndex >= steps.length &&
+                                  i == steps.length - 1),
                           label: steps[i].semanticsLabel,
                           child: ExcludeSemantics(
                             child: Text(
@@ -82,10 +94,16 @@ class KinetixStageStepper extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: context.textTheme.labelMedium?.copyWith(
-                                color: i == activeIndex
+                                color:
+                                    i == activeIndex ||
+                                        (activeIndex >= steps.length &&
+                                            i == steps.length - 1)
                                     ? scheme.onSurface
                                     : scheme.onSurfaceVariant,
-                                fontWeight: i == activeIndex
+                                fontWeight:
+                                    i == activeIndex ||
+                                        (activeIndex >= steps.length &&
+                                            i == steps.length - 1)
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                               ),
@@ -104,75 +122,6 @@ class KinetixStageStepper extends StatelessWidget {
   }
 }
 
-class _StageNode extends StatelessWidget {
-  const _StageNode({
-    required this.completed,
-    required this.active,
-    required this.successColor,
-    required this.onSuccessColor,
-    required this.accentColor,
-    required this.mutedBorder,
-  });
-
-  final bool completed;
-  final bool active;
-  final Color successColor;
-  final Color onSuccessColor;
-  final Color accentColor;
-  final Color mutedBorder;
-
-  @override
-  Widget build(BuildContext context) {
-    if (completed) {
-      return ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: successColor,
-            shape: BoxShape.circle,
-          ),
-          child: SizedBox.square(
-            dimension: 20,
-            child: Icon(Icons.check, size: 14, color: onSuccessColor),
-          ),
-        ),
-      );
-    }
-
-    if (active) {
-      return ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: accentColor.withValues(alpha: 0.2),
-            shape: BoxShape.circle,
-          ),
-          child: SizedBox.square(
-            dimension: 20,
-            child: Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: accentColor,
-                  shape: BoxShape.circle,
-                ),
-                child: const SizedBox.square(dimension: 11),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: mutedBorder, width: 1.5),
-        ),
-        child: const SizedBox.square(dimension: 16),
-      ),
-    );
-  }
-}
-
 class KinetixRouteStopsCard extends StatelessWidget {
   const KinetixRouteStopsCard({
     required this.pickupTitle,
@@ -183,7 +132,8 @@ class KinetixRouteStopsCard extends StatelessWidget {
     required this.dropoffAddress,
     required this.dropoffNavigateTooltip,
     required this.onNavigateDropoff,
-    required this.highlightDropoff,
+    this.highlightPickup = false,
+    this.highlightDropoff = false,
     super.key,
   });
 
@@ -195,6 +145,7 @@ class KinetixRouteStopsCard extends StatelessWidget {
   final String dropoffAddress;
   final String dropoffNavigateTooltip;
   final VoidCallback onNavigateDropoff;
+  final bool highlightPickup;
   final bool highlightDropoff;
 
   @override
@@ -216,7 +167,7 @@ class KinetixRouteStopsCard extends StatelessWidget {
               address: pickupAddress,
               navigateTooltip: pickupNavigateTooltip,
               onNavigate: onNavigatePickup,
-              emphasizeNavigate: !highlightDropoff,
+              emphasizeNavigate: highlightPickup,
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -250,92 +201,6 @@ class KinetixRouteStopsCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RouteStopRow extends StatelessWidget {
-  const _RouteStopRow({
-    required this.icon,
-    required this.nodeBg,
-    required this.nodeFg,
-    required this.title,
-    required this.address,
-    required this.navigateTooltip,
-    required this.onNavigate,
-    required this.emphasizeNavigate,
-  });
-
-  final IconData icon;
-  final Color nodeBg;
-  final Color nodeFg;
-  final String title;
-  final String address;
-  final String navigateTooltip;
-  final VoidCallback onNavigate;
-  final bool emphasizeNavigate;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = context.colorScheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        ExcludeSemantics(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: nodeBg,
-              shape: BoxShape.circle,
-              border: Border.all(color: nodeFg.withValues(alpha: 0.25)),
-            ),
-            child: SizedBox.square(
-              dimension: 36,
-              child: Icon(icon, size: 18, color: nodeFg),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(title, style: context.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Text(
-                  address,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: emphasizeNavigate
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHigh,
-            borderRadius: KinetixShapes.mediumRadius,
-            border: Border.all(
-              color: emphasizeNavigate
-                  ? scheme.primary.withValues(alpha: 0.45)
-                  : scheme.outlineVariant,
-            ),
-          ),
-          child: IconButton(
-            tooltip: navigateTooltip,
-            onPressed: onNavigate,
-            color: emphasizeNavigate
-                ? scheme.onPrimaryContainer
-                : scheme.onSurface,
-            icon: const Icon(Icons.near_me_outlined, size: 20),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -393,64 +258,6 @@ class KinetixMiniRoutePreview extends StatelessWidget {
           secondary: dropoffSecondary,
         ),
       ],
-    );
-  }
-}
-
-class _MiniStopRow extends StatelessWidget {
-  const _MiniStopRow({
-    required this.marker,
-    required this.semanticsPrefix,
-    required this.primary,
-    this.secondary,
-  });
-
-  final Widget marker;
-  final String semanticsPrefix;
-  final String primary;
-  final String? secondary;
-
-  @override
-  Widget build(BuildContext context) {
-    final String spoken = secondary != null && secondary!.isNotEmpty
-        ? '$semanticsPrefix: $primary, $secondary'
-        : '$semanticsPrefix: $primary';
-
-    return Semantics(
-      label: spoken,
-      child: ExcludeSemantics(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(width: 16, height: 20, child: Center(child: marker)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    primary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (secondary != null && secondary!.isNotEmpty)
-                    Text(
-                      secondary!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

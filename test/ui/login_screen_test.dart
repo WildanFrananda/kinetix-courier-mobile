@@ -2,13 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/auth/two_factor_challenge.dart';
+import 'package:kinetix_courier/models/settings/app_preferences.dart';
+import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/auth/login_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
+
+class _FakePreferencesStore extends Mock implements AppPreferencesStore {
+  AppPreferences stored = const AppPreferences();
+
+  @override
+  Future<AppPreferences> read() async => stored;
+
+  @override
+  Future<void> save(AppPreferences preferences) async {
+    stored = preferences;
+  }
+}
 
 class _MockVm extends Mock implements LoginViewModel {
   @override
@@ -96,12 +112,12 @@ void main() {
     verify(() => vm.submit()).called(1);
   });
 
-  testWidgets('submitting shows spinner and disables button', (
+  testWidgets('submitting shows dots loader and disables button', (
     WidgetTester tester,
   ) async {
     when(() => vm.state).thenReturn(const LoginCredentials(submitting: true));
     await _pump(tester, vm);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(KinetixDotsLoader), findsOneWidget);
     await tester.tap(find.byType(FilledButton));
     verifyNever(() => vm.submit());
   });
@@ -128,5 +144,42 @@ void main() {
 
     verify(() => vm.submitCode()).called(1);
     verifyNever(() => vm.submit());
+  });
+
+  testWidgets('shows EN/ID toggle and ticks 2FA expiry countdown', (
+    WidgetTester tester,
+  ) async {
+    final _FakePreferencesStore store = new _FakePreferencesStore();
+    final AppPreferencesViewModel prefsVm = new AppPreferencesViewModel(store);
+    when(() => vm.email).thenReturn('driver@kinetix.id');
+    when(() => vm.state).thenReturn(const LoginTwoFactor(challenge: challenge));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: KinetixTheme.light(),
+        home: MultiProvider(
+          providers: <ChangeNotifierProvider<ChangeNotifier>>[
+            ChangeNotifierProvider<AppPreferencesViewModel>.value(
+              value: prefsVm,
+            ),
+            ChangeNotifierProvider<LoginViewModel>.value(value: vm),
+          ],
+          child: const LoginScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('EN'), findsOneWidget);
+    expect(find.text('Code expires in 05:00'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Code expires in 04:59'), findsOneWidget);
+
+    await tester.tap(find.text('EN'));
+    await tester.pump();
+    expect(prefsVm.locale, AppLocalePreference.id);
   });
 }

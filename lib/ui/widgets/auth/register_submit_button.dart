@@ -16,12 +16,9 @@ class _RegisterSubmitButton extends StatelessWidget {
     return FilledButton(
       onPressed: submitting || delayed ? null : vm.submit,
       child: submitting
-          ? SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: l10n.registerSubmittingSemantics,
-              ),
+          ? KinetixDotsLoader(
+              color: context.colorScheme.primary,
+              semanticsLabel: l10n.registerSubmittingSemantics,
             )
           : Text(l10n.registerSubmitButton),
     );

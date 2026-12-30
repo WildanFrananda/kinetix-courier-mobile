@@ -138,4 +138,31 @@ void main() {
     await tester.tap(back);
     verify(() => vm.backToLogin()).called(1);
   });
+
+  testWidgets('applies vehicle capacity presets and live password rules', (
+    WidgetTester tester,
+  ) async {
+    when(() => vm.setPassword(any())).thenReturn(null);
+    when(() => vm.setCapacityKg(any())).thenReturn(null);
+    await _pump(tester, vm);
+
+    final Finder passwordField = find.widgetWithText(TextField, 'Password');
+    await tester.enterText(passwordField, 'short');
+    await tester.pump();
+    expect(find.text('At least 12 characters'), findsOneWidget);
+    expect(find.text('At most 72 bytes'), findsOneWidget);
+    expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+
+    await tester.enterText(passwordField, 'very-secure-password-123');
+    await tester.pump();
+    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+
+    final Finder vanPreset = find.text('Van · 800 kg');
+    await tester.ensureVisible(vanPreset);
+    await tester.tap(vanPreset);
+    await tester.pump();
+
+    verify(() => vm.setCapacityKg('800')).called(1);
+  });
 }

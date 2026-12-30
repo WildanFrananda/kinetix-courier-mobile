@@ -7,13 +7,16 @@ import 'package:kinetix_courier/state/credential/credential_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_pull_to_refresh.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:provider/provider.dart';
 
 part '../../widgets/credential/absent_view.dart';
+part '../../widgets/credential/credential_metric_cell.dart';
 part '../../widgets/credential/showing_view.dart';
 
 class CredentialScreen extends StatefulWidget {
@@ -50,20 +53,22 @@ class _CredentialScreenState extends State<CredentialScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: CircularProgressIndicator(
-                    semanticsLabel: l10n.credentialLoadingSemantics,
-                  ),
-                ),
+              KinetixLinearLoader(
+                height: 3,
+                semanticsLabel: l10n.credentialLoadingSemantics,
               ),
+              const SizedBox(height: 16),
               const KinetixCardSkeleton(lines: 4),
             ],
           ),
         ),
         CredentialAbsent(:final bool requesting, :final Failure? error) =>
-          _Absent(requesting: requesting, error: error, onRequest: vm.request),
+          _Absent(
+            requesting: requesting,
+            error: error,
+            onRequest: vm.request,
+            onRefresh: vm.load,
+          ),
         CredentialShowing(
           :final CourierCredential credential,
           :final bool requesting,
@@ -75,6 +80,7 @@ class _CredentialScreenState extends State<CredentialScreen> {
             error: error,
             onRequest: vm.request,
             onShow: vm.showToVerifier,
+            onRefresh: vm.load,
           ),
       },
     );

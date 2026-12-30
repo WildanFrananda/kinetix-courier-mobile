@@ -7,6 +7,8 @@ abstract interface class SessionRepository {
 
   Future<Result<DriverProfile>> standing();
 
+  Future<Result<CurrentUser>> currentUser();
+
   Future<Result<LoginOutcome>> login({
     required String email,
     required String password,

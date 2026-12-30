@@ -12,9 +12,11 @@ import 'package:kinetix_courier/repositories/tracking/connection_repository.dart
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
 import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_slide_to_confirm.dart';
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:signature/signature.dart';
@@ -53,6 +55,17 @@ class FakeSession implements SessionRepository {
   Future<Result<DriverProfile>> standing() async => pendingApproval
       ? const Err<DriverProfile>(PendingApprovalFailure())
       : const Ok<DriverProfile>(_approved);
+
+  @override
+  Future<Result<CurrentUser>> currentUser() async => const Ok<CurrentUser>(
+    CurrentUser(
+      principalId: _courierPrincipalId,
+      userId: 1,
+      email: 'driver@kinetix.test',
+      role: 'driver',
+      isTwoFactorEnabled: false,
+    ),
+  );
 
   @override
   Future<Result<LoginOutcome>> login({
@@ -247,6 +260,21 @@ class FakeOrders implements OrderRepository {
   }
 }
 
+class FakePreferencesStore implements AppPreferencesStore {
+  AppPreferences _stored = const AppPreferences();
+
+  @override
+  Future<AppPreferences> read() async => _stored;
+
+  @override
+  Future<void> save(AppPreferences preferences) async {
+    _stored = preferences;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 class FakeDuty implements DutyRepository {
   final StreamController<DriverAvailability> _availability =
       new StreamController<DriverAvailability>.broadcast();
@@ -254,11 +282,19 @@ class FakeDuty implements DutyRepository {
       new StreamController<TelemetryPing>.broadcast();
   final StreamController<Failure> _problems =
       new StreamController<Failure>.broadcast();
+  final StreamController<int> _offlineQueueCount =
+      new StreamController<int>.broadcast();
 
   bool _onDuty = false;
 
   @override
   bool get onDuty => _onDuty;
+
+  @override
+  int get queuedOfflineCount => 0;
+
+  @override
+  Stream<int> get offlineQueueCount => _offlineQueueCount.stream;
 
   @override
   Stream<DriverAvailability> get availability => _availability.stream;
@@ -291,6 +327,7 @@ class FakeDuty implements DutyRepository {
     await _availability.close();
     await _sent.close();
     await _problems.close();
+    await _offlineQueueCount.close();
   }
 }
 
@@ -310,6 +347,7 @@ void main() {
   late FakeConnection connection;
   late FakeOrders orders;
   late FakeDuty duty;
+  late FakePreferencesStore preferencesStore;
 
   setUp(() async {
     await configureDependencies();
@@ -318,11 +356,13 @@ void main() {
     connection = new FakeConnection();
     orders = new FakeOrders();
     duty = new FakeDuty();
+    preferencesStore = new FakePreferencesStore();
     getIt
       ..registerLazySingleton<SessionRepository>(() => session)
       ..registerLazySingleton<ConnectionRepository>(() => connection)
       ..registerLazySingleton<OrderRepository>(() => orders)
-      ..registerLazySingleton<DutyRepository>(() => duty);
+      ..registerLazySingleton<DutyRepository>(() => duty)
+      ..registerLazySingleton<AppPreferencesStore>(() => preferencesStore);
   });
 
   tearDown(() async {
@@ -360,15 +400,17 @@ void main() {
 
       orders.assign(_order(OrderStatus.assigned));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mark as Picked Up'));
+      final Finder pickup = find.byKey(
+        const ValueKey<String>('order-pickup-slider'),
+      );
+      await tester.drag(pickup, Offset(tester.getSize(pickup).width, 0));
       await tester.pumpAndSettle();
       expect(find.text('Picked up'), findsOneWidget);
 
-      final Finder deliver = find.widgetWithText(
-        FilledButton,
-        'Mark as Delivered',
+      final Finder deliver = find.byKey(
+        const ValueKey<String>('order-deliver-slider'),
       );
-      expect(tester.widget<FilledButton>(deliver).onPressed, isNull);
+      expect(tester.widget<KinetixSlideToConfirm>(deliver).enabled, isFalse);
 
       final OrderViewModel vm = Provider.of<OrderViewModel>(
         tester.element(find.byType(OrderScreen)),
@@ -376,7 +418,7 @@ void main() {
       );
       await vm.attachPhoto('/camera/photo.jpg');
       await tester.pumpAndSettle();
-      expect(tester.widget<FilledButton>(deliver).onPressed, isNull);
+      expect(tester.widget<KinetixSlideToConfirm>(deliver).enabled, isFalse);
 
       await tester.tap(find.text('Add Signature'));
       await tester.pumpAndSettle();
@@ -387,7 +429,8 @@ void main() {
       expect(orders.keptSignature, startsWith('data:image/png;base64,'));
 
       await tester.ensureVisible(deliver);
-      await tester.tap(deliver);
+      expect(tester.widget<KinetixSlideToConfirm>(deliver).enabled, isTrue);
+      await tester.drag(deliver, Offset(tester.getSize(deliver).width, 0));
       await tester.pumpAndSettle();
 
       expect(

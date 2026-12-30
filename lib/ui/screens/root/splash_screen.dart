@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
 import 'package:kinetix_courier/viewmodels/root/splash_view_model.dart';
 import 'package:provider/provider.dart';
@@ -23,12 +24,10 @@ class SplashScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(l10n.appTitle, style: context.textTheme.headlineSmall),
               const SizedBox(height: 28),
-              SizedBox.square(
-                dimension: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  semanticsLabel: l10n.splashLoadingSemantics,
-                ),
+              KinetixLinearLoader(
+                width: 148,
+                height: 4,
+                semanticsLabel: l10n.splashLoadingSemantics,
               ),
             ],
           ),

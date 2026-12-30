@@ -5,6 +5,7 @@ import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/state/credential/credential_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -116,6 +117,6 @@ void main() {
     when(() => vm.state).thenReturn(const CredentialLoading());
     await _pump(tester, vm);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(KinetixLinearLoader), findsOneWidget);
   });
 }

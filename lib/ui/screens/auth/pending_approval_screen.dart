@@ -4,6 +4,7 @@ import 'package:kinetix_courier/state/auth/approval_check_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:provider/provider.dart';
@@ -94,12 +95,9 @@ class PendingApprovalScreen extends StatelessWidget {
             FilledButton(
               onPressed: checking ? null : vm.checkAgain,
               child: checking
-                  ? SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        semanticsLabel: l10n.pendingApprovalCheckingSemantics,
-                      ),
+                  ? KinetixDotsLoader(
+                      color: context.colorScheme.primary,
+                      semanticsLabel: l10n.pendingApprovalCheckingSemantics,
                     )
                   : Text(l10n.pendingApprovalCheckAgain),
             ),

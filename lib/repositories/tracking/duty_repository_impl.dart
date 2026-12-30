@@ -27,6 +27,7 @@ class DutyRepositoryImpl implements DutyRepository {
   static const Duration batchRetryFirst = Duration(seconds: 5);
   static const Duration batchRetryMax = Duration(minutes: 5);
   static const Duration offlineMaxAge = Duration(hours: 24);
+  static const Duration locationErrorGrace = Duration(milliseconds: 800);
   static const int _maxBackoffDoublings = 6;
   static const String _clockAhead = 'ahead_of_server_clock';
 
@@ -40,11 +41,15 @@ class DutyRepositoryImpl implements DutyRepository {
       new StreamController<TelemetryPing>.broadcast();
   final StreamController<Failure> _problemsCtrl =
       new StreamController<Failure>.broadcast();
+  final StreamController<int> _offlineQueueCtrl =
+      new StreamController<int>.broadcast();
 
   StreamSubscription<ConnectionStatus>? _connectionSub;
   StreamSubscription<Position>? _positionSub;
+  Future<void>? _pendingPositionCancel;
   Timer? _timer;
   Timer? _flushTimer;
+  Timer? _locationErrorTimer;
   Position? _latest;
   Position? _lastRecorded;
   DateTime? _pausedUntil;
@@ -55,10 +60,15 @@ class DutyRepositoryImpl implements DutyRepository {
   bool _announcePending = false;
   bool _sending = false;
   bool _batchInFlight = false;
+  int _trackingGeneration = 0;
   int _flushFailures = 0;
+  int _queuedOfflineCount = 0;
 
   @override
   bool get onDuty => _onDuty;
+
+  @override
+  int get queuedOfflineCount => _queuedOfflineCount;
 
   @override
   Stream<DriverAvailability> get availability => _availabilityCtrl.stream;
@@ -68,6 +78,9 @@ class DutyRepositoryImpl implements DutyRepository {
 
   @override
   Stream<Failure> get problems => _problemsCtrl.stream;
+
+  @override
+  Stream<int> get offlineQueueCount => _offlineQueueCtrl.stream;
 
   @override
   Future<void> openAppSettings() => _location.openAppSettings();
@@ -94,9 +107,21 @@ class DutyRepositoryImpl implements DutyRepository {
     }
 
     await _location.requestNotificationPermission();
+
+    final Future<void>? pendingCancel = _pendingPositionCancel;
+    if (pendingCancel != null) {
+      _pendingPositionCancel = null;
+      try {
+        await pendingCancel;
+      } on Object catch (e) {
+        AppLogger.debug('previous position stream cancel error: $e');
+      }
+    }
+
     _owner = owner;
-    _startTracking();
     _onDuty = true;
+    _declaring = true;
+    _startTracking();
 
     final Result<DriverAvailability> declared = await _declareOnDuty();
 
@@ -132,6 +157,8 @@ class DutyRepositoryImpl implements DutyRepository {
 
       return;
     }
+
+    unawaited(_refreshOfflineQueueCount(_channel.courierPrincipalId));
 
     if (_onDuty) {
       unawaited(_reannounce());
@@ -218,21 +245,53 @@ class DutyRepositoryImpl implements DutyRepository {
   }
 
   void _startTracking() {
+    _locationErrorTimer?.cancel();
+    _locationErrorTimer = null;
+    final int generation = ++_trackingGeneration;
+
     _positionSub = _location.positions().listen(
       _onPosition,
-      onError: (Object e) => _emit(
-        _problemsCtrl,
-        const PermissionFailure(reason: PermissionFailureReason.unavailable),
-      ),
+      onError: (Object e) => _onPositionError(e, generation),
     );
     _timer = new Timer.periodic(cadence, (_) => unawaited(_tick()));
   }
 
+  void _onPositionError(Object error, int generation) {
+    AppLogger.debug('location stream error: $error');
+
+    if (!_onDuty || _declaring || generation != _trackingGeneration) {
+      return;
+    }
+
+    if (_locationErrorTimer?.isActive ?? false) {
+      return;
+    }
+
+    _locationErrorTimer = new Timer(locationErrorGrace, () {
+      _locationErrorTimer = null;
+      if (!_onDuty || _declaring || generation != _trackingGeneration) {
+        return;
+      }
+
+      _emit(
+        _problemsCtrl,
+        const PermissionFailure(reason: PermissionFailureReason.unavailable),
+      );
+    });
+  }
+
   void _stopTracking() {
+    _trackingGeneration++;
     _timer?.cancel();
-    unawaited(_positionSub?.cancel());
+    _locationErrorTimer?.cancel();
+    final Future<void>? cancelFuture = _positionSub?.cancel();
+    if (cancelFuture != null) {
+      _pendingPositionCancel = cancelFuture;
+      unawaited(cancelFuture);
+    }
 
     _timer = null;
+    _locationErrorTimer = null;
     _positionSub = null;
     _latest = null;
     _lastRecorded = null;
@@ -243,6 +302,8 @@ class DutyRepositoryImpl implements DutyRepository {
   }
 
   void _onPosition(Position position) {
+    _locationErrorTimer?.cancel();
+    _locationErrorTimer = null;
     _latest = position;
 
     if (_announcePending && _declaredOnDuty) {
@@ -343,6 +404,7 @@ class DutyRepositoryImpl implements DutyRepository {
 
     try {
       await _offline.add(owner, _pingOf(position));
+      await _refreshOfflineQueueCount(owner);
     } on Object catch (e) {
       AppLogger.error(
         'a position recorded offline could not be kept',
@@ -423,6 +485,7 @@ class DutyRepositoryImpl implements DutyRepository {
 
     try {
       await _offline.remove(courier, batch);
+      await _refreshOfflineQueueCount(courier);
     } on Object catch (e) {
       AppLogger.error(
         'settled offline positions could not be removed',
@@ -501,6 +564,22 @@ class DutyRepositoryImpl implements DutyRepository {
     );
   }
 
+  Future<void> _refreshOfflineQueueCount(CourierPrincipalId? owner) async {
+    if (owner == null) {
+      return;
+    }
+
+    try {
+      final int count = await _offline.countForOwner(owner);
+      if (count != _queuedOfflineCount) {
+        _queuedOfflineCount = count;
+        _emit(_offlineQueueCtrl, count);
+      }
+    } on Object catch (e) {
+      AppLogger.debug('offline queue count refresh skipped: $e');
+    }
+  }
+
   void _emit<T>(StreamController<T> controller, T value) {
     if (!controller.isClosed) {
       controller.add(value);
@@ -526,5 +605,6 @@ class DutyRepositoryImpl implements DutyRepository {
     await _availabilityCtrl.close();
     await _sentCtrl.close();
     await _problemsCtrl.close();
+    await _offlineQueueCtrl.close();
   }
 }

@@ -9,6 +9,7 @@ import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
+import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
@@ -108,6 +109,14 @@ class _MockPresentVm extends Mock implements PresentViewModel {
 class _MockConnRepo extends Mock implements ConnectionRepository {}
 
 class _MockSessionRepo extends Mock implements SessionRepository {}
+
+class _FakePreferencesStore extends Mock implements AppPreferencesStore {
+  @override
+  Future<AppPreferences> read() async => const AppPreferences();
+
+  @override
+  Future<void> save(AppPreferences preferences) async {}
+}
 
 Order _richOrder(OrderStatus status) => new Order(
   id: const OrderId(42),
@@ -264,13 +273,38 @@ void main() {
       when(vm.logout).thenAnswer((_) async {});
       when(vm.toggleDuty).thenAnswer((_) async {});
       when(vm.refreshDispatches).thenAnswer((_) async {});
+      when(vm.openSettings).thenAnswer((_) async {});
+      when(
+        () => vm.loadAccountProfile(force: any(named: 'force')),
+      ).thenAnswer((_) async {});
+      when(() => vm.setDispatchFilter(any())).thenAnswer((_) async {});
+      when(vm.loadMoreDispatches).thenAnswer((_) async {});
       when(() => vm.state).thenReturn(
         TrackingOnline(
           connection: ConnectionStatus.connected,
           onDuty: true,
           availability: DriverAvailability.busy,
+          offlineQueuedCount: 2,
           activeOrders: <Order>[_richOrder(OrderStatus.assigned)],
           recentDispatches: <Order>[_richOrder(OrderStatus.delivered)],
+          accountUser: const CurrentUser(
+            principalId: CourierPrincipalId(
+              '11111111-1111-4111-8111-111111111111',
+            ),
+            userId: 42,
+            email: 'courier@kinetix.id',
+            role: 'driver',
+            isTwoFactorEnabled: true,
+          ),
+          driverProfile: const DriverProfile(
+            courierPrincipalId: CourierPrincipalId(
+              '11111111-1111-4111-8111-111111111111',
+            ),
+            vehiclePlate: 'B 1234 KIN',
+            capacityKg: 150,
+            status: 'busy',
+            active: true,
+          ),
         ),
       );
 
@@ -473,10 +507,12 @@ void main() {
 
       final _MockConnRepo conn = new _MockConnRepo();
       final _MockSessionRepo session = new _MockSessionRepo();
+      final _FakePreferencesStore prefsStore = new _FakePreferencesStore();
       when(session.currentSession).thenAnswer((_) async => null);
       getIt
         ..registerLazySingleton<ConnectionRepository>(() => conn)
-        ..registerLazySingleton<SessionRepository>(() => session);
+        ..registerLazySingleton<SessionRepository>(() => session)
+        ..registerLazySingleton<AppPreferencesStore>(() => prefsStore);
 
       final AppRouterState router = getIt<AppRouterState>()
         ..replaceAll(const LoginRoute())

@@ -8,8 +8,11 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/auth/turnstile_challenge_dialog.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:provider/provider.dart';
 
 part '../../widgets/auth/login_status_feedback.dart';
@@ -33,6 +36,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _wasTwoFactor = false;
   Uri? _shownChallengeUri;
+  Timer? _codeExpiryTimer;
+  int _codeSecondsRemaining = 0;
 
   @override
   void initState() {
@@ -48,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _codeExpiryTimer?.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     _codeController.dispose();
@@ -64,6 +70,33 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     _wasTwoFactor = isTwoFactor;
+    _codeExpiryTimer?.cancel();
+    _codeExpiryTimer = null;
+
+    if (state is LoginTwoFactor && state.challenge.expiresIn > 0) {
+      _codeSecondsRemaining = state.challenge.expiresIn;
+      _codeExpiryTimer = new Timer.periodic(const Duration(seconds: 1), (
+        Timer timer,
+      ) {
+        if (!mounted || _codeSecondsRemaining <= 1) {
+          timer.cancel();
+          if (mounted) {
+            setState(() {
+              _codeSecondsRemaining = 0;
+            });
+          }
+
+          return;
+        }
+
+        setState(() {
+          _codeSecondsRemaining--;
+        });
+      });
+    } else {
+      _codeSecondsRemaining = 0;
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -124,11 +157,28 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  AppPreferencesViewModel? _maybePreferences(BuildContext context) {
+    try {
+      return context.read<AppPreferencesViewModel>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  String _formatCountdown(int seconds) {
+    final int minutes = seconds ~/ 60;
+    final int secs = seconds % 60;
+
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${secs.toString().padLeft(2, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final ColorScheme scheme = context.colorScheme;
     final LoginViewModel vm = context.read<LoginViewModel>();
+    final AppPreferencesViewModel? prefs = _maybePreferences(context);
     final LoginUiState state = context.select<LoginViewModel, LoginUiState>(
       (LoginViewModel model) => model.state,
     );
@@ -151,8 +201,38 @@ class _LoginScreenState extends State<LoginScreen> {
       LoginTwoFactor(:final Failure? error) => error,
     };
 
+    final String lang = Localizations.localeOf(
+      context,
+    ).languageCode.toLowerCase();
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.loginTitle)),
+      appBar: AppBar(
+        title: Text(l10n.loginTitle),
+        actions: <Widget>[
+          if (prefs != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Tooltip(
+                message: l10n.loginSwitchLanguageTooltip,
+                child: Semantics(
+                  button: true,
+                  label: l10n.loginSwitchLanguageTooltip,
+                  value: lang == 'id'
+                      ? l10n.accountLanguageIndonesianFull
+                      : l10n.accountLanguageEnglishFull,
+                  excludeSemantics: true,
+                  child: TextButton.icon(
+                    onPressed: () => unawaited(
+                      prefs.toggleLanguage(currentLanguageCode: lang),
+                    ),
+                    icon: const Icon(Icons.translate, size: 18),
+                    label: Text(lang.toUpperCase()),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: AdaptivePageBody(
         centerVertically: true,
         child: AutofillGroup(
@@ -195,6 +275,22 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
+                        if (_codeSecondsRemaining > 0) ...<Widget>[
+                          const SizedBox(height: 8),
+                          Center(
+                            child: KinetixStatusPill(
+                              label: l10n.loginCodeExpiresIn(
+                                _formatCountdown(_codeSecondsRemaining),
+                              ),
+                              icon: Icons.timer_outlined,
+                              tone: _codeSecondsRemaining <= 60
+                                  ? KinetixTone.warning
+                                  : KinetixTone.neutral,
+                              compact: true,
+                              tabular: true,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 12),
                         TextField(
                           key: const ValueKey<String>('two-factor-code'),

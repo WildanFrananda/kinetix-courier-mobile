@@ -301,4 +301,34 @@ void main() {
 
     expect((sut.state as OrderShowing).order.status, OrderStatus.pickedUp);
   });
+
+  test(
+    'delivered order retains archived POD and ignores live JobNone',
+    () async {
+      final Order archived = new Order(
+        id: const OrderId(99),
+        orderNumber: 'ORD-2026-0099',
+        status: OrderStatus.delivered,
+        weightKg: 2,
+        pickup: const LatLng(latitude: -6.17, longitude: 106.82),
+        dropoff: const LatLng(latitude: -6.22, longitude: 106.83),
+        assignedAt: DateTime.utc(2026, 12, 30, 8),
+        deliveredAt: DateTime.utc(2026, 12, 30, 9),
+        podPhotoUrl: 'https://storage.kinetix.test/pod/99.jpg',
+        podSignature: 'data:image/png;base64,AA==',
+      );
+
+      sut.bind(archived);
+      await pump();
+
+      jobCtrl.add(const JobNone());
+      await pump();
+
+      expect(sut.state, isA<OrderShowing>());
+      final OrderShowing showing = sut.state as OrderShowing;
+      expect(showing.order.status, OrderStatus.delivered);
+      expect(showing.podPhotoUrl, 'https://storage.kinetix.test/pod/99.jpg');
+      expect(showing.podSignature, 'data:image/png;base64,AA==');
+    },
+  );
 }

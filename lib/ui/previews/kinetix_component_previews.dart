@@ -4,10 +4,19 @@ import 'package:kinetix_courier/ui/previews/kinetix_preview_annotations.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_bottom_action_bar.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_copyable_detail_row.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_pod_preview.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_slide_to_confirm.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+
+const String _previewSignaturePng =
+    'data:image/png;base64,'
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 void _noop() {}
 
@@ -240,6 +249,51 @@ Widget kinetixMiniRoutePreviewCard() => Builder(
 );
 
 @KinetixComponentPreview(
+  name: 'Slide To Confirm',
+  group: 'Courier Operations',
+  size: Size(412, 190),
+  includeIndonesian: true,
+  includeHighContrast: true,
+)
+Widget kinetixSlideToConfirmPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        KinetixSlideToConfirm(
+          label: l10n.orderMarkPickedUpButton,
+          hint: l10n.orderSlideToPickup,
+          icon: Icons.inventory_2_outlined,
+          onConfirmed: _noop,
+        ),
+        const SizedBox(height: 12),
+        KinetixSlideToConfirm(
+          label: l10n.orderMarkDeliveredButton,
+          hint: l10n.orderSlideToDeliver,
+          enabled: false,
+          icon: Icons.check_circle_outline,
+          onConfirmed: _noop,
+        ),
+      ],
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Signature Thumbnail',
+  group: 'Courier Operations',
+  size: Size(412, 140),
+)
+Widget kinetixSignatureThumbnailPreview() => const Card(
+  child: Padding(
+    padding: EdgeInsets.all(14),
+    child: KinetixSignatureThumbnail(signatureDataUri: _previewSignaturePng),
+  ),
+);
+
+@KinetixComponentPreview(
   name: 'Sticky Bottom Action Bar',
   group: 'Courier Operations',
   size: Size(412, 110),
@@ -256,6 +310,44 @@ Widget kinetixBottomActionBarPreview() => Builder(
         child: FilledButton(
           onPressed: _noop,
           child: Text(l10n.orderMarkDeliveredButton),
+        ),
+      ),
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Copyable Long Details',
+  group: 'Data & Loading',
+  size: Size(412, 220),
+)
+Widget kinetixCopyableDetailRowsPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            KinetixCopyableDetailRow(
+              label: l10n.accountFieldEmail,
+              value: 'wildan.frananda.driver@kinetix.dev',
+              copyTooltip: l10n.orderCopyTooltip,
+              copiedMessage: l10n.orderCopiedToast,
+              emphasizeValue: true,
+            ),
+            const Divider(height: 1),
+            KinetixCopyableDetailRow(
+              label: l10n.orderFieldWaybill,
+              value: 'KNX-20261108-4Q4PY6WRWE2T2',
+              copyTooltip: l10n.orderCopyTooltip,
+              copiedMessage: l10n.orderCopiedToast,
+              tabularValue: true,
+              emphasizeValue: true,
+            ),
+          ],
         ),
       ),
     );
@@ -332,4 +424,25 @@ Widget kinetixSkeletonsPreview() => const Column(
     SizedBox(height: 12),
     KinetixCardSkeleton(lines: 1),
   ],
+);
+
+@KinetixComponentPreview(
+  name: 'Architectural Loaders',
+  group: 'Data & Loading',
+  size: Size(412, 160),
+  includeHighContrast: true,
+)
+Widget kinetixLoadersPreview() => const Card(
+  child: Padding(
+    padding: EdgeInsets.all(20),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        KinetixLinearLoader(height: 4),
+        SizedBox(height: 20),
+        Center(child: KinetixDotsLoader(dotSize: 7, spacing: 6)),
+      ],
+    ),
+  ),
 );

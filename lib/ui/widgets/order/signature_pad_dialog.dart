@@ -5,20 +5,27 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:signature/signature.dart';
 
-Future<Uint8List?> showSignaturePadDialog(BuildContext context) {
+Future<Uint8List?> showSignaturePadDialog(
+  BuildContext context, {
+  String? initialRecipientName,
+}) {
   return showDialog<Uint8List>(
     context: context,
     barrierDismissible: true,
-    builder: (BuildContext _) => const SignaturePadDialog(),
+    builder: (BuildContext _) =>
+        SignaturePadDialog(initialRecipientName: initialRecipientName),
   );
 }
 
 enum _SignatureError { typedMin, emptyPad, captureFailed }
 
 class SignaturePadDialog extends StatefulWidget {
-  const SignaturePadDialog({super.key});
+  const SignaturePadDialog({this.initialRecipientName, super.key});
+
+  final String? initialRecipientName;
 
   @override
   State<SignaturePadDialog> createState() => _SignaturePadDialogState();
@@ -39,7 +46,9 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
       penColor: KinetixSemanticColors.light.signatureInk,
       exportBackgroundColor: KinetixSemanticColors.light.signatureCanvas,
     );
-    _typedNameController = TextEditingController();
+    _typedNameController = TextEditingController(
+      text: widget.initialRecipientName?.trim() ?? '',
+    );
   }
 
   @override
@@ -153,13 +162,13 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
     final KinetixSemanticColors semantic = context.semanticColors;
     final Size screen = MediaQuery.sizeOf(context);
     final double padWidth = min(
-      max(screen.width - 96, 160.0),
-      400.0,
+      max(screen.width - 72, 160.0),
+      440.0,
     ).toDouble();
     final double padHeight = min(
-      screen.height * 0.32,
-      200.0,
-    ).clamp(130.0, 200.0).toDouble();
+      screen.height * 0.36,
+      240.0,
+    ).clamp(140.0, 240.0).toDouble();
     final String? validationText = switch (_validationError) {
       null => null,
       _SignatureError.typedMin => l10n.signatureValidationTypedMin,
@@ -168,6 +177,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
     };
 
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       title: Text(l10n.signatureDialogTitle),
       content: SingleChildScrollView(
         child: SizedBox(
@@ -264,12 +274,9 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
         FilledButton(
           onPressed: _exporting ? null : _save,
           child: _exporting
-              ? SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: l10n.signatureSavingSemantics,
-                  ),
+              ? KinetixDotsLoader(
+                  color: scheme.primary,
+                  semanticsLabel: l10n.signatureSavingSemantics,
                 )
               : Text(l10n.commonSave),
         ),

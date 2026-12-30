@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,9 +9,11 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/auth/turnstile_challenge_dialog.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
 import 'package:provider/provider.dart';
 
+part '../../widgets/auth/register_password_rule_row.dart';
 part '../../widgets/auth/register_status_feedback.dart';
 part '../../widgets/auth/register_submit_button.dart';
 
@@ -28,8 +31,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   late final FocusNode _passwordFocus;
   late final FocusNode _plateFocus;
   late final FocusNode _capacityFocus;
+  late final TextEditingController _capacityController;
 
   bool _obscurePassword = true;
+  String _passwordInput = '';
+  int? _selectedCapacityPreset;
   Uri? _shownChallengeUri;
 
   @override
@@ -41,6 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passwordFocus = FocusNode();
     _plateFocus = FocusNode();
     _capacityFocus = FocusNode();
+    _capacityController = TextEditingController();
   }
 
   @override
@@ -51,7 +58,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passwordFocus.dispose();
     _plateFocus.dispose();
     _capacityFocus.dispose();
+    _capacityController.dispose();
     super.dispose();
+  }
+
+  void _applyCapacityPreset(RegisterViewModel vm, int kg) {
+    final String value = '$kg';
+    setState(() {
+      _selectedCapacityPreset = kg;
+      _capacityController.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    });
+    vm.setCapacityKg(value);
   }
 
   void _syncTurnstileDialog(RegisterViewModel vm, Uri? challengeUri) {
@@ -103,6 +123,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
+    final KinetixSemanticColors semantic = context.semanticColors;
     final RegisterViewModel vm = context.read<RegisterViewModel>();
     final RegisterUiState state = context
         .select<RegisterViewModel, RegisterUiState>(
@@ -124,6 +146,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       RegisterSubmitted() => null,
     };
     final bool submitted = state is RegisterSubmitted;
+    final bool hasMinLength = _passwordInput.length >= 12;
+    final bool withinMaxBytes =
+        _passwordInput.isNotEmpty && utf8.encode(_passwordInput).length <= 72;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.registerTitle)),
@@ -223,9 +248,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                         ),
-                        onChanged: vm.setPassword,
+                        onChanged: (String value) {
+                          setState(() {
+                            _passwordInput = value;
+                          });
+                          vm.setPassword(value);
+                        },
                         onSubmitted: (_) => _plateFocus.requestFocus(),
                       ),
+                      if (_passwordInput.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 8),
+                        _PasswordRuleRow(
+                          satisfied: hasMinLength,
+                          label: l10n.registerPasswordRuleMin,
+                          successColor: semantic.success,
+                          mutedColor: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 4),
+                        _PasswordRuleRow(
+                          satisfied: withinMaxBytes,
+                          label: l10n.registerPasswordRuleMax,
+                          successColor: semantic.success,
+                          mutedColor: scheme.onSurfaceVariant,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -257,7 +303,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onSubmitted: (_) => _capacityFocus.requestFocus(),
                       ),
                       const SizedBox(height: 12),
+                      Text(
+                        l10n.registerVehiclePresetsLabel,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          ChoiceChip(
+                            label: Text(l10n.registerPresetMotorcycle),
+                            selected: _selectedCapacityPreset == 20,
+                            onSelected: (_) => _applyCapacityPreset(vm, 20),
+                          ),
+                          ChoiceChip(
+                            label: Text(l10n.registerPresetCar),
+                            selected: _selectedCapacityPreset == 150,
+                            onSelected: (_) => _applyCapacityPreset(vm, 150),
+                          ),
+                          ChoiceChip(
+                            label: Text(l10n.registerPresetVan),
+                            selected: _selectedCapacityPreset == 800,
+                            onSelected: (_) => _applyCapacityPreset(vm, 800),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
                       TextField(
+                        controller: _capacityController,
                         focusNode: _capacityFocus,
                         keyboardType: TextInputType.number,
                         textInputAction: TextInputAction.done,
@@ -268,7 +344,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           labelText: l10n.registerCapacityLabel,
                           helperText: l10n.registerCapacityHelper,
                         ),
-                        onChanged: vm.setCapacityKg,
+                        onChanged: (String value) {
+                          if (_selectedCapacityPreset != null &&
+                              value != '$_selectedCapacityPreset') {
+                            setState(() {
+                              _selectedCapacityPreset = null;
+                            });
+                          }
+                          vm.setCapacityKg(value);
+                        },
                         onSubmitted: (_) => unawaited(vm.submit()),
                       ),
                     ],

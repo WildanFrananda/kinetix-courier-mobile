@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:kinetix_courier/core/failure/failure.dart';
+import 'package:kinetix_courier/models/auth/current_user.dart';
 import 'package:kinetix_courier/models/auth/driver_availability.dart';
+import 'package:kinetix_courier/models/auth/driver_profile.dart';
 import 'package:kinetix_courier/models/common/enums.dart';
 import 'package:kinetix_courier/models/order/order.dart';
 import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
@@ -41,10 +43,19 @@ class TrackingOnline extends TrackingState {
     this.permissionBlocked = false,
     this.lastPing,
     this.lastProblem,
+    this.offlineQueuedCount = 0,
     this.activeOrders = const <Order>[],
     this.recentDispatches = const <Order>[],
+    this.dispatchStatusFilter,
+    this.nextDispatchCursor,
     this.loadingDispatches = false,
+    this.loadingMoreDispatches = false,
     this.dispatchError,
+    this.accountUser,
+    this.driverProfile,
+    this.loadingAccount = false,
+    this.accountError,
+    this.recentlyDeliveredOrder,
   });
 
   final ConnectionStatus connection;
@@ -53,10 +64,21 @@ class TrackingOnline extends TrackingState {
   final bool permissionBlocked;
   final TelemetryPing? lastPing;
   final Failure? lastProblem;
+  final int offlineQueuedCount;
   final List<Order> activeOrders;
   final List<Order> recentDispatches;
+  final String? dispatchStatusFilter;
+  final int? nextDispatchCursor;
   final bool loadingDispatches;
+  final bool loadingMoreDispatches;
   final Failure? dispatchError;
+  final CurrentUser? accountUser;
+  final DriverProfile? driverProfile;
+  final bool loadingAccount;
+  final Failure? accountError;
+  final Order? recentlyDeliveredOrder;
+
+  bool get hasMoreDispatches => nextDispatchCursor != null;
 
   @override
   bool operator ==(Object other) {
@@ -68,10 +90,19 @@ class TrackingOnline extends TrackingState {
             other.permissionBlocked == permissionBlocked &&
             other.lastPing == lastPing &&
             other.lastProblem == lastProblem &&
+            other.offlineQueuedCount == offlineQueuedCount &&
             listEquals(other.activeOrders, activeOrders) &&
             listEquals(other.recentDispatches, recentDispatches) &&
+            other.dispatchStatusFilter == dispatchStatusFilter &&
+            other.nextDispatchCursor == nextDispatchCursor &&
             other.loadingDispatches == loadingDispatches &&
-            other.dispatchError == dispatchError);
+            other.loadingMoreDispatches == loadingMoreDispatches &&
+            other.dispatchError == dispatchError &&
+            other.accountUser == accountUser &&
+            other.driverProfile == driverProfile &&
+            other.loadingAccount == loadingAccount &&
+            other.accountError == accountError &&
+            other.recentlyDeliveredOrder == recentlyDeliveredOrder);
   }
 
   @override
@@ -82,9 +113,18 @@ class TrackingOnline extends TrackingState {
     permissionBlocked,
     lastPing,
     lastProblem,
+    offlineQueuedCount,
     Object.hashAll(activeOrders),
     Object.hashAll(recentDispatches),
+    dispatchStatusFilter,
+    nextDispatchCursor,
     loadingDispatches,
+    loadingMoreDispatches,
     dispatchError,
+    accountUser,
+    driverProfile,
+    loadingAccount,
+    accountError,
+    recentlyDeliveredOrder,
   );
 }

@@ -50,6 +50,22 @@ class OfflinePositionStore {
     return box.length;
   }
 
+  Future<int> countForOwner(CourierPrincipalId owner) async {
+    final LazyBox<Map<dynamic, dynamic>> box = await _opened();
+    _syncIndex(box);
+
+    final String prefix = '${owner.value}$_ownerSeparator';
+    int total = 0;
+
+    for (final String key in _index) {
+      if (key.startsWith(prefix)) {
+        total++;
+      }
+    }
+
+    return total;
+  }
+
   Future<void> add(CourierPrincipalId owner, TelemetryPing ping) async {
     final LazyBox<Map<dynamic, dynamic>> box = await _opened();
     final String key = _keyOf(owner, ping.recordedAt);

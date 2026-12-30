@@ -154,6 +154,24 @@ void main() {
           ),
           (
             const KinetixComponentPreview(
+              name: 'Slide To Confirm',
+              group: 'Courier Operations',
+              size: Size(412, 190),
+              includeIndonesian: true,
+              includeHighContrast: true,
+            ),
+            kinetixSlideToConfirmPreview,
+          ),
+          (
+            const KinetixComponentPreview(
+              name: 'Signature Thumbnail',
+              group: 'Courier Operations',
+              size: Size(412, 140),
+            ),
+            kinetixSignatureThumbnailPreview,
+          ),
+          (
+            const KinetixComponentPreview(
               name: 'Sticky Bottom Action Bar',
               group: 'Courier Operations',
               size: Size(412, 110),
@@ -161,6 +179,14 @@ void main() {
               includeIndonesian: true,
             ),
             kinetixBottomActionBarPreview,
+          ),
+          (
+            const KinetixComponentPreview(
+              name: 'Copyable Long Details',
+              group: 'Data & Loading',
+              size: Size(412, 220),
+            ),
+            kinetixCopyableDetailRowsPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -186,6 +212,15 @@ void main() {
               size: Size(412, 240),
             ),
             kinetixSkeletonsPreview,
+          ),
+          (
+            const KinetixComponentPreview(
+              name: 'Architectural Loaders',
+              group: 'Data & Loading',
+              size: Size(412, 160),
+              includeHighContrast: true,
+            ),
+            kinetixLoadersPreview,
           ),
         ];
 

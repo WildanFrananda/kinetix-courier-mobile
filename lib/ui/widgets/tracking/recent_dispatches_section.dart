@@ -1,7 +1,10 @@
 part of '../../screens/tracking/tracking_screen.dart';
 
 class _RecentDispatchesSection extends StatelessWidget {
-  const _RecentDispatchesSection();
+  const _RecentDispatchesSection({this.maxPreviewItems, this.onViewAll});
+
+  final int? maxPreviewItems;
+  final VoidCallback? onViewAll;
 
   @override
   Widget build(BuildContext context) {
@@ -20,34 +23,52 @@ class _RecentDispatchesSection extends StatelessWidget {
           },
         );
     final ColorScheme scheme = context.colorScheme;
+    final List<Order> visible =
+        maxPreviewItems != null && dispatches.length > maxPreviewItems!
+        ? dispatches.sublist(0, maxPreviewItems!)
+        : dispatches;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         KinetixSectionHeader(
           title: l10n.trackingRecentDeliveriesHeading,
-          trailing: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: KinetixShapes.mediumRadius,
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: IconButton(
-              tooltip: loading
-                  ? l10n.trackingLoadingDeliveriesSemantics
-                  : l10n.trackingRefreshDeliveriesTooltip,
-              onPressed: loading
-                  ? null
-                  : () => unawaited(vm.refreshDispatches()),
-              icon: loading
-                  ? const ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  : const Icon(Icons.refresh, size: 20),
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (onViewAll != null && dispatches.isNotEmpty)
+                TextButton(
+                  onPressed: onViewAll,
+                  child: Text(l10n.trackingViewAllHistory),
+                ),
+              IconButton(
+                tooltip: loading
+                    ? l10n.trackingLoadingDeliveriesSemantics
+                    : l10n.trackingRefreshDeliveriesTooltip,
+                onPressed: loading
+                    ? null
+                    : () => unawaited(vm.refreshDispatches()),
+                icon: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: KinetixShapes.smallRadius,
+                    border: Border.all(color: scheme.outline),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 36,
+                    child: Center(
+                      child: loading
+                          ? KinetixDotsLoader(
+                              dotSize: 4,
+                              spacing: 3,
+                              color: scheme.primary,
+                            )
+                          : const Icon(Icons.refresh, size: 18),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 10),
@@ -59,11 +80,11 @@ class _RecentDispatchesSection extends StatelessWidget {
               liveRegion: true,
             ),
           ),
-        if (loading && dispatches.isEmpty) ...<Widget>[
+        if (loading && visible.isEmpty) ...<Widget>[
           const KinetixCardSkeleton(lines: 2),
           const SizedBox(height: 10),
           const KinetixCardSkeleton(lines: 2),
-        ] else if (dispatches.isEmpty && !loading && error == null)
+        ] else if (visible.isEmpty && !loading && error == null)
           Card(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
@@ -89,141 +110,22 @@ class _RecentDispatchesSection extends StatelessWidget {
               ),
             ),
           )
-        else if (dispatches.isNotEmpty)
+        else if (visible.isNotEmpty)
           Card(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                for (int i = 0; i < dispatches.length; i++) ...<Widget>[
+                for (int i = 0; i < visible.length; i++) ...<Widget>[
                   _DispatchHistoryRow(
-                    order: dispatches[i],
-                    onTap:
-                        dispatches[i].status == OrderStatus.assigned ||
-                            dispatches[i].status == OrderStatus.pickedUp
-                        ? () => vm.openOrder(dispatches[i])
-                        : null,
+                    order: visible[i],
+                    onTap: () => vm.openOrder(visible[i]),
                   ),
-                  if (i < dispatches.length - 1) const Divider(height: 1),
+                  if (i < visible.length - 1) const Divider(height: 1),
                 ],
               ],
             ),
           ),
       ],
-    );
-  }
-}
-
-class _DispatchHistoryRow extends StatelessWidget {
-  const _DispatchHistoryRow({required this.order, this.onTap});
-
-  final Order order;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final ColorScheme scheme = context.colorScheme;
-    final double scale = MediaQuery.textScalerOf(context).scale(1);
-    final String? fee = order.formattedShippingFee;
-    final String? recipient = order.recipientName?.trim();
-    final KinetixTone statusTone = switch (order.status) {
-      OrderStatus.delivered => KinetixTone.success,
-      OrderStatus.assigned => KinetixTone.info,
-      OrderStatus.pickedUp => KinetixTone.accent,
-      OrderStatus.cancelled => KinetixTone.error,
-      OrderStatus.pending => KinetixTone.neutral,
-    };
-
-    final String subtitle = <String>[
-      if (recipient != null && recipient.isNotEmpty) recipient,
-      order.dropoffSummary,
-    ].join(' · ');
-
-    final Widget feeText = fee != null
-        ? Text(
-            fee,
-            style: context.textTheme.titleSmall?.copyWith(
-              color: scheme.onSurface,
-              fontWeight: FontWeight.w600,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-            ),
-          )
-        : const SizedBox.shrink();
-
-    final Widget content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      order.localizedTitle(l10n),
-                      style: context.textTheme.titleMedium?.copyWith(
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
-                      ),
-                    ),
-                    KinetixStatusPill(
-                      label: order.status.localizedLabel(l10n),
-                      tone: statusTone,
-                      compact: true,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                if (scale >= 1.4 && fee != null) ...<Widget>[
-                  const SizedBox(height: 6),
-                  feeText,
-                ],
-              ],
-            ),
-          ),
-          if (scale < 1.4 && fee != null) ...<Widget>[
-            const SizedBox(width: 12),
-            feeText,
-          ],
-          if (onTap != null) ...<Widget>[
-            const SizedBox(width: 4),
-            ExcludeSemantics(
-              child: Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-
-    if (onTap == null) {
-      return MergeSemantics(child: content);
-    }
-
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: true,
-      child: MergeSemantics(
-        child: InkWell(onTap: onTap, child: content),
-      ),
     );
   }
 }

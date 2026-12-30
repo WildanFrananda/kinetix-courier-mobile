@@ -22,16 +22,20 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     this._duty,
     this._session,
   ) {
+    _offlineQueuedCount = _duty.queuedOfflineCount;
     _connSub = _connection.statusStream.listen(_onStatus);
     _pingSub = _duty.sent.listen(_onPing);
     _availabilitySub = _duty.availability.listen(_onAvailability);
     _problemSub = _duty.problems.listen(_onProblem);
+    _offlineQueueSub = _duty.offlineQueueCount.listen(_onOfflineQueueCount);
     _jobSub = _orders.watchJobs().listen(_onJob);
     _endSub = _connection.sessionEnded.listen(
       (SessionEnd end) => unawaited(_onSessionEnded(end)),
     );
     unawaited(_init());
   }
+
+  static const int _pageSize = 20;
 
   final AppRouterState _router;
   final ConnectionRepository _connection;
@@ -43,6 +47,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   StreamSubscription<TelemetryPing>? _pingSub;
   StreamSubscription<DriverAvailability>? _availabilitySub;
   StreamSubscription<Failure>? _problemSub;
+  StreamSubscription<int>? _offlineQueueSub;
   StreamSubscription<JobUpdate>? _jobSub;
   StreamSubscription<SessionEnd>? _endSub;
 
@@ -51,25 +56,60 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   DriverAvailability _availability = DriverAvailability.offline;
   List<Order> _activeOrders = <Order>[];
   List<Order> _recentDispatches = <Order>[];
+  String? _dispatchStatusFilter;
+  int? _nextDispatchCursor;
   bool _loadingDispatches = false;
+  bool _loadingMoreDispatches = false;
   bool _dispatchesLoadedOnce = false;
+  bool _hasConnectedOnce = false;
   Failure? _dispatchError;
   TelemetryPing? _lastPing;
   Failure? _problem;
   bool _permissionBlocked = false;
+  bool _togglingDuty = false;
+  int _offlineQueuedCount = 0;
   int? _showOrderId;
+
+  CurrentUser? _accountUser;
+  DriverProfile? _driverProfile;
+  bool _loadingAccount = false;
+  bool _accountLoadedOnce = false;
+  Failure? _accountError;
+  Order? _recentlyDeliveredOrder;
 
   TrackingState get state => _state;
 
   Future<void> openSettings() => _duty.openAppSettings();
 
   void openOrder(Order order) {
-    _showOrderId = order.id.value;
+    if (_isActiveOrder(order)) {
+      _showOrderId = order.id.value;
+    }
+
     _router.push(new OrderRoute(order: order));
   }
 
   void openCredential() {
     _router.push(const CredentialRoute());
+  }
+
+  void dismissDeliveredBanner() {
+    if (_recentlyDeliveredOrder == null) {
+      return;
+    }
+
+    _recentlyDeliveredOrder = null;
+    _recompute();
+  }
+
+  Future<void> setDispatchFilter(String? status) async {
+    if (_dispatchStatusFilter == status && _dispatchesLoadedOnce) {
+      return;
+    }
+
+    _dispatchStatusFilter = status;
+    _nextDispatchCursor = null;
+    await refreshDispatches();
   }
 
   Future<void> refreshDispatches() async {
@@ -78,11 +118,13 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     }
 
     _loadingDispatches = true;
+    _loadingMoreDispatches = false;
     _dispatchError = null;
     _recompute();
 
     final Result<CourierDispatchPage> res = await _orders.listDispatches(
-      limit: 20,
+      status: _dispatchStatusFilter,
+      limit: _pageSize,
     );
 
     if (isDisposed) {
@@ -95,11 +137,97 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     switch (res) {
       case Ok<CourierDispatchPage>(:final CourierDispatchPage value):
         _recentDispatches = value.orders;
+        _nextDispatchCursor = value.nextCursor;
         _dispatchError = null;
       case Err<CourierDispatchPage>(:final Failure failure):
         _dispatchError = failure;
     }
 
+    _recompute();
+  }
+
+  Future<void> loadMoreDispatches() async {
+    final int? cursor = _nextDispatchCursor;
+    if (cursor == null ||
+        _loadingDispatches ||
+        _loadingMoreDispatches ||
+        isDisposed) {
+      return;
+    }
+
+    _loadingMoreDispatches = true;
+    _dispatchError = null;
+    _recompute();
+
+    final Result<CourierDispatchPage> res = await _orders.listDispatches(
+      status: _dispatchStatusFilter,
+      limit: _pageSize,
+      before: cursor,
+    );
+
+    if (isDisposed) {
+      return;
+    }
+
+    _loadingMoreDispatches = false;
+
+    switch (res) {
+      case Ok<CourierDispatchPage>(:final CourierDispatchPage value):
+        final Set<OrderId> seen = <OrderId>{
+          for (final Order existing in _recentDispatches) existing.id,
+        };
+        _recentDispatches = <Order>[
+          ..._recentDispatches,
+          for (final Order next in value.orders)
+            if (seen.add(next.id)) next,
+        ];
+        _nextDispatchCursor = value.nextCursor;
+        _dispatchError = null;
+      case Err<CourierDispatchPage>(:final Failure failure):
+        _dispatchError = failure;
+    }
+
+    _recompute();
+  }
+
+  Future<void> loadAccountProfile({bool force = false}) async {
+    if (_loadingAccount || (_accountLoadedOnce && !force) || isDisposed) {
+      return;
+    }
+
+    _loadingAccount = true;
+    _accountError = null;
+    _recompute();
+
+    final (Result<CurrentUser> userRes, Result<DriverProfile> standingRes) =
+        await (_session.currentUser(), _session.standing()).wait;
+
+    if (isDisposed) {
+      return;
+    }
+
+    _loadingAccount = false;
+    _accountLoadedOnce = true;
+
+    Failure? firstError;
+
+    switch (userRes) {
+      case Ok<CurrentUser>(:final CurrentUser value):
+        _accountUser = value;
+      case Err<CurrentUser>(:final Failure failure):
+        firstError = failure;
+    }
+
+    switch (standingRes) {
+      case Ok<DriverProfile>(:final DriverProfile value):
+        _driverProfile = value;
+      case Err<DriverProfile>(:final Failure failure):
+        firstError ??= failure;
+    }
+
+    _accountError = (_accountUser == null && _driverProfile == null)
+        ? firstError
+        : null;
     _recompute();
   }
 
@@ -120,9 +248,18 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   }
 
   Future<void> toggleDuty() async {
-    final Result<DriverAvailability> res = _duty.onDuty
-        ? await _duty.goOffDuty()
-        : await _duty.goOnDuty();
+    if (_togglingDuty || isDisposed) {
+      return;
+    }
+
+    _togglingDuty = true;
+
+    final Result<DriverAvailability> res;
+    try {
+      res = _duty.onDuty ? await _duty.goOffDuty() : await _duty.goOnDuty();
+    } finally {
+      _togglingDuty = false;
+    }
 
     if (isDisposed) {
       return;
@@ -181,6 +318,9 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
 
   void _onStatus(ConnectionStatus s) {
     _conn = s;
+    if (s == ConnectionStatus.connected) {
+      _hasConnectedOnce = true;
+    }
     _recompute();
 
     if (s == ConnectionStatus.connected && !_dispatchesLoadedOnce) {
@@ -190,6 +330,10 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
 
   void _onPing(TelemetryPing p) {
     _lastPing = p;
+    if (_problem is PermissionFailure) {
+      _problem = null;
+      _permissionBlocked = false;
+    }
     _recompute();
   }
 
@@ -199,13 +343,28 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   }
 
   void _onProblem(Failure failure) {
+    if (_togglingDuty && failure is PermissionFailure) {
+      return;
+    }
+
     _problem = failure;
+    _recompute();
+  }
+
+  void _onOfflineQueueCount(int count) {
+    _offlineQueuedCount = count;
     _recompute();
   }
 
   void _onJob(JobUpdate update) {
     switch (update) {
       case JobActive(:final Order order, :final List<Order> activeOrders):
+        final bool wasDelivered = order.status == OrderStatus.delivered;
+        if (wasDelivered) {
+          _recentlyDeliveredOrder = order;
+          unawaited(refreshDispatches());
+        }
+
         if (activeOrders.isNotEmpty) {
           _activeOrders = activeOrders
               .where(_isActiveOrder)
@@ -258,23 +417,41 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   }
 
   void _recompute() {
-    _state = switch (_conn) {
-      ConnectionStatus.disconnected => const TrackingOffline(),
-      ConnectionStatus.connecting => const TrackingConnecting(),
-      ConnectionStatus.reconnecting => const TrackingConnecting(),
-      ConnectionStatus.connected => new TrackingOnline(
-        connection: _conn,
-        onDuty: _duty.onDuty,
-        availability: _shownAvailability,
-        permissionBlocked: _permissionBlocked,
-        lastPing: _lastPing,
-        lastProblem: _problem,
-        activeOrders: List<Order>.unmodifiable(_activeOrders),
-        recentDispatches: List<Order>.unmodifiable(_recentDispatches),
-        loadingDispatches: _loadingDispatches,
-        dispatchError: _dispatchError,
-      ),
-    };
+    if (_conn == ConnectionStatus.disconnected) {
+      _state = const TrackingOffline();
+      safeNotifyListeners();
+
+      return;
+    }
+
+    if (!_hasConnectedOnce && _conn != ConnectionStatus.connected) {
+      _state = const TrackingConnecting();
+      safeNotifyListeners();
+
+      return;
+    }
+
+    _state = new TrackingOnline(
+      connection: _conn,
+      onDuty: _duty.onDuty,
+      availability: _shownAvailability,
+      permissionBlocked: _permissionBlocked,
+      lastPing: _lastPing,
+      lastProblem: _problem,
+      offlineQueuedCount: _offlineQueuedCount,
+      activeOrders: List<Order>.unmodifiable(_activeOrders),
+      recentDispatches: List<Order>.unmodifiable(_recentDispatches),
+      dispatchStatusFilter: _dispatchStatusFilter,
+      nextDispatchCursor: _nextDispatchCursor,
+      loadingDispatches: _loadingDispatches,
+      loadingMoreDispatches: _loadingMoreDispatches,
+      dispatchError: _dispatchError,
+      accountUser: _accountUser,
+      driverProfile: _driverProfile,
+      loadingAccount: _loadingAccount,
+      accountError: _accountError,
+      recentlyDeliveredOrder: _recentlyDeliveredOrder,
+    );
     safeNotifyListeners();
   }
 
@@ -284,6 +461,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     unawaited(_pingSub?.cancel());
     unawaited(_availabilitySub?.cancel());
     unawaited(_problemSub?.cancel());
+    unawaited(_offlineQueueSub?.cancel());
     unawaited(_jobSub?.cancel());
     unawaited(_endSub?.cancel());
     super.dispose();

@@ -48,6 +48,7 @@ void main() {
   late StreamController<TelemetryPing> pingCtrl;
   late StreamController<DriverAvailability> availabilityCtrl;
   late StreamController<Failure> problemCtrl;
+  late StreamController<int> offlineQueueCtrl;
   late StreamController<JobUpdate> orderCtrl;
   late StreamController<SessionEnd> endCtrl;
 
@@ -73,6 +74,7 @@ void main() {
     pingCtrl = StreamController<TelemetryPing>.broadcast();
     availabilityCtrl = StreamController<DriverAvailability>.broadcast();
     problemCtrl = StreamController<Failure>.broadcast();
+    offlineQueueCtrl = StreamController<int>.broadcast();
     orderCtrl = StreamController<JobUpdate>.broadcast();
     endCtrl = StreamController<SessionEnd>.broadcast();
 
@@ -81,6 +83,10 @@ void main() {
     when(() => duty.sent).thenAnswer((_) => pingCtrl.stream);
     when(() => duty.availability).thenAnswer((_) => availabilityCtrl.stream);
     when(() => duty.problems).thenAnswer((_) => problemCtrl.stream);
+    when(() => duty.queuedOfflineCount).thenReturn(0);
+    when(
+      () => duty.offlineQueueCount,
+    ).thenAnswer((_) => offlineQueueCtrl.stream);
     when(() => duty.onDuty).thenAnswer((_) => onDuty);
     when(() => orders.watchJobs()).thenAnswer((_) => orderCtrl.stream);
     when(
@@ -115,6 +121,32 @@ void main() {
       return const Ok<DriverAvailability>(DriverAvailability.offline);
     });
     when(() => session.logout()).thenAnswer((_) async {});
+    when(() => session.currentUser()).thenAnswer(
+      (_) async => const Ok<CurrentUser>(
+        CurrentUser(
+          principalId: CourierPrincipalId(
+            '11111111-1111-4111-8111-111111111111',
+          ),
+          userId: 7,
+          email: 'courier@kinetix.test',
+          role: 'driver',
+          isTwoFactorEnabled: true,
+        ),
+      ),
+    );
+    when(() => session.standing()).thenAnswer(
+      (_) async => const Ok<DriverProfile>(
+        DriverProfile(
+          courierPrincipalId: CourierPrincipalId(
+            '11111111-1111-4111-8111-111111111111',
+          ),
+          vehiclePlate: 'B 1234 KIN',
+          capacityKg: 150,
+          status: 'offline',
+          active: true,
+        ),
+      ),
+    );
   });
 
   tearDown(() async {
@@ -122,6 +154,7 @@ void main() {
     await pingCtrl.close();
     await availabilityCtrl.close();
     await problemCtrl.close();
+    await offlineQueueCtrl.close();
     await orderCtrl.close();
     await endCtrl.close();
   });
@@ -299,6 +332,134 @@ void main() {
         () => session.logout(),
       ]);
       expect(router.stack.single, isA<LoginRoute>());
+    },
+  );
+
+  test('offline queue updates reflect on TrackingOnline state', () async {
+    final TrackingViewModel vm = await connected();
+
+    offlineQueueCtrl.add(4);
+    await pump();
+
+    expect((vm.state as TrackingOnline).offlineQueuedCount, 4);
+  });
+
+  test('dispatch filter and loadMore paginate via cursor', () async {
+    when(
+      () => orders.listDispatches(
+        status: 'delivered',
+        limit: any(named: 'limit'),
+        before: null,
+      ),
+    ).thenAnswer(
+      (_) async => Ok<CourierDispatchPage>(
+        CourierDispatchPage(orders: <Order>[_order(10)], nextCursor: 10),
+      ),
+    );
+    when(
+      () => orders.listDispatches(
+        status: 'delivered',
+        limit: any(named: 'limit'),
+        before: 10,
+      ),
+    ).thenAnswer(
+      (_) async => Ok<CourierDispatchPage>(
+        CourierDispatchPage(orders: <Order>[_order(9)]),
+      ),
+    );
+
+    final TrackingViewModel vm = await connected();
+    await vm.setDispatchFilter('delivered');
+
+    TrackingOnline online = vm.state as TrackingOnline;
+    expect(online.dispatchStatusFilter, 'delivered');
+    expect(online.recentDispatches.map((Order o) => o.id.value), <int>[10]);
+    expect(online.nextDispatchCursor, 10);
+    expect(online.hasMoreDispatches, isTrue);
+
+    await vm.loadMoreDispatches();
+    online = vm.state as TrackingOnline;
+    expect(online.recentDispatches.map((Order o) => o.id.value), <int>[10, 9]);
+    expect(online.nextDispatchCursor, isNull);
+    expect(online.hasMoreDispatches, isFalse);
+  });
+
+  test('loadAccountProfile loads currentUser and driverProfile', () async {
+    final TrackingViewModel vm = await connected();
+
+    await vm.loadAccountProfile();
+
+    final TrackingOnline online = vm.state as TrackingOnline;
+    expect(online.accountUser?.email, 'courier@kinetix.test');
+    expect(online.accountUser?.isTwoFactorEnabled, isTrue);
+    expect(online.driverProfile?.vehiclePlate, 'B 1234 KIN');
+    expect(online.loadingAccount, isFalse);
+    expect(online.accountError, isNull);
+  });
+
+  test(
+    'transient reconnecting after initial connect keeps TrackingOnline and tabs intact',
+    () async {
+      final TrackingViewModel vm = await connected();
+      offlineQueueCtrl.add(2);
+      await pump();
+
+      statusCtrl.add(ConnectionStatus.reconnecting);
+      await pump();
+
+      expect(vm.state, isA<TrackingOnline>());
+      final TrackingOnline online = vm.state as TrackingOnline;
+      expect(online.connection, ConnectionStatus.reconnecting);
+      expect(online.offlineQueuedCount, 2);
+    },
+  );
+
+  test(
+    'transient PermissionFailure during toggleDuty is ignored and a valid ping clears prior location errors',
+    () async {
+      final Completer<Result<DriverAvailability>> goOnDutyCompleter =
+          new Completer<Result<DriverAvailability>>();
+      when(() => duty.goOnDuty()).thenAnswer((_) => goOnDutyCompleter.future);
+
+      final TrackingViewModel vm = await connected();
+      final Future<void> toggling = vm.toggleDuty();
+      await pump();
+
+      // Re-entrant call while toggle is in flight is ignored.
+      unawaited(vm.toggleDuty());
+      problemCtrl.add(
+        const PermissionFailure(reason: PermissionFailureReason.unavailable),
+      );
+      await pump();
+      expect((vm.state as TrackingOnline).lastProblem, isNull);
+
+      onDuty = true;
+      goOnDutyCompleter.complete(
+        const Ok<DriverAvailability>(DriverAvailability.online),
+      );
+      await toggling;
+      verify(() => duty.goOnDuty()).called(1);
+      expect((vm.state as TrackingOnline).lastProblem, isNull);
+
+      // A genuine later location error is shown, then cleared on next live ping.
+      problemCtrl.add(
+        const PermissionFailure(reason: PermissionFailureReason.unavailable),
+      );
+      await pump();
+      expect(
+        (vm.state as TrackingOnline).lastProblem,
+        isA<PermissionFailure>(),
+      );
+
+      pingCtrl.add(
+        new TelemetryPing(
+          latitude: -6.2,
+          longitude: 106.8,
+          recordedAt: DateTime.utc(2026, 12, 30),
+        ),
+      );
+      await pump();
+      expect((vm.state as TrackingOnline).lastProblem, isNull);
     },
   );
 }

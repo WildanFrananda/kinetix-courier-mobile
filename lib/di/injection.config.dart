@@ -58,6 +58,8 @@ import 'package:kinetix_courier/services/offline/offline_position_store.dart'
 import 'package:kinetix_courier/services/seal/holder_runtime.dart' as _i485;
 import 'package:kinetix_courier/services/seal/holder_vault.dart' as _i841;
 import 'package:kinetix_courier/services/seal/seal_api.dart' as _i559;
+import 'package:kinetix_courier/services/storage/app_preferences_store.dart'
+    as _i676;
 import 'package:kinetix_courier/services/storage/pod_photo_picker.dart'
     as _i160;
 import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart'
@@ -75,6 +77,8 @@ import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart'
     as _i90;
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart'
     as _i148;
+import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart'
+    as _i1034;
 import 'package:kinetix_courier/viewmodels/root/app_root_view_model.dart'
     as _i754;
 import 'package:kinetix_courier/viewmodels/root/splash_view_model.dart' as _i47;
@@ -114,6 +118,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i485.HolderRuntime>(
       () => _i485.HolderRuntime(),
+      dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i676.AppPreferencesStore>(
+      () => _i676.AppPreferencesStore(),
       dispose: (i) => i.dispose(),
     );
     gh.lazySingleton<_i160.PodPhotoPicker>(() => _i160.PodPhotoPicker());
@@ -166,6 +174,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1042.TokenStore>(),
         gh<_i654.ClientProof>(),
       ),
+    );
+    gh.lazySingleton<_i1034.AppPreferencesViewModel>(
+      () => _i1034.AppPreferencesViewModel(gh<_i676.AppPreferencesStore>()),
     );
     gh.lazySingleton<_i431.CredentialRepository>(
       () => _i220.CredentialRepositoryImpl(

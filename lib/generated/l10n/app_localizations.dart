@@ -158,6 +158,24 @@ abstract class AppLocalizations {
   /// **'Hide password'**
   String get commonHidePassword;
 
+  /// No description provided for @commonPullToRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull to refresh'**
+  String get commonPullToRefresh;
+
+  /// No description provided for @commonReleaseToRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to refresh'**
+  String get commonReleaseToRefresh;
+
+  /// No description provided for @commonRefreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing…'**
+  String get commonRefreshing;
+
   /// No description provided for @configErrorTitle.
   ///
   /// In en, this message translates to:
@@ -278,6 +296,18 @@ abstract class AppLocalizations {
   /// **'Don\'t have an account? Register'**
   String get loginGoToRegister;
 
+  /// No description provided for @loginSwitchLanguageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch language'**
+  String get loginSwitchLanguageTooltip;
+
+  /// No description provided for @loginCodeExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expires in {time}'**
+  String loginCodeExpiresIn(String time);
+
   /// No description provided for @registerTitle.
   ///
   /// In en, this message translates to:
@@ -301,6 +331,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vehicle details'**
   String get registerSectionVehicle;
+
+  /// No description provided for @registerVehiclePresetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick vehicle preset'**
+  String get registerVehiclePresetsLabel;
+
+  /// No description provided for @registerPresetMotorcycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorcycle · 20 kg'**
+  String get registerPresetMotorcycle;
+
+  /// No description provided for @registerPresetCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car · 150 kg'**
+  String get registerPresetCar;
+
+  /// No description provided for @registerPresetVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Van · 800 kg'**
+  String get registerPresetVan;
+
+  /// No description provided for @registerPasswordRuleMin.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 12 characters'**
+  String get registerPasswordRuleMin;
+
+  /// No description provided for @registerPasswordRuleMax.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 72 bytes'**
+  String get registerPasswordRuleMax;
+
+  /// No description provided for @registerPasswordRuleMet.
+  ///
+  /// In en, this message translates to:
+  /// **'met'**
+  String get registerPasswordRuleMet;
+
+  /// No description provided for @registerPasswordRuleUnmet.
+  ///
+  /// In en, this message translates to:
+  /// **'not met'**
+  String get registerPasswordRuleUnmet;
 
   /// No description provided for @registerFullNameLabel.
   ///
@@ -517,6 +595,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No deliveries recorded yet.'**
   String get trackingNoDeliveries;
+
+  /// No description provided for @navDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'Duty'**
+  String get navDuty;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistory;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @trackingOfflineQueueBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 GPS fix queued offline · syncing automatically} other{{count} GPS fixes queued offline · syncing automatically}}'**
+  String trackingOfflineQueueBanner(int count);
+
+  /// No description provided for @trackingShiftDeliveredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get trackingShiftDeliveredLabel;
+
+  /// No description provided for @trackingShiftActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get trackingShiftActiveLabel;
+
+  /// No description provided for @trackingShiftEarningsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded fees'**
+  String get trackingShiftEarningsLabel;
+
+  /// No description provided for @trackingViewAllHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get trackingViewAllHistory;
+
+  /// No description provided for @trackingDeliveredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery {orderTitle} completed!'**
+  String trackingDeliveredToast(String orderTitle);
+
+  /// No description provided for @confirmSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get confirmSignOutTitle;
+
+  /// No description provided for @confirmSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will go off duty and stop receiving delivery dispatches until you sign in again.'**
+  String get confirmSignOutBody;
+
+  /// No description provided for @confirmSignOutActiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'You still have active deliveries in progress. Sign out only if you are switching devices.'**
+  String get confirmSignOutActiveWarning;
+
+  /// No description provided for @confirmOffDutyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go off duty?'**
+  String get confirmOffDutyTitle;
+
+  /// No description provided for @confirmOffDutyActiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You still have active deliveries assigned. Going off duty pauses location sharing for new dispatches.'**
+  String get confirmOffDutyActiveBody;
+
+  /// No description provided for @confirmOffDutyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go off duty'**
+  String get confirmOffDutyAction;
+
+  /// No description provided for @confirmAbortProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel proof generation?'**
+  String get confirmAbortProofTitle;
+
+  /// No description provided for @confirmAbortProofBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your zero-knowledge proof is still being calculated. Leaving now discards this progress.'**
+  String get confirmAbortProofBody;
+
+  /// No description provided for @confirmAbortProofAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get confirmAbortProofAction;
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyFilterDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get historyFilterDelivered;
+
+  /// No description provided for @historyFilterCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get historyFilterCancelled;
+
+  /// No description provided for @historyLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more deliveries'**
+  String get historyLoadMore;
+
+  /// No description provided for @historyEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries match this filter.'**
+  String get historyEmptyFiltered;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @accountSectionProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier profile'**
+  String get accountSectionProfile;
+
+  /// No description provided for @accountSectionVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet vehicle'**
+  String get accountSectionVehicle;
+
+  /// No description provided for @accountSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'App preferences'**
+  String get accountSectionPreferences;
+
+  /// No description provided for @accountSectionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System & security'**
+  String get accountSectionSystem;
+
+  /// No description provided for @accountFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get accountFieldEmail;
+
+  /// No description provided for @accountFieldTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor auth'**
+  String get accountFieldTwoFactor;
+
+  /// No description provided for @accountTwoFactorEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get accountTwoFactorEnabled;
+
+  /// No description provided for @accountTwoFactorDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enabled'**
+  String get accountTwoFactorDisabled;
+
+  /// No description provided for @accountFieldVehiclePlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle plate'**
+  String get accountFieldVehiclePlate;
+
+  /// No description provided for @accountFieldCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get accountFieldCapacity;
+
+  /// No description provided for @accountFieldStanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet status'**
+  String get accountFieldStanding;
+
+  /// No description provided for @accountStandingApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get accountStandingApproved;
+
+  /// No description provided for @accountPreferenceTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get accountPreferenceTheme;
+
+  /// No description provided for @accountThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get accountThemeSystem;
+
+  /// No description provided for @accountThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get accountThemeLight;
+
+  /// No description provided for @accountThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get accountThemeDark;
+
+  /// No description provided for @accountPreferenceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get accountPreferenceLanguage;
+
+  /// No description provided for @accountLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get accountLanguageSystem;
+
+  /// No description provided for @accountLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'EN'**
+  String get accountLanguageEn;
+
+  /// No description provided for @accountLanguageId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID'**
+  String get accountLanguageId;
+
+  /// No description provided for @accountCredentialTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified fleet credential'**
+  String get accountCredentialTileTitle;
+
+  /// No description provided for @accountCredentialTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share delivery history privately with zero-knowledge proof'**
+  String get accountCredentialTileSubtitle;
+
+  /// No description provided for @accountPermissionsTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location & app settings'**
+  String get accountPermissionsTileTitle;
+
+  /// No description provided for @accountPermissionsTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage background GPS and notification permissions'**
+  String get accountPermissionsTileSubtitle;
+
+  /// No description provided for @accountAppVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get accountAppVersionLabel;
+
+  /// No description provided for @accountSignOutButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOutButton;
+
+  /// No description provided for @orderSlideToPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to mark picked up'**
+  String get orderSlideToPickup;
+
+  /// No description provided for @orderSlideToDeliver.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to mark delivered'**
+  String get orderSlideToDeliver;
+
+  /// No description provided for @orderCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get orderCopyTooltip;
+
+  /// No description provided for @orderCopiedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get orderCopiedToast;
+
+  /// No description provided for @orderPodViewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview photo'**
+  String get orderPodViewPhoto;
+
+  /// No description provided for @orderPodRetakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get orderPodRetakePhoto;
+
+  /// No description provided for @orderPodPreviewPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel photo'**
+  String get orderPodPreviewPhotoTitle;
+
+  /// No description provided for @orderPodPhotoPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo is archived securely on the server. Preview is unavailable.'**
+  String get orderPodPhotoPreviewUnavailable;
+
+  /// No description provided for @orderFieldAssignedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get orderFieldAssignedAt;
+
+  /// No description provided for @orderFieldDeliveredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderFieldDeliveredAt;
+
+  /// No description provided for @orderDeliveredReadOnlyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery completed. Proof of delivery is archived below.'**
+  String get orderDeliveredReadOnlyBanner;
+
+  /// No description provided for @orderSignatureArchivedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived recipient signature'**
+  String get orderSignatureArchivedSemantics;
+
+  /// No description provided for @accountLanguageEnglishFull.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get accountLanguageEnglishFull;
+
+  /// No description provided for @accountLanguageIndonesianFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian'**
+  String get accountLanguageIndonesianFull;
+
+  /// No description provided for @presentTorchOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on flashlight'**
+  String get presentTorchOnTooltip;
+
+  /// No description provided for @presentTorchOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off flashlight'**
+  String get presentTorchOffTooltip;
 
   /// No description provided for @orderJobTitleFallback.
   ///

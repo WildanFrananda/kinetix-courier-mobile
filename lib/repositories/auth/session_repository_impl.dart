@@ -79,6 +79,57 @@ class SessionRepositoryImpl implements SessionRepository {
   }
 
   @override
+  Future<Result<CurrentUser>> currentUser() async {
+    final DriverSession? stored = await _store.read();
+
+    if (stored == null) {
+      return const Err<CurrentUser>(AuthFailure());
+    }
+
+    final Result<CurrentUser> first = await _fetchCurrentUser(stored.token);
+
+    if (first case Err<CurrentUser>(failure: AuthFailure())) {
+      return switch (await _renewer.renew()) {
+        Ok<DriverSession>(:final DriverSession value) =>
+          await _fetchCurrentUser(value.token),
+        Err<DriverSession>(:final Failure failure) => new Err<CurrentUser>(
+          failure,
+        ),
+      };
+    }
+
+    return first;
+  }
+
+  Future<Result<CurrentUser>> _fetchCurrentUser(String accessToken) async {
+    final Object? raw;
+
+    try {
+      raw = await _api.authMe(_bearer(accessToken));
+    } on DioException catch (e) {
+      return switch (e.response?.statusCode) {
+        null => const Err<CurrentUser>(NetworkFailure()),
+        HttpStatus.unauthorized => const Err<CurrentUser>(AuthFailure()),
+        _ => const Err<CurrentUser>(ServiceUnavailableFailure()),
+      };
+    } on Object {
+      return const Err<CurrentUser>(NetworkFailure());
+    }
+
+    final CurrentUser? parsed = AnswerParser.parse(
+      raw,
+      CurrentUser.fromJson,
+      from: 'identity',
+    );
+
+    return parsed == null
+        ? const Err<CurrentUser>(
+            UnreadableAnswerFailure(source: UnreadableAnswerSource.identity),
+          )
+        : new Ok<CurrentUser>(parsed);
+  }
+
+  @override
   Future<Result<LoginOutcome>> login({
     required String email,
     required String password,

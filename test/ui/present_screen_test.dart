@@ -82,6 +82,20 @@ void main() {
     await _pump(tester, vm);
 
     expect(find.textContaining('about a minute'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    expect(find.text('Cancel proof generation?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    verifyNever(() => vm.done());
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    await tester.tap(find.text('Leave'));
+    await tester.pump();
+    verify(() => vm.done()).called(1);
   });
 
   testWidgets('shows the answer as a code and offers the link', (

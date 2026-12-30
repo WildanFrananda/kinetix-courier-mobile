@@ -9,14 +9,21 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_bottom_action_bar.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_confirm_dialog.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_copyable_detail_row.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_pod_preview.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_slide_to_confirm.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/ui/widgets/order/signature_pad_dialog.dart';
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:provider/provider.dart';
 
 part '../../widgets/order/cancelled_view.dart';
+part '../../widgets/order/order_primary_action_button.dart';
 part '../../widgets/order/order_view.dart';
+part '../../widgets/order/pod_checklist_row.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({required this.order, super.key});

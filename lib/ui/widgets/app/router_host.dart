@@ -1,9 +1,17 @@
 part of '../../app.dart';
 
-class _RouterHost extends StatelessWidget {
+class _RouterHost extends StatefulWidget {
   const _RouterHost({required this.root});
 
   final AppRootViewModel root;
+
+  @override
+  State<_RouterHost> createState() => _RouterHostState();
+}
+
+class _RouterHostState extends State<_RouterHost> {
+  final GlobalKey<NavigatorState> _navigatorKey =
+      new GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -18,12 +26,18 @@ class _RouterHost extends StatelessWidget {
       canPop: stack.length <= 1,
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) {
-          router.pop();
+          final NavigatorState? navigator = _navigatorKey.currentState;
+          if (navigator != null) {
+            unawaited(navigator.maybePop());
+          } else {
+            router.pop();
+          }
         }
       },
       child: Stack(
         children: <Widget>[
           Navigator(
+            key: _navigatorKey,
             pages: <Page<dynamic>>[
               for (final AppRoute route in stack) mapper.toPage(route),
             ],
@@ -33,7 +47,9 @@ class _RouterHost extends StatelessWidget {
             Positioned(
               left: 0,
               top: 0,
-              child: HolderRuntimeView(controller: root.holderController),
+              child: HolderRuntimeView(
+                controller: widget.root.holderController,
+              ),
             ),
         ],
       ),

@@ -1,3 +1,4 @@
+export 'package:kinetix_courier/models/auth/current_user.dart';
 export 'package:kinetix_courier/models/auth/driver_availability.dart';
 export 'package:kinetix_courier/models/auth/driver_profile.dart';
 export 'package:kinetix_courier/models/auth/driver_session.dart';
@@ -14,4 +15,5 @@ export 'package:kinetix_courier/models/credential/presented_answer.dart';
 export 'package:kinetix_courier/models/order/courier_dispatch_page.dart';
 export 'package:kinetix_courier/models/order/delivery_proof_draft.dart';
 export 'package:kinetix_courier/models/order/order.dart';
+export 'package:kinetix_courier/models/settings/app_preferences.dart';
 export 'package:kinetix_courier/models/tracking/telemetry_ping.dart';

@@ -57,6 +57,9 @@ abstract class DriverApi {
     @Body() LogoutRequest body,
   );
 
+  @GET('${AppConfig.authPath}/me')
+  Future<dynamic> authMe(@Header('Authorization') String authorization);
+
   @GET('${AppConfig.matchingPath}/driver/me')
   Future<dynamic> me(@Header('Authorization') String authorization);
 

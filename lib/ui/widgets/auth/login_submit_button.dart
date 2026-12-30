@@ -30,12 +30,9 @@ class _LoginSubmitButton extends StatelessWidget {
           ? vm.submitCode
           : vm.submit,
       child: submitting
-          ? SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: loadingLabel,
-              ),
+          ? KinetixDotsLoader(
+              color: context.colorScheme.primary,
+              semanticsLabel: loadingLabel,
             )
           : Text(actionLabel),
     );

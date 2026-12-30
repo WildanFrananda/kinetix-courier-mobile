@@ -3,14 +3,45 @@ part of '../../screens/tracking/tracking_screen.dart';
 class _DutyControlCard extends StatelessWidget {
   const _DutyControlCard();
 
+  Future<void> _handleToggle(
+    BuildContext context,
+    TrackingViewModel vm,
+    bool currentlyOnDuty,
+    int activeOrderCount,
+  ) async {
+    if (currentlyOnDuty && activeOrderCount > 0) {
+      final AppLocalizations l10n = context.l10n;
+      final bool confirmed = await showKinetixConfirmDialog(
+        context,
+        title: l10n.confirmOffDutyTitle,
+        body: l10n.confirmOffDutyActiveBody,
+        confirmLabel: l10n.confirmOffDutyAction,
+        cancelLabel: l10n.commonCancel,
+        icon: Icons.power_settings_new,
+        tone: KinetixTone.warning,
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    await vm.toggleDuty();
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
-    final bool onDuty = context.select<TrackingViewModel, bool>(
+    final (
+      bool onDuty,
+      int activeCount,
+    ) = context.select<TrackingViewModel, (bool, int)>(
       (TrackingViewModel model) => switch (model.state) {
-        TrackingOnline(:final bool onDuty) => onDuty,
-        _ => false,
+        TrackingOnline(:final bool onDuty, :final List<Order> activeOrders) => (
+          onDuty,
+          activeOrders.length,
+        ),
+        _ => (false, 0),
       },
     );
     final ColorScheme scheme = context.colorScheme;
@@ -51,7 +82,8 @@ class _DutyControlCard extends StatelessWidget {
             ),
           ),
           value: onDuty,
-          onChanged: (_) => unawaited(vm.toggleDuty()),
+          onChanged: (_) =>
+              unawaited(_handleToggle(context, vm, onDuty, activeCount)),
         ),
       ),
     );

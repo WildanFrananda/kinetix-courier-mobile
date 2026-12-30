@@ -12,17 +12,21 @@ class _Scanning extends StatefulWidget {
 
 class _ScanningState extends State<_Scanning> {
   late final TextEditingController _manualController;
+  late final MobileScannerController _scannerController;
   bool _manualEntry = false;
+  bool _torchEnabled = false;
 
   @override
   void initState() {
     super.initState();
     _manualController = TextEditingController();
+    _scannerController = MobileScannerController();
   }
 
   @override
   void dispose() {
     _manualController.dispose();
+    unawaited(_scannerController.dispose());
     super.dispose();
   }
 
@@ -33,9 +37,23 @@ class _ScanningState extends State<_Scanning> {
     }
   }
 
+  Future<void> _toggleTorch() async {
+    try {
+      await _scannerController.toggleTorch();
+      if (mounted) {
+        setState(() {
+          _torchEnabled = !_torchEnabled;
+        });
+      }
+    } on Object catch (e) {
+      AppLogger.debug('camera torch toggle unavailable: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
     final double cameraHeight = min(
       MediaQuery.sizeOf(context).height * 0.45,
       360.0,
@@ -66,38 +84,87 @@ class _ScanningState extends State<_Scanning> {
               child: Text(l10n.commonContinue),
             ),
           ] else
-            Semantics(
-              label: l10n.presentCameraSemanticsLabel,
-              hint: l10n.presentCameraSemanticsHint,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  height: cameraHeight,
-                  child: MobileScanner(
-                    errorBuilder:
-                        (BuildContext context, MobileScannerException error) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: StatusBanner(
-                                message: l10n.presentCameraUnavailable(
-                                  error.errorCode.name,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                height: cameraHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    Semantics(
+                      container: true,
+                      label: l10n.presentCameraSemanticsLabel,
+                      hint: l10n.presentCameraSemanticsHint,
+                      child: MobileScanner(
+                        controller: _scannerController,
+                        errorBuilder:
+                            (
+                              BuildContext context,
+                              MobileScannerException error,
+                            ) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: StatusBanner(
+                                    message: l10n.presentCameraUnavailable(
+                                      error.errorCode.name,
+                                    ),
+                                    tone: StatusBannerTone.warning,
+                                    liveRegion: true,
+                                  ),
                                 ),
-                                tone: StatusBannerTone.warning,
-                                liveRegion: true,
-                              ),
-                            ),
-                          );
-                        },
-                    onDetect: (BarcodeCapture capture) {
-                      final String? text =
-                          capture.barcodes.firstOrNull?.rawValue;
+                              );
+                            },
+                        onDetect: (BarcodeCapture capture) {
+                          final String? text =
+                              capture.barcodes.firstOrNull?.rawValue;
 
-                      if (text != null) {
-                        widget.onScanned(text);
-                      }
-                    },
-                  ),
+                          if (text != null) {
+                            widget.onScanned(text);
+                          }
+                        },
+                      ),
+                    ),
+                    IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: CustomPaint(
+                          painter: _ScanViewfinderPainter(
+                            color: scheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: Semantics(
+                        toggled: _torchEnabled,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: const Color(0xE6000000),
+                            borderRadius: KinetixShapes.mediumRadius,
+                            border: Border.all(
+                              color: KinetixPalette.darkTextPrimary,
+                            ),
+                          ),
+                          child: IconButton(
+                            tooltip: _torchEnabled
+                                ? l10n.presentTorchOffTooltip
+                                : l10n.presentTorchOnTooltip,
+                            color: _torchEnabled
+                                ? KinetixPalette.darkAccent
+                                : KinetixPalette.darkTextPrimary,
+                            onPressed: () => unawaited(_toggleTorch()),
+                            icon: Icon(
+                              _torchEnabled
+                                  ? Icons.flash_on
+                                  : Icons.flash_off_outlined,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

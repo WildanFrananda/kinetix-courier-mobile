@@ -44,6 +44,9 @@ class _MemoryStore implements OfflinePositionStore {
   );
 
   @override
+  Future<int> countForOwner(CourierPrincipalId owner) async => of(owner).length;
+
+  @override
   Future<void> add(CourierPrincipalId owner, TelemetryPing ping) async {
     of(owner)[ping.recordedAt.microsecondsSinceEpoch] = ping;
   }
@@ -866,5 +869,101 @@ void main() {
         verifyNever(() => channel.setStatus(any()));
       });
     });
+  });
+
+  group('location stream stability on duty transitions', () {
+    test(
+      'transient location error during goOnDuty declaration does not emit a problem',
+      () {
+        inFakeTime((FakeAsync async) {
+          final Completer<ChannelReply> statusReply =
+              new Completer<ChannelReply>();
+          when(
+            () => channel.setStatus('online'),
+          ).thenAnswer((_) => statusReply.future);
+          build();
+          final List<Failure> problems = <Failure>[];
+          sut.problems.listen(problems.add);
+
+          sut.goOnDuty().ignore();
+          async.flushMicrotasks();
+
+          positions.addError(StateError('transient FGS startup error'));
+          async.elapse(DutyRepositoryImpl.locationErrorGrace * 2);
+          statusReply.complete(_status('online'));
+          async.flushMicrotasks();
+
+          expect(problems, isEmpty);
+        });
+      },
+    );
+
+    test(
+      'transient location error that recovers within grace period is suppressed, while persistent error is reported',
+      () {
+        inFakeTime((FakeAsync async) {
+          build();
+          final List<Failure> problems = <Failure>[];
+          sut.problems.listen(problems.add);
+
+          sut.goOnDuty().ignore();
+          async.flushMicrotasks();
+
+          positions.addError(StateError('transient blip'));
+          async.elapse(
+            DutyRepositoryImpl.locationErrorGrace -
+                const Duration(milliseconds: 100),
+          );
+          positions.add(_pos(-6.2, 106.8));
+          async.elapse(DutyRepositoryImpl.locationErrorGrace);
+          expect(problems, isEmpty);
+
+          positions.addError(StateError('persistent loss'));
+          async.elapse(DutyRepositoryImpl.locationErrorGrace);
+          expect(problems, const <Failure>[
+            PermissionFailure(reason: PermissionFailureReason.unavailable),
+          ]);
+        });
+      },
+    );
+
+    test(
+      'goOnDuty waits for previous position subscription cancel before starting a new stream',
+      () async {
+        final Completer<void> cancelDone = new Completer<void>();
+        int listenCalls = 0;
+        final StreamController<Position> firstStream =
+            new StreamController<Position>(onCancel: () => cancelDone.future);
+        final StreamController<Position> secondStream =
+            new StreamController<Position>.broadcast();
+        addTearDown(() async {
+          await secondStream.close();
+          if (!cancelDone.isCompleted) {
+            cancelDone.complete();
+          }
+          await firstStream.close();
+        });
+
+        when(() => location.positions()).thenAnswer((_) {
+          listenCalls++;
+
+          return listenCalls == 1 ? firstStream.stream : secondStream.stream;
+        });
+
+        build();
+        await sut.goOnDuty();
+        expect(listenCalls, 1);
+
+        await sut.goOffDuty();
+
+        final Future<Result<DriverAvailability>> reOnDuty = sut.goOnDuty();
+        await Future<void>.delayed(Duration.zero);
+        expect(listenCalls, 1);
+
+        cancelDone.complete();
+        await reOnDuty;
+        expect(listenCalls, 2);
+      },
+    );
   });
 }

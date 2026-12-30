@@ -39,6 +39,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonHidePassword => 'Hide password';
 
   @override
+  String get commonPullToRefresh => 'Pull to refresh';
+
+  @override
+  String get commonReleaseToRefresh => 'Release to refresh';
+
+  @override
+  String get commonRefreshing => 'Refreshing…';
+
+  @override
   String get configErrorTitle => 'This build cannot start';
 
   @override
@@ -105,6 +114,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginGoToRegister => 'Don\'t have an account? Register';
 
   @override
+  String get loginSwitchLanguageTooltip => 'Switch language';
+
+  @override
+  String loginCodeExpiresIn(String time) {
+    return 'Code expires in $time';
+  }
+
+  @override
   String get registerTitle => 'Register Driver';
 
   @override
@@ -115,6 +132,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerSectionVehicle => 'Vehicle details';
+
+  @override
+  String get registerVehiclePresetsLabel => 'Quick vehicle preset';
+
+  @override
+  String get registerPresetMotorcycle => 'Motorcycle · 20 kg';
+
+  @override
+  String get registerPresetCar => 'Car · 150 kg';
+
+  @override
+  String get registerPresetVan => 'Van · 800 kg';
+
+  @override
+  String get registerPasswordRuleMin => 'At least 12 characters';
+
+  @override
+  String get registerPasswordRuleMax => 'At most 72 bytes';
+
+  @override
+  String get registerPasswordRuleMet => 'met';
+
+  @override
+  String get registerPasswordRuleUnmet => 'not met';
 
   @override
   String get registerFullNameLabel => 'Full Name';
@@ -233,6 +274,222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackingNoDeliveries => 'No deliveries recorded yet.';
+
+  @override
+  String get navDuty => 'Duty';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String trackingOfflineQueueBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count GPS fixes queued offline · syncing automatically',
+      one: '1 GPS fix queued offline · syncing automatically',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackingShiftDeliveredLabel => 'Delivered';
+
+  @override
+  String get trackingShiftActiveLabel => 'Active';
+
+  @override
+  String get trackingShiftEarningsLabel => 'Recorded fees';
+
+  @override
+  String get trackingViewAllHistory => 'View all';
+
+  @override
+  String trackingDeliveredToast(String orderTitle) {
+    return 'Delivery $orderTitle completed!';
+  }
+
+  @override
+  String get confirmSignOutTitle => 'Sign out?';
+
+  @override
+  String get confirmSignOutBody =>
+      'You will go off duty and stop receiving delivery dispatches until you sign in again.';
+
+  @override
+  String get confirmSignOutActiveWarning =>
+      'You still have active deliveries in progress. Sign out only if you are switching devices.';
+
+  @override
+  String get confirmOffDutyTitle => 'Go off duty?';
+
+  @override
+  String get confirmOffDutyActiveBody =>
+      'You still have active deliveries assigned. Going off duty pauses location sharing for new dispatches.';
+
+  @override
+  String get confirmOffDutyAction => 'Go off duty';
+
+  @override
+  String get confirmAbortProofTitle => 'Cancel proof generation?';
+
+  @override
+  String get confirmAbortProofBody =>
+      'Your zero-knowledge proof is still being calculated. Leaving now discards this progress.';
+
+  @override
+  String get confirmAbortProofAction => 'Leave';
+
+  @override
+  String get historyFilterAll => 'All';
+
+  @override
+  String get historyFilterDelivered => 'Delivered';
+
+  @override
+  String get historyFilterCancelled => 'Cancelled';
+
+  @override
+  String get historyLoadMore => 'Load more deliveries';
+
+  @override
+  String get historyEmptyFiltered => 'No deliveries match this filter.';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountSectionProfile => 'Courier profile';
+
+  @override
+  String get accountSectionVehicle => 'Fleet vehicle';
+
+  @override
+  String get accountSectionPreferences => 'App preferences';
+
+  @override
+  String get accountSectionSystem => 'System & security';
+
+  @override
+  String get accountFieldEmail => 'Email';
+
+  @override
+  String get accountFieldTwoFactor => 'Two-factor auth';
+
+  @override
+  String get accountTwoFactorEnabled => 'Enabled';
+
+  @override
+  String get accountTwoFactorDisabled => 'Not enabled';
+
+  @override
+  String get accountFieldVehiclePlate => 'Vehicle plate';
+
+  @override
+  String get accountFieldCapacity => 'Capacity';
+
+  @override
+  String get accountFieldStanding => 'Fleet status';
+
+  @override
+  String get accountStandingApproved => 'Verified';
+
+  @override
+  String get accountPreferenceTheme => 'Appearance';
+
+  @override
+  String get accountThemeSystem => 'System';
+
+  @override
+  String get accountThemeLight => 'Light';
+
+  @override
+  String get accountThemeDark => 'Dark';
+
+  @override
+  String get accountPreferenceLanguage => 'Language';
+
+  @override
+  String get accountLanguageSystem => 'Auto';
+
+  @override
+  String get accountLanguageEn => 'EN';
+
+  @override
+  String get accountLanguageId => 'ID';
+
+  @override
+  String get accountCredentialTileTitle => 'Verified fleet credential';
+
+  @override
+  String get accountCredentialTileSubtitle =>
+      'Share delivery history privately with zero-knowledge proof';
+
+  @override
+  String get accountPermissionsTileTitle => 'Location & app settings';
+
+  @override
+  String get accountPermissionsTileSubtitle =>
+      'Manage background GPS and notification permissions';
+
+  @override
+  String get accountAppVersionLabel => 'App version';
+
+  @override
+  String get accountSignOutButton => 'Sign out';
+
+  @override
+  String get orderSlideToPickup => 'Slide to mark picked up';
+
+  @override
+  String get orderSlideToDeliver => 'Slide to mark delivered';
+
+  @override
+  String get orderCopyTooltip => 'Copy';
+
+  @override
+  String get orderCopiedToast => 'Copied to clipboard';
+
+  @override
+  String get orderPodViewPhoto => 'Preview photo';
+
+  @override
+  String get orderPodRetakePhoto => 'Retake';
+
+  @override
+  String get orderPodPreviewPhotoTitle => 'Parcel photo';
+
+  @override
+  String get orderPodPhotoPreviewUnavailable =>
+      'Photo is archived securely on the server. Preview is unavailable.';
+
+  @override
+  String get orderFieldAssignedAt => 'Assigned';
+
+  @override
+  String get orderFieldDeliveredAt => 'Delivered';
+
+  @override
+  String get orderDeliveredReadOnlyBanner =>
+      'Delivery completed. Proof of delivery is archived below.';
+
+  @override
+  String get orderSignatureArchivedSemantics => 'Archived recipient signature';
+
+  @override
+  String get accountLanguageEnglishFull => 'English';
+
+  @override
+  String get accountLanguageIndonesianFull => 'Indonesian';
+
+  @override
+  String get presentTorchOnTooltip => 'Turn on flashlight';
+
+  @override
+  String get presentTorchOffTooltip => 'Turn off flashlight';
 
   @override
   String orderJobTitleFallback(int orderId) {
