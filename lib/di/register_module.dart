@@ -9,8 +9,7 @@ import 'package:kinetix_courier/services/seal/seal_api.dart';
 @module
 abstract class RegisterModule {
   @lazySingleton
-  TurnstileConfig get turnstileConfig =>
-      const TurnstileConfig.fromEnvironment();
+  TurnstileConfig get turnstileConfig => new TurnstileConfig.fromEnvironment();
 
   @lazySingleton
   Dio get dio => new Dio(

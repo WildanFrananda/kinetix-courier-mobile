@@ -20,7 +20,7 @@ class RegisterViewModel extends ChangeNotifier
     this._session, [
     TurnstileConfig? turnstileConfig,
   ]) : _turnstileConfig =
-           turnstileConfig ?? const TurnstileConfig.fromEnvironment();
+           turnstileConfig ?? new TurnstileConfig.fromEnvironment();
 
   static const int minPasswordLength = 12;
   static const int maxPasswordBytes = 72;

@@ -67,8 +67,8 @@ abstract final class AppCheckActivation {
       );
 
       return 'Firebase App Check could not start, so this app cannot prove it '
-          'is genuine. Check the FIREBASE_* values in '
-          'dart_defines/<environment>.json.';
+          'is genuine. Check the FIREBASE_* values in .env.dev / .env.prod '
+          'and regenerate with dart run build_runner build.';
     }
 
     return null;

@@ -18,14 +18,14 @@ jobs:
 
       - name: Verify release configuration and signing secrets
         env:
-          KINETIX_DEFINES_JSON: ${{ secrets.KINETIX_PRODUCTION_DEFINES_JSON }}
+          KINETIX_ENV_PROD: ${{ secrets.KINETIX_ENV_PROD }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KINETIX_DEFINES_JSON" ]; then
-            echo "KINETIX_PRODUCTION_DEFINES_JSON secret must be set for release builds."
+          if [ -z "$KINETIX_ENV_PROD" ]; then
+            echo "KINETIX_ENV_PROD secret must be set for release builds."
             exit 1
           fi
           if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
@@ -64,15 +64,17 @@ jobs:
           output: sbom.spdx.json
           exit-code: "0"
 
-      - name: Prepare signing keystore and dart defines
+      - name: Prepare Envied env files and signing keystore
         env:
-          KINETIX_DEFINES_JSON: ${{ secrets.KINETIX_PRODUCTION_DEFINES_JSON }}
+          KINETIX_ENV_PROD: ${{ secrets.KINETIX_ENV_PROD }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          printf '%s' "$KINETIX_DEFINES_JSON" > "$RUNNER_TEMP/production.json"
+          printf '%s\n' "$KINETIX_ENV_PROD" > .env.prod
+          cp .env.prod .env.dev
+          sed -i 's/APP_CHECK_PROVIDER=attestation/APP_CHECK_PROVIDER=debug/' .env.dev
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kinetix-release.jks"
           cat <<EOF > android/key.properties
           storePassword=$ANDROID_KEYSTORE_PASSWORD
@@ -81,19 +83,19 @@ jobs:
           storeFile=$RUNNER_TEMP/kinetix-release.jks
           EOF
 
-      - name: Verify and build signed release artifacts
+      - name: Verify and build signed obfuscated release artifacts
         run: |
           flutter pub get
           flutter gen-l10n
           dart run build_runner build
           flutter analyze
           flutter test
-          flutter build apk --release --dart-define-from-file="$RUNNER_TEMP/production.json"
-          flutter build appbundle --release --dart-define-from-file="$RUNNER_TEMP/production.json"
+          flutter build apk --release --obfuscate --split-debug-info=build/debug-info/apk
+          flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info/appbundle
 
-      - name: Clean up temporary signing files
+      - name: Clean up temporary env and signing files
         if: always()
-        run: rm -f "$RUNNER_TEMP/kinetix-release.jks" "$RUNNER_TEMP/production.json" android/key.properties
+        run: rm -f "$RUNNER_TEMP/kinetix-release.jks" android/key.properties .env.dev .env.prod lib/generated/core/config/*_env.g.dart
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

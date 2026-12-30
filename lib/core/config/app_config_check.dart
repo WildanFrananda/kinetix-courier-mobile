@@ -21,8 +21,8 @@ abstract final class AppConfigCheck {
 
   static String? _problemWith(String name, String value, String scheme) {
     if (value.isEmpty) {
-      return '$name is not set. Build with '
-          '--dart-define-from-file=dart_defines/<environment>.json.';
+      return '$name is not set. Configure .env.dev / .env.prod and run '
+          'dart run build_runner build.';
     }
 
     final Uri? uri = Uri.tryParse(value);
@@ -49,7 +49,7 @@ abstract final class AppConfigCheck {
   static String? _firebaseProblem(String name, String value) {
     if (value.isEmpty) {
       return '$name is not set. Copy it from the Firebase console into '
-          'dart_defines/<environment>.json.';
+          '.env.dev / .env.prod and run dart run build_runner build.';
     }
 
     if (name == 'FIREBASE_MESSAGING_SENDER_ID' &&

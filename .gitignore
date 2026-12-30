@@ -67,6 +67,7 @@ android/key.properties
 .env
 .env.*
 !*.example
+lib/generated/core/config/*_env.g.dart
 
 # FVM Version Cache
 .fvm/

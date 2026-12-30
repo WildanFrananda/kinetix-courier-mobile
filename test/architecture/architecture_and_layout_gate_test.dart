@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
 
 final RegExp _packageImportPattern = new RegExp(
   r'''^import\s+['"]package:kinetix_courier/([^/]+)/''',
@@ -298,4 +299,35 @@ void main() {
 
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
+
+  test(
+    'forbids fromEnvironment in lib/ and keeps appVersion synced with pubspec.yaml',
+    () {
+      final List<String> violations = <String>[];
+      final RegExp fromEnvPattern = new RegExp(
+        r'\b(String|bool|int)\.fromEnvironment\s*\(',
+      );
+
+      for (final File file in _dartFiles(libDir)) {
+        final String rel = _relativeToLib(libDir, file);
+        if (rel.startsWith('generated/')) {
+          continue;
+        }
+
+        if (fromEnvPattern.hasMatch(file.readAsStringSync())) {
+          violations.add('$rel uses fromEnvironment instead of Envied');
+        }
+      }
+
+      expect(violations, isEmpty, reason: violations.join('\n'));
+
+      final String pubspec = new File('pubspec.yaml').readAsStringSync();
+      final RegExpMatch? match = new RegExp(
+        r'^version:\s*([^\s+]+)',
+        multiLine: true,
+      ).firstMatch(pubspec);
+      expect(match, isNotNull);
+      expect(AppConfig.appVersion, match!.group(1));
+    },
+  );
 }

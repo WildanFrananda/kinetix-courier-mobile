@@ -1,37 +1,37 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:kinetix_courier/core/config/dev_env.dart';
+import 'package:kinetix_courier/core/config/prod_env.dart';
+
 abstract final class AppConfig {
-  static const String httpBase = String.fromEnvironment('HTTP_BASE');
+  static String get httpBase =>
+      kReleaseMode ? ProdEnv.httpBase : DevEnv.httpBase;
 
-  static const String wsBase = String.fromEnvironment('WS_BASE');
+  static String get wsBase => kReleaseMode ? ProdEnv.wsBase : DevEnv.wsBase;
 
-  static const String appCheckProvider = String.fromEnvironment(
-    'APP_CHECK_PROVIDER',
-  );
+  static String get appCheckProvider =>
+      kReleaseMode ? ProdEnv.appCheckProvider : DevEnv.appCheckProvider;
 
-  static const String firebaseProjectId = String.fromEnvironment(
-    'FIREBASE_PROJECT_ID',
-  );
+  static String get firebaseProjectId =>
+      kReleaseMode ? ProdEnv.firebaseProjectId : DevEnv.firebaseProjectId;
 
-  static const String firebaseMessagingSenderId = String.fromEnvironment(
-    'FIREBASE_MESSAGING_SENDER_ID',
-  );
+  static String get firebaseMessagingSenderId => kReleaseMode
+      ? ProdEnv.firebaseMessagingSenderId
+      : DevEnv.firebaseMessagingSenderId;
 
-  static const String firebaseApiKeyAndroid = String.fromEnvironment(
-    'FIREBASE_API_KEY_ANDROID',
-  );
+  static String get firebaseApiKeyAndroid => kReleaseMode
+      ? ProdEnv.firebaseApiKeyAndroid
+      : DevEnv.firebaseApiKeyAndroid;
 
-  static const String firebaseAppIdAndroid = String.fromEnvironment(
-    'FIREBASE_APP_ID_ANDROID',
-  );
+  static String get firebaseAppIdAndroid =>
+      kReleaseMode ? ProdEnv.firebaseAppIdAndroid : DevEnv.firebaseAppIdAndroid;
 
-  static const String firebaseApiKeyIos = String.fromEnvironment(
-    'FIREBASE_API_KEY_IOS',
-  );
+  static String get firebaseApiKeyIos =>
+      kReleaseMode ? ProdEnv.firebaseApiKeyIos : DevEnv.firebaseApiKeyIos;
 
-  static const String firebaseAppIdIos = String.fromEnvironment(
-    'FIREBASE_APP_ID_IOS',
-  );
+  static String get firebaseAppIdIos =>
+      kReleaseMode ? ProdEnv.firebaseAppIdIos : DevEnv.firebaseAppIdIos;
 
-  static const Map<String, String> firebaseDefines = <String, String>{
+  static Map<String, String> get firebaseDefines => <String, String>{
     'FIREBASE_PROJECT_ID': firebaseProjectId,
     'FIREBASE_MESSAGING_SENDER_ID': firebaseMessagingSenderId,
     'FIREBASE_API_KEY_ANDROID': firebaseApiKeyAndroid,
@@ -42,10 +42,7 @@ abstract final class AppConfig {
 
   static const String clientName = 'courier-app';
 
-  static const String appVersion = String.fromEnvironment(
-    'APP_VERSION',
-    defaultValue: '1.0.0',
-  );
+  static const String appVersion = '1.0.0';
 
   static const String clientHeader = 'X-Kinetix-Client';
 

@@ -3,7 +3,7 @@ import 'package:kinetix_courier/core/config/app_config.dart';
 class TurnstileConfig {
   const TurnstileConfig({required this.baseUrl});
 
-  const TurnstileConfig.fromEnvironment() : baseUrl = AppConfig.httpBase;
+  TurnstileConfig.fromEnvironment() : baseUrl = AppConfig.httpBase;
 
   static const String defaultChallengePath = '/api/v1/edge/turnstile/challenge';
 

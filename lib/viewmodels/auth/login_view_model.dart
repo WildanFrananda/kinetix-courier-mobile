@@ -19,7 +19,7 @@ class LoginViewModel extends ChangeNotifier
     this._session, [
     TurnstileConfig? turnstileConfig,
   ]) : _turnstileConfig =
-           turnstileConfig ?? const TurnstileConfig.fromEnvironment();
+           turnstileConfig ?? new TurnstileConfig.fromEnvironment();
 
   static final RegExp _sixDigits = new RegExp(r'^\d{6}$');
 

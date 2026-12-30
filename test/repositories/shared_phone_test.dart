@@ -261,9 +261,13 @@ void main() {
           speedAccuracy: 1,
         ),
       );
-      await Future<void>.delayed(
-        DutyRepositoryImpl.cadence + const Duration(milliseconds: 500),
+      final DateTime recordDeadline = DateTime.now().add(
+        DutyRepositoryImpl.cadence + const Duration(seconds: 3),
       );
+      while (await store.count() == 0 &&
+          DateTime.now().isBefore(recordDeadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
       await duty.goOffDuty();
       await channel.disconnect();
 

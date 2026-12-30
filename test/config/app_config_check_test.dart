@@ -1,9 +1,26 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/core/config/app_config.dart';
 import 'package:kinetix_courier/core/config/app_config_check.dart';
+import 'package:kinetix_courier/core/config/dev_env.dart';
+import 'package:kinetix_courier/core/config/prod_env.dart';
 import 'package:kinetix_courier/core/config/turnstile_config.dart';
+
+Map<String, String> _parseDotEnv(String content) {
+  final Map<String, String> result = <String, String>{};
+  for (final String rawLine in content.split('\n')) {
+    final String line = rawLine.trim();
+    if (line.isEmpty || line.startsWith('#')) {
+      continue;
+    }
+    final int sep = line.indexOf('=');
+    if (sep > 0) {
+      result[line.substring(0, sep).trim()] = line.substring(sep + 1).trim();
+    }
+  }
+  return result;
+}
 
 void main() {
   const Map<String, String> firebase = <String, String>{
@@ -129,46 +146,68 @@ void main() {
     });
   }
 
-  final Map<String, bool> releaseBuilds = <String, bool>{
-    'production': true,
-    'lab': false,
+  final Map<String, bool> envTemplates = <String, bool>{
+    '.env.prod.example': true,
+    '.env.dev.example': false,
   };
 
-  for (final MapEntry<String, bool> environment in releaseBuilds.entries) {
+  for (final MapEntry<String, bool> template in envTemplates.entries) {
     test(
-      'dart_defines/${environment.key}.json names everything, and only the Firebase values are left for the console',
+      '${template.key} names everything, and only the Firebase values are left for the console',
       () {
-        final Map<String, dynamic> defines =
-            jsonDecode(
-                  new File(
-                    'dart_defines/${environment.key}.json',
-                  ).readAsStringSync(),
-                )
-                as Map<String, dynamic>;
-        final Map<String, String> firebaseDefines = <String, String>{
-          for (final String name in firebase.keys)
-            name: defines[name] as String,
+        final Map<String, String> values = _parseDotEnv(
+          new File(template.key).readAsStringSync(),
+        );
+        final Map<String, String> firebaseValues = <String, String>{
+          for (final String name in firebase.keys) name: values[name] ?? '',
         };
 
         final List<String> problems = check(
-          defines['HTTP_BASE'] as String,
-          defines['WS_BASE'] as String,
-          firebaseDefines: firebaseDefines,
-          provider: defines['APP_CHECK_PROVIDER'] as String,
-          releaseBuild: environment.value,
+          values['HTTP_BASE'] ?? '',
+          values['WS_BASE'] ?? '',
+          firebaseDefines: firebaseValues,
+          provider: values['APP_CHECK_PROVIDER'] ?? '',
+          releaseBuild: template.value,
         );
 
-        expect(defines.keys, containsAll(firebase.keys));
+        expect(values.keys, containsAll(firebase.keys));
         expect(
           problems,
           hasLength(
-            firebaseDefines.values.where((String v) => v.isEmpty).length,
+            firebaseValues.values.where((String v) => v.isEmpty).length,
           ),
         );
         expect(problems, everyElement(contains('Firebase console')));
       },
     );
   }
+
+  test(
+    'Envied stores all env values XOR-obfuscated with zero plaintext leaks',
+    () {
+      expect(AppConfig.httpBase, startsWith('https://'));
+      expect(AppConfig.wsBase, startsWith('wss://'));
+      expect(DevEnv.appCheckProvider, 'debug');
+      expect(ProdEnv.appCheckProvider, 'attestation');
+
+      for (final String generatedPath in const <String>[
+        'lib/generated/core/config/dev_env.g.dart',
+        'lib/generated/core/config/prod_env.g.dart',
+      ]) {
+        final String generated = new File(generatedPath).readAsStringSync();
+        expect(generated, contains('_enviedkey'));
+        expect(generated, contains('_envieddata'));
+        expect(generated, isNot(contains(DevEnv.httpBase)));
+        expect(generated, isNot(contains(ProdEnv.httpBase)));
+        if (DevEnv.firebaseApiKeyAndroid.isNotEmpty) {
+          expect(generated, isNot(contains(DevEnv.firebaseApiKeyAndroid)));
+        }
+        if (ProdEnv.firebaseApiKeyAndroid.isNotEmpty) {
+          expect(generated, isNot(contains(ProdEnv.firebaseApiKeyAndroid)));
+        }
+      }
+    },
+  );
 
   test(
     'TurnstileConfig resolves hosted challenge URI and rejects unsafe paths',

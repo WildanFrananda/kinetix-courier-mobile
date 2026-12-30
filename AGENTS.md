@@ -156,7 +156,7 @@ Unsent fixes are keyed by `<courierPrincipalId>:<microseconds, 17 digits>` (capp
 
 ### Build configuration & client attestation
 
-`HTTP_BASE`, `WS_BASE`, Firebase dart-defines, and `APP_CHECK_PROVIDER` have no defaults and come strictly from `--dart-define-from-file=dart_defines/<environment>.json`. `AppConfigCheck` refuses to start with missing values or `APP_CHECK_PROVIDER=debug` in release builds. `X-Kinetix-Client: courier-app` and `X-Kinetix-App-Version` travel on auth/courier requests; `X-Firebase-AppCheck` travels on login, `2fa/verify`, register, and refresh.
+`HTTP_BASE`, `WS_BASE`, Firebase settings, and `APP_CHECK_PROVIDER` have no defaults and are never passed via `--dart-define`. They are compiled from gitignored `.env.dev` (Debug/Profile) and `.env.prod` (Release) files using `envied` (`obfuscate: true`, `requireEnvFile: true`, `useConstantCase: true`, `interpolate: false`, fresh `Random.secure()` XOR key per build). Generated `lib/generated/core/config/*_env.g.dart` files are strictly gitignored. `AppConfig` routes via compile-time `kReleaseMode` so `DevEnv` is tree-shaken out of AOT release builds, stacked with `--obfuscate --split-debug-info` and Android R8 minification. `AppConfigCheck` refuses to start with missing values or `APP_CHECK_PROVIDER=debug` in release builds. `X-Kinetix-Client: courier-app` and `X-Kinetix-App-Version` travel on auth/courier requests; `X-Firebase-AppCheck` travels on login, `2fa/verify`, register, and refresh.
 
 ### Showing a credential (`seal`)
 

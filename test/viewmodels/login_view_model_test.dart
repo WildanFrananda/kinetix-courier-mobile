@@ -419,16 +419,24 @@ void main() {
     });
 
     test('reports unavailable when baseUrl is missing', () async {
+      final LoginViewModel unconfiguredVm = new LoginViewModel(
+        router,
+        session,
+        const TurnstileConfig(baseUrl: ''),
+      );
       logsIn(
         const Err<LoginOutcome>(
           BotChallengeRequiredFailure(BotChallengeReason.required),
         ),
       );
 
-      await submitCredentials();
+      unconfiguredVm
+        ..setEmail('driver@kinetix.test')
+        ..setPassword('secret');
+      await unconfiguredVm.submit();
 
-      expect(sut.awaitingBotChallenge, isFalse);
-      expect(sut.error, const BotChallengeUnavailableFailure());
+      expect(unconfiguredVm.awaitingBotChallenge, isFalse);
+      expect(unconfiguredVm.error, const BotChallengeUnavailableFailure());
     });
   });
 }
