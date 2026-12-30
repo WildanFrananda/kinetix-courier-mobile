@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/core/auth/turnstile_message_parser.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 sealed class TurnstileDialogResult {
@@ -71,6 +72,7 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
 
   late final WebViewController _controller;
   bool _resolved = false;
+  bool _loading = true;
 
   @override
   void initState() {
@@ -80,7 +82,14 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
   }
 
   Future<void> _configureWebView() async {
-    final String allowedHost = widget.challengeUri.host.toLowerCase();
+    try {
+      await _controller.setBackgroundColor(Colors.transparent);
+    } on Object {
+      // Ignored on platform stubs that do not support background color.
+    }
+    if (!mounted) {
+      return;
+    }
 
     await _controller.setJavaScriptMode(JavaScriptMode.unrestricted);
     if (!mounted) {
@@ -111,9 +120,42 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
     await _controller.setNavigationDelegate(
       NavigationDelegate(
         onNavigationRequest: (NavigationRequest request) {
-          return TurnstileMessageParser.shouldAllowUrl(request.url, allowedHost)
+          return TurnstileMessageParser.shouldAllowNavigation(
+                rawUrl: request.url,
+                challengeUri: widget.challengeUri,
+                isMainFrame: request.isMainFrame,
+              )
               ? NavigationDecision.navigate
               : NavigationDecision.prevent;
+        },
+        onPageStarted: (String url) {
+          if (!mounted || _resolved) {
+            return;
+          }
+
+          if (!TurnstileMessageParser.shouldAllowNavigation(
+            rawUrl: url,
+            challengeUri: widget.challengeUri,
+            isMainFrame: true,
+          )) {
+            unawaited(_controller.loadRequest(widget.challengeUri));
+          }
+        },
+        onPageFinished: (String url) {
+          if (!mounted || _resolved || url == 'about:blank') {
+            return;
+          }
+
+          if (_loading &&
+              TurnstileMessageParser.shouldAllowNavigation(
+                rawUrl: url,
+                challengeUri: widget.challengeUri,
+                isMainFrame: true,
+              )) {
+            setState(() {
+              _loading = false;
+            });
+          }
         },
         onHttpError: (HttpResponseError error) {
           if (mounted &&
@@ -182,7 +224,20 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
           height: dialogHeight,
           child: Semantics(
             label: l10n.turnstileChallengeSemantics,
-            child: WebViewWidget(controller: _controller),
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                WebViewWidget(controller: _controller),
+                if (_loading)
+                  Center(
+                    child: KinetixLinearLoader(
+                      width: 140,
+                      height: 3,
+                      semanticsLabel: l10n.turnstileChallengeSemantics,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

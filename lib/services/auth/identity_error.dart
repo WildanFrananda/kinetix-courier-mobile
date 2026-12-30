@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io' show HttpHeaders, HttpStatus;
 
 import 'package:dio/dio.dart';
@@ -24,9 +25,32 @@ abstract final class IdentityError {
   static const String exhaustedChallengeMessage =
       'This challenge allows no more attempts; sign in again';
 
-  static String? codeOf(Response<dynamic>? response) {
+  static Map<dynamic, dynamic>? _bodyOf(Response<dynamic>? response) {
     final Object? body = response?.data;
-    if (body is! Map<dynamic, dynamic>) {
+    if (body is Map<dynamic, dynamic>) {
+      return body;
+    }
+
+    if (body is String) {
+      final String trimmed = body.trim();
+      if (trimmed.isEmpty) {
+        return null;
+      }
+
+      try {
+        final Object? decoded = jsonDecode(trimmed);
+        return decoded is Map<dynamic, dynamic> ? decoded : null;
+      } on Object {
+        return null;
+      }
+    }
+
+    return null;
+  }
+
+  static String? codeOf(Response<dynamic>? response) {
+    final Map<dynamic, dynamic>? body = _bodyOf(response);
+    if (body == null) {
       return null;
     }
 
@@ -67,8 +91,8 @@ abstract final class IdentityError {
   }
 
   static String? minimumVersionOf(Response<dynamic>? response) {
-    final Object? body = response?.data;
-    if (body is! Map<dynamic, dynamic>) {
+    final Map<dynamic, dynamic>? body = _bodyOf(response);
+    if (body == null) {
       return null;
     }
 
@@ -80,8 +104,8 @@ abstract final class IdentityError {
   }
 
   static String? storeUrlOf(Response<dynamic>? response) {
-    final Object? body = response?.data;
-    if (body is! Map<dynamic, dynamic>) {
+    final Map<dynamic, dynamic>? body = _bodyOf(response);
+    if (body == null) {
       return null;
     }
 
@@ -123,8 +147,8 @@ abstract final class IdentityError {
   }
 
   static String? botChallengeUrlOf(Response<dynamic>? response) {
-    final Object? body = response?.data;
-    if (body is! Map<dynamic, dynamic>) {
+    final Map<dynamic, dynamic>? body = _bodyOf(response);
+    if (body == null) {
       return null;
     }
 
@@ -137,8 +161,8 @@ abstract final class IdentityError {
       return null;
     }
 
-    final Object? body = response?.data;
-    if (codeOf(response) == signInDelayed && body is Map<dynamic, dynamic>) {
+    final Map<dynamic, dynamic>? body = _bodyOf(response);
+    if (codeOf(response) == signInDelayed && body != null) {
       final Object? stated = body['retryAfterSeconds'];
       if (stated is num && stated > 0) {
         return new Duration(seconds: stated.ceil());
@@ -205,8 +229,8 @@ abstract final class IdentityError {
   }
 
   static String? _messageOf(Response<dynamic>? response) {
-    final Object? body = response?.data;
-    if (body is! Map<dynamic, dynamic>) {
+    final Map<dynamic, dynamic>? body = _bodyOf(response);
+    if (body == null) {
       return null;
     }
 

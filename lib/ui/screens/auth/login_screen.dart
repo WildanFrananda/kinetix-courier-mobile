@@ -35,6 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _wasTwoFactor = false;
+  bool _turnstileDialogOpen = false;
   Uri? _shownChallengeUri;
   Timer? _codeExpiryTimer;
   int _codeSecondsRemaining = 0;
@@ -116,18 +117,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _syncTurnstileDialog(LoginViewModel vm, Uri? challengeUri) {
     if (challengeUri == null) {
-      _shownChallengeUri = null;
+      if (!_turnstileDialogOpen) {
+        _shownChallengeUri = null;
+      }
 
       return;
     }
 
-    if (_shownChallengeUri == challengeUri) {
+    if (_turnstileDialogOpen || _shownChallengeUri == challengeUri) {
       return;
     }
 
     _shownChallengeUri = challengeUri;
+    _turnstileDialogOpen = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
+        _turnstileDialogOpen = false;
+
         return;
       }
 
@@ -136,25 +142,41 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _openTurnstileDialog(LoginViewModel vm, Uri challengeUri) async {
-    final TurnstileDialogResult result = await showTurnstileChallengeDialog(
-      context,
-      challengeUri: challengeUri,
-    );
+    final TurnstileDialogResult result;
+    try {
+      result = await showTurnstileChallengeDialog(
+        context,
+        challengeUri: challengeUri,
+      );
+    } finally {
+      _turnstileDialogOpen = false;
+      _shownChallengeUri = null;
+    }
 
     if (!mounted) {
       return;
     }
 
-    _shownChallengeUri = null;
-
     switch (result) {
       case TurnstileDialogToken(:final String token):
-        unawaited(vm.submit(turnstileToken: token));
+        _submitCredentials(vm, turnstileToken: token);
       case TurnstileDialogCancelled():
         vm.cancelBotChallenge();
       case TurnstileDialogFailed():
         vm.failBotChallenge();
     }
+  }
+
+  void _submitCredentials(LoginViewModel vm, {String? turnstileToken}) {
+    vm
+      ..setEmail(_emailController.text)
+      ..setPassword(_passwordController.text);
+    unawaited(vm.submit(turnstileToken: turnstileToken));
+  }
+
+  void _submitCode(LoginViewModel vm) {
+    vm.setCode(_codeController.text);
+    unawaited(vm.submitCode());
   }
 
   AppPreferencesViewModel? _maybePreferences(BuildContext context) {
@@ -317,7 +339,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             labelText: l10n.loginAuthCodeLabel,
                           ),
                           onChanged: vm.setCode,
-                          onSubmitted: (_) => unawaited(vm.submitCode()),
+                          onSubmitted: (_) => _submitCode(vm),
                         ),
                       ] else ...<Widget>[
                         TextField(
@@ -366,7 +388,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           onChanged: vm.setPassword,
-                          onSubmitted: (_) => unawaited(vm.submit()),
+                          onSubmitted: (_) => _submitCredentials(vm),
                         ),
                       ],
                       const SizedBox(height: 14),
@@ -374,6 +396,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       _LoginSubmitButton(
                         awaitingCode: awaitingCode,
                         submitting: submitting,
+                        onSubmit: awaitingCode
+                            ? () => _submitCode(vm)
+                            : () => _submitCredentials(vm),
                       ),
                     ],
                   ),

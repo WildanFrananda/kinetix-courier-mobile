@@ -4,15 +4,16 @@ class _LoginSubmitButton extends StatelessWidget {
   const _LoginSubmitButton({
     required this.awaitingCode,
     required this.submitting,
+    required this.onSubmit,
   });
 
   final bool awaitingCode;
   final bool submitting;
+  final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final LoginViewModel vm = context.read<LoginViewModel>();
     final bool delayed = context.select<LoginViewModel, bool>(
       (LoginViewModel model) => model.delayed,
     );
@@ -24,11 +25,7 @@ class _LoginSubmitButton extends StatelessWidget {
         : l10n.loginLoadingSignIn;
 
     return FilledButton(
-      onPressed: submitting || delayed
-          ? null
-          : awaitingCode
-          ? vm.submitCode
-          : vm.submit,
+      onPressed: submitting || delayed ? null : onSubmit,
       child: submitting
           ? KinetixDotsLoader(
               color: context.colorScheme.primary,

@@ -34,6 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   late final TextEditingController _capacityController;
 
   bool _obscurePassword = true;
+  bool _turnstileDialogOpen = false;
   String _passwordInput = '';
   int? _selectedCapacityPreset;
   Uri? _shownChallengeUri;
@@ -76,18 +77,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _syncTurnstileDialog(RegisterViewModel vm, Uri? challengeUri) {
     if (challengeUri == null) {
-      _shownChallengeUri = null;
+      if (!_turnstileDialogOpen) {
+        _shownChallengeUri = null;
+      }
 
       return;
     }
 
-    if (_shownChallengeUri == challengeUri) {
+    if (_turnstileDialogOpen || _shownChallengeUri == challengeUri) {
       return;
     }
 
     _shownChallengeUri = challengeUri;
+    _turnstileDialogOpen = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
+        _turnstileDialogOpen = false;
+
         return;
       }
 
@@ -99,16 +105,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
     RegisterViewModel vm,
     Uri challengeUri,
   ) async {
-    final TurnstileDialogResult result = await showTurnstileChallengeDialog(
-      context,
-      challengeUri: challengeUri,
-    );
+    final TurnstileDialogResult result;
+    try {
+      result = await showTurnstileChallengeDialog(
+        context,
+        challengeUri: challengeUri,
+      );
+    } finally {
+      _turnstileDialogOpen = false;
+      _shownChallengeUri = null;
+    }
 
     if (!mounted) {
       return;
     }
-
-    _shownChallengeUri = null;
 
     switch (result) {
       case TurnstileDialogToken(:final String token):

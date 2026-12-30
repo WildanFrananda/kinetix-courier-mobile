@@ -63,8 +63,28 @@ abstract final class TurnstileMessageParser {
     final String host = uri.host.toLowerCase();
 
     return host == 'challenges.cloudflare.com' ||
-        host.endsWith('.cloudflare.com') ||
         (allowedHost.isNotEmpty && host == allowedHost);
+  }
+
+  static bool shouldAllowNavigation({
+    required String rawUrl,
+    required Uri challengeUri,
+    required bool isMainFrame,
+  }) {
+    if (rawUrl == 'about:blank') {
+      return true;
+    }
+
+    final Uri? uri = Uri.tryParse(rawUrl);
+    if (uri == null || uri.scheme.toLowerCase() != 'https') {
+      return false;
+    }
+
+    if (isMainFrame) {
+      return isMainChallengeHttpError(uri, challengeUri);
+    }
+
+    return shouldAllowUrl(rawUrl, challengeUri.host.toLowerCase());
   }
 
   static bool isMainChallengeHttpError(Uri? requestUri, Uri challengeUri) {

@@ -182,4 +182,20 @@ void main() {
     await tester.pump();
     expect(prefsVm.locale, AppLocalePreference.id);
   });
+
+  testWidgets('syncs email and password fields to ViewModel before submit', (
+    WidgetTester tester,
+  ) async {
+    when(() => vm.email).thenReturn('driver@kinetix.id');
+    when(() => vm.password).thenReturn('secret-password-123');
+    await _pump(tester, vm);
+
+    await tester.tap(find.byType(FilledButton));
+
+    verifyInOrder(<void Function()>[
+      () => vm.setEmail('driver@kinetix.id'),
+      () => vm.setPassword('secret-password-123'),
+      () => vm.submit(),
+    ]);
+  });
 }

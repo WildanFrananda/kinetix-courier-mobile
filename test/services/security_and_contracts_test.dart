@@ -74,74 +74,123 @@ void main() {
       );
     });
 
-    test('Turnstile URL allowlist permits only HTTPS Cloudflare or edge host', () {
-      expect(
-        TurnstileMessageParser.shouldAllowUrl(
-          'https://challenges.cloudflare.com/cdn-cgi/challenge',
-          'api.wildanfrananda.my.id',
-        ),
-        isTrue,
-      );
-      expect(
-        TurnstileMessageParser.shouldAllowUrl(
+    test(
+      'Turnstile URL and main-frame allowlist blocks Cloudflare marketing links',
+      () {
+        final Uri challengeUri = Uri.parse(
           'https://api.wildanfrananda.my.id/api/v1/edge/turnstile/challenge',
-          'api.wildanfrananda.my.id',
-        ),
-        isTrue,
-      );
-      expect(
-        TurnstileMessageParser.shouldAllowUrl(
-          'http://api.wildanfrananda.my.id/challenge',
-          'api.wildanfrananda.my.id',
-        ),
-        isFalse,
-      );
-      expect(
-        TurnstileMessageParser.shouldAllowUrl(
-          'https://evil.example/phish',
-          'api.wildanfrananda.my.id',
-        ),
-        isFalse,
-      );
-      expect(
-        TurnstileMessageParser.isMainChallengeHttpError(
-          Uri.parse(
-            'https://api.wildanfrananda.my.id/api/v1/edge/turnstile/challenge',
+        );
+
+        expect(
+          TurnstileMessageParser.shouldAllowUrl(
+            'https://challenges.cloudflare.com/cdn-cgi/challenge',
+            'api.wildanfrananda.my.id',
           ),
-          Uri.parse(
+          isTrue,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowUrl(
             'https://api.wildanfrananda.my.id/api/v1/edge/turnstile/challenge',
+            'api.wildanfrananda.my.id',
           ),
-        ),
-        isTrue,
-      );
-      expect(
-        TurnstileMessageParser.isMainChallengeHttpError(
-          Uri.parse('https://api.wildanfrananda.my.id/favicon.ico'),
-          Uri.parse(
-            'https://api.wildanfrananda.my.id/api/v1/edge/turnstile/challenge',
+          isTrue,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowUrl(
+            'https://www.cloudflare.com/products/turnstile/?utm_source=turnstile&utm_campaign=widget',
+            'api.wildanfrananda.my.id',
           ),
-        ),
-        isFalse,
-      );
-      expect(
-        TurnstileMessageParser.isMainChallengeHttpError(
-          Uri.parse('https://challenges.cloudflare.com/cdn-cgi/probe'),
-          Uri.parse(
-            'https://api.wildanfrananda.my.id/api/v1/edge/turnstile/challenge',
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowUrl(
+            'https://www.cloudflare.com/privacypolicy/',
+            'api.wildanfrananda.my.id',
           ),
-        ),
-        isFalse,
-      );
-      expect(
-        TurnstileMessageParser.isMainChallengeHttpError(
-          null,
-          Uri.parse(
-            'https://api.wildanfrananda.my.id/api/v1/edge/turnstile/challenge',
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowUrl(
+            'http://api.wildanfrananda.my.id/challenge',
+            'api.wildanfrananda.my.id',
           ),
-        ),
-        isTrue,
-      );
-    });
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowUrl(
+            'https://evil.example/phish',
+            'api.wildanfrananda.my.id',
+          ),
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowNavigation(
+            rawUrl: challengeUri.toString(),
+            challengeUri: challengeUri,
+            isMainFrame: true,
+          ),
+          isTrue,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowNavigation(
+            rawUrl: 'about:blank',
+            challengeUri: challengeUri,
+            isMainFrame: true,
+          ),
+          isTrue,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowNavigation(
+            rawUrl:
+                'https://www.cloudflare.com/products/turnstile/?utm_source=turnstile&utm_campaign=widget',
+            challengeUri: challengeUri,
+            isMainFrame: true,
+          ),
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowNavigation(
+            rawUrl: 'https://challenges.cloudflare.com/cdn-cgi/challenge',
+            challengeUri: challengeUri,
+            isMainFrame: true,
+          ),
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.shouldAllowNavigation(
+            rawUrl: 'https://challenges.cloudflare.com/cdn-cgi/challenge',
+            challengeUri: challengeUri,
+            isMainFrame: false,
+          ),
+          isTrue,
+        );
+        expect(
+          TurnstileMessageParser.isMainChallengeHttpError(
+            challengeUri,
+            challengeUri,
+          ),
+          isTrue,
+        );
+        expect(
+          TurnstileMessageParser.isMainChallengeHttpError(
+            Uri.parse('https://api.wildanfrananda.my.id/favicon.ico'),
+            challengeUri,
+          ),
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.isMainChallengeHttpError(
+            Uri.parse('https://challenges.cloudflare.com/cdn-cgi/probe'),
+            challengeUri,
+          ),
+          isFalse,
+        );
+        expect(
+          TurnstileMessageParser.isMainChallengeHttpError(null, challengeUri),
+          isTrue,
+        );
+      },
+    );
 
     test(
       'HolderRuntime URL allowlist restricts navigation to HTTPS entry host',

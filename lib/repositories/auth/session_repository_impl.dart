@@ -432,6 +432,10 @@ class SessionRepositoryImpl implements SessionRepository {
       return const UntrustedClientFailure();
     }
 
+    if (IdentityError.mismatchedClient(response)) {
+      return const AuthFailure(reason: AuthFailureReason.otherClient);
+    }
+
     if (IdentityError.outdatedClient(response)) {
       return IdentityError.updateFailureOf(response);
     }
@@ -482,7 +486,9 @@ class SessionRepositoryImpl implements SessionRepository {
   Failure _signInRefusal(Response<dynamic>? response) {
     final String? code = IdentityError.codeOf(response);
 
-    AppLogger.debug('sign-in refused: HTTP ${response?.statusCode}');
+    AppLogger.debug(
+      'sign-in refused: HTTP ${response?.statusCode} (${code ?? 'none'})',
+    );
 
     return _clientRefusal(response) ??
         switch (response?.statusCode) {

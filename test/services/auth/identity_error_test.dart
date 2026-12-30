@@ -213,4 +213,36 @@ void main() {
       expect(IdentityError.challengeSpent(spent), isTrue);
     },
   );
+
+  test(
+    'parses JSON string error bodies so 401 proof errors are not misclassified',
+    () {
+      final Response<dynamic> stringProofRefusal = new Response<dynamic>(
+        requestOptions: new RequestOptions(path: '/api/v1/auth/login'),
+        statusCode: 401,
+        data: jsonEncode(<String, dynamic>{
+          'error': 'CLIENT_PROOF_INVALID',
+          'message': 'Proof expired',
+        }),
+      );
+      final Response<dynamic> stringChallenge = new Response<dynamic>(
+        requestOptions: new RequestOptions(path: '/api/v1/auth/login'),
+        statusCode: 403,
+        data: jsonEncode(<String, dynamic>{
+          'error': 'BOT_CHALLENGE_REQUIRED',
+          'challengeUrl': '/api/v1/edge/turnstile/challenge',
+        }),
+      );
+
+      expect(IdentityError.refusesProof(stringProofRefusal), isTrue);
+      expect(
+        IdentityError.botChallengeReasonOf(stringChallenge),
+        BotChallengeReason.required,
+      );
+      expect(
+        IdentityError.botChallengeUrlOf(stringChallenge),
+        '/api/v1/edge/turnstile/challenge',
+      );
+    },
+  );
 }
