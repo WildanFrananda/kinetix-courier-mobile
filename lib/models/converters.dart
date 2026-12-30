@@ -1,21 +1,22 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:kinetix_courier/models/ids.dart';
 
-class DriverIdConverter implements JsonConverter<DriverId, int> {
-  const DriverIdConverter();
+class CourierPrincipalIdConverter
+    implements JsonConverter<CourierPrincipalId, String> {
+  const CourierPrincipalIdConverter();
 
   @override
-  DriverId fromJson(int json) => DriverId(json);
+  CourierPrincipalId fromJson(String json) => new CourierPrincipalId(json);
 
   @override
-  int toJson(DriverId object) => object.value;
+  String toJson(CourierPrincipalId object) => object.value;
 }
 
 class OrderIdConverter implements JsonConverter<OrderId, int> {
   const OrderIdConverter();
 
   @override
-  OrderId fromJson(int json) => OrderId(json);
+  OrderId fromJson(int json) => new OrderId(json);
 
   @override
   int toJson(OrderId object) => object.value;

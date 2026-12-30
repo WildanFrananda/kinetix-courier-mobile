@@ -31,5 +31,16 @@ if [[ ! -f $defines ]]; then
   exit 64
 fi
 
+app_version=$(awk '/^version:[[:space:]]*/ { sub(/^version:[[:space:]]*/, ""); sub(/\+.*$/, ""); print; exit }' "$root/pubspec.yaml")
+if [[ -z $app_version ]]; then
+  echo "failed to read version from pubspec.yaml" >&2
+  exit 64
+fi
+
+extra_args=(--dart-define="APP_VERSION=$app_version")
+if [[ $environment == production ]]; then
+  extra_args+=(--obfuscate --split-debug-info="$root/build/debug-info/$target")
+fi
+
 cd "$root"
-exec fvm flutter build "$target" "$mode" --dart-define-from-file="$defines" "$@"
+exec fvm flutter build "$target" "$mode" --dart-define-from-file="$defines" "${extra_args[@]}" "$@"

@@ -12,7 +12,9 @@ void main() {
       'eyJzdWIiOiJwLTEiLCJyb2xlIjoiY291cmllciJ9.'
       'c2lnbmF0dXJlLW9mLXRoZS10b2tlbg';
   const DriverSession session = DriverSession(
-    driverId: DriverId(7),
+    courierPrincipalId: CourierPrincipalId(
+      '77777777-7777-4777-8777-777777777777',
+    ),
     token: token,
     refreshToken: 'refresh',
   );

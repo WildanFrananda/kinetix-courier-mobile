@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kinetix_courier/models/credential_placement.dart';
 import 'package:kinetix_courier/models/credential_standing.dart';
 
-part 'courier_credential.freezed.dart';
+part '../generated/models/courier_credential.freezed.dart';
 
 @freezed
 abstract class CourierCredential with _$CourierCredential {

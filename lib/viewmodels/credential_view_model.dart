@@ -3,37 +3,27 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/credential_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
-import 'package:kinetix_courier/services/seal/holder_runtime.dart';
 import 'package:kinetix_courier/state/credential_ui_state.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 @injectable
-class CredentialViewModel extends ChangeNotifier {
-  CredentialViewModel(this._router, this._credentials, this._runtime);
+class CredentialViewModel extends ChangeNotifier with SafeNotifyMixin {
+  CredentialViewModel(this._router, this._credentials);
 
   static const Duration pendingCheck = Duration(seconds: 20);
 
   final AppRouterState _router;
-
   final CredentialRepository _credentials;
 
-  final HolderRuntime _runtime;
-
   CredentialUiState _state = const CredentialLoading();
-
   Timer? _pendingTimer;
-
   bool _checking = false;
 
-  bool _disposed = false;
-
   CredentialUiState get state => _state;
-
-  WebViewController get holder => _runtime.controller;
 
   bool get _isRequesting => switch (_state) {
     CredentialLoading() => false,
@@ -49,9 +39,22 @@ class CredentialViewModel extends ChangeNotifier {
   Future<void> load() async {
     await _credentials.refreshPublicState(force: false);
 
+    if (isDisposed) {
+      return;
+    }
+
     final Result<CourierCredential?> current = await _credentials.current();
 
+    if (isDisposed) {
+      return;
+    }
+
     _apply(current, requesting: false);
+
+    if (isDisposed) {
+      return;
+    }
+
     await _credentials.prepareHolder();
   }
 
@@ -61,13 +64,17 @@ class CredentialViewModel extends ChangeNotifier {
         new CredentialShowing(credential, requesting: true),
       _ => const CredentialAbsent(requesting: true),
     };
-    notifyListeners();
+    safeNotifyListeners();
 
     await _credentials.refreshPublicState(force: true);
 
+    if (isDisposed) {
+      return;
+    }
+
     final Result<CourierCredential> requested = await _credentials.request();
 
-    if (_disposed) {
+    if (isDisposed) {
       return;
     }
 
@@ -82,7 +89,7 @@ class CredentialViewModel extends ChangeNotifier {
     );
     _leaveIfSignedOut(requested);
     _followPending();
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   void showToVerifier() {
@@ -95,8 +102,8 @@ class CredentialViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _pendingTimer?.cancel();
+    _pendingTimer = null;
     super.dispose();
   }
 
@@ -105,7 +112,7 @@ class CredentialViewModel extends ChangeNotifier {
     required bool requesting,
     Failure? error,
   }) {
-    if (_disposed) {
+    if (isDisposed) {
       return;
     }
 
@@ -121,7 +128,7 @@ class CredentialViewModel extends ChangeNotifier {
     );
     _leaveIfSignedOut(current);
     _followPending();
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   void _followPending() {
@@ -143,12 +150,11 @@ class CredentialViewModel extends ChangeNotifier {
   }
 
   Future<void> _checkPending() async {
-    if (_checking || _isRequesting) {
+    if (_checking || _isRequesting || isDisposed) {
       return;
     }
 
     _checking = true;
-
     final Result<CourierCredential?> current;
 
     try {
@@ -157,7 +163,7 @@ class CredentialViewModel extends ChangeNotifier {
       _checking = false;
     }
 
-    if (_isRequesting) {
+    if (isDisposed || _isRequesting) {
       return;
     }
 

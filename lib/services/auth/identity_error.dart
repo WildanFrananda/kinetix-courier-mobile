@@ -2,6 +2,7 @@ import 'dart:io' show HttpHeaders, HttpStatus;
 
 import 'package:dio/dio.dart';
 import 'package:kinetix_courier/core/bot_challenge_reason.dart';
+import 'package:kinetix_courier/core/failure.dart';
 
 abstract final class IdentityError {
   static const String proofRequired = 'CLIENT_PROOF_REQUIRED';
@@ -13,7 +14,12 @@ abstract final class IdentityError {
   static const String clientMismatch = 'CLIENT_MISMATCH';
   static const String unknownClient = 'UNKNOWN_CLIENT';
   static const String clientRequired = 'CLIENT_REQUIRED';
+  static const String upgradeRequired = 'UPGRADE_REQUIRED';
   static const String signInDelayed = 'SIGN_IN_DELAYED';
+  static const String wrongCodeError = 'WRONG_CODE';
+  static const String challengeSpentError = 'CHALLENGE_SPENT';
+  static const String challengeExhaustedError = 'CHALLENGE_EXHAUSTED';
+  static const String challengeInvalidError = 'CHALLENGE_INVALID';
   static const String wrongCodeMessage = 'That code is not valid';
   static const String exhaustedChallengeMessage =
       'This challenge allows no more attempts; sign in again';
@@ -44,8 +50,52 @@ abstract final class IdentityError {
   static bool outdatedClient(Response<dynamic>? response) {
     final String? code = codeOf(response);
 
+    if (response?.statusCode == HttpStatus.upgradeRequired &&
+        code == upgradeRequired) {
+      return true;
+    }
+
     return response?.statusCode == HttpStatus.badRequest &&
         (code == unknownClient || code == clientRequired);
+  }
+
+  static AppUpdateRequiredFailure updateFailureOf(Response<dynamic>? response) {
+    return new AppUpdateRequiredFailure(
+      minimumVersion: minimumVersionOf(response),
+      storeUrl: storeUrlOf(response),
+    );
+  }
+
+  static String? minimumVersionOf(Response<dynamic>? response) {
+    final Object? body = response?.data;
+    if (body is! Map<dynamic, dynamic>) {
+      return null;
+    }
+
+    final Object? version = body['minimumVersion'];
+
+    return version is String && version.trim().isNotEmpty
+        ? version.trim()
+        : null;
+  }
+
+  static String? storeUrlOf(Response<dynamic>? response) {
+    final Object? body = response?.data;
+    if (body is! Map<dynamic, dynamic>) {
+      return null;
+    }
+
+    final Object? raw = body['storeUrl'];
+    if (raw is! String) {
+      return null;
+    }
+
+    final Uri? uri = Uri.tryParse(raw.trim());
+    if (uri == null || uri.scheme.toLowerCase() != 'https' || uri.host.isEmpty) {
+      return null;
+    }
+
+    return uri.toString();
   }
 
   static bool proofUnverifiable(Response<dynamic>? response) {
@@ -105,13 +155,51 @@ abstract final class IdentityError {
   }
 
   static bool wrongCode(Response<dynamic>? response) {
-    return response?.statusCode == HttpStatus.unauthorized &&
-        _messageOf(response) == wrongCodeMessage;
+    if (response?.statusCode != HttpStatus.unauthorized) {
+      return false;
+    }
+
+    final String? code = codeOf(response);
+    if (code == wrongCodeError) {
+      return true;
+    }
+
+    if (code == challengeExhaustedError ||
+        code == challengeSpentError ||
+        code == challengeInvalidError) {
+      return false;
+    }
+
+    return _messageOf(response) == wrongCodeMessage;
   }
 
   static bool challengeExhausted(Response<dynamic>? response) {
-    return response?.statusCode == HttpStatus.unauthorized &&
-        _messageOf(response) == exhaustedChallengeMessage;
+    if (response?.statusCode != HttpStatus.unauthorized) {
+      return false;
+    }
+
+    final String? code = codeOf(response);
+    if (code == challengeExhaustedError) {
+      return true;
+    }
+
+    if (code == wrongCodeError ||
+        code == challengeSpentError ||
+        code == challengeInvalidError) {
+      return false;
+    }
+
+    return _messageOf(response) == exhaustedChallengeMessage;
+  }
+
+  static bool challengeSpent(Response<dynamic>? response) {
+    if (response?.statusCode != HttpStatus.unauthorized) {
+      return false;
+    }
+
+    final String? code = codeOf(response);
+
+    return code == challengeSpentError || code == challengeInvalidError;
   }
 
   static String? _messageOf(Response<dynamic>? response) {

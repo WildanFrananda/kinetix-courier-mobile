@@ -178,10 +178,15 @@ class AdminAccountFailure extends Failure {
 }
 
 class AppUpdateRequiredFailure extends Failure {
-  const AppUpdateRequiredFailure();
+  const AppUpdateRequiredFailure({this.minimumVersion, this.storeUrl});
+
+  final String? minimumVersion;
+  final String? storeUrl;
 
   @override
-  String get message => 'Identity does not accept this version of the app.';
+  String get message => minimumVersion != null
+      ? 'Version $minimumVersion or newer is required to continue.'
+      : 'Identity does not accept this version of the app.';
 }
 
 Failure failureFromReason(String? reason) =>

@@ -78,6 +78,11 @@ void main() {
         final Map<String, dynamic> headers = headersOf(call.key);
 
         expect(headers['X-Kinetix-Client'], 'courier-app', reason: call.key);
+        expect(
+          headers['X-Kinetix-App-Version'],
+          isNotEmpty,
+          reason: call.key,
+        );
         expect(headers['X-Firebase-AppCheck'], call.value, reason: call.key);
       }
     },

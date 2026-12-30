@@ -1,20 +1,37 @@
-import 'package:kinetix_courier/core/failure.dart';
+import 'package:flutter/foundation.dart';
 import 'package:kinetix_courier/models/driver_availability.dart';
 import 'package:kinetix_courier/models/enums.dart';
+import 'package:kinetix_courier/models/order.dart';
 import 'package:kinetix_courier/models/telemetry_ping.dart';
 
+@immutable
 sealed class TrackingState {
   const TrackingState();
 }
 
+@immutable
 class TrackingOffline extends TrackingState {
   const TrackingOffline();
+
+  @override
+  bool operator ==(Object other) => other is TrackingOffline;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 }
 
+@immutable
 class TrackingConnecting extends TrackingState {
   const TrackingConnecting();
+
+  @override
+  bool operator ==(Object other) => other is TrackingConnecting;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 }
 
+@immutable
 class TrackingOnline extends TrackingState {
   const TrackingOnline({
     required this.connection,
@@ -23,6 +40,10 @@ class TrackingOnline extends TrackingState {
     this.permissionBlocked = false,
     this.lastPing,
     this.lastMessage,
+    this.activeOrders = const <Order>[],
+    this.recentDispatches = const <Order>[],
+    this.loadingDispatches = false,
+    this.dispatchError,
   });
 
   final ConnectionStatus connection;
@@ -31,10 +52,38 @@ class TrackingOnline extends TrackingState {
   final bool permissionBlocked;
   final TelemetryPing? lastPing;
   final String? lastMessage;
-}
+  final List<Order> activeOrders;
+  final List<Order> recentDispatches;
+  final bool loadingDispatches;
+  final String? dispatchError;
 
-class TrackingFailed extends TrackingState {
-  const TrackingFailed(this.failure);
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is TrackingOnline &&
+            other.connection == connection &&
+            other.onDuty == onDuty &&
+            other.availability == availability &&
+            other.permissionBlocked == permissionBlocked &&
+            other.lastPing == lastPing &&
+            other.lastMessage == lastMessage &&
+            listEquals(other.activeOrders, activeOrders) &&
+            listEquals(other.recentDispatches, recentDispatches) &&
+            other.loadingDispatches == loadingDispatches &&
+            other.dispatchError == dispatchError);
+  }
 
-  final Failure failure;
+  @override
+  int get hashCode => Object.hash(
+    connection,
+    onDuty,
+    availability,
+    permissionBlocked,
+    lastPing,
+    lastMessage,
+    Object.hashAll(activeOrders),
+    Object.hashAll(recentDispatches),
+    loadingDispatches,
+    dispatchError,
+  );
 }

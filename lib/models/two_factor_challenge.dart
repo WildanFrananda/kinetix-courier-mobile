@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'two_factor_challenge.freezed.dart';
-part 'two_factor_challenge.g.dart';
+part '../generated/models/two_factor_challenge.freezed.dart';
+part '../generated/models/two_factor_challenge.g.dart';
 
 @freezed
 abstract class TwoFactorChallenge with _$TwoFactorChallenge {

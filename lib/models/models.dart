@@ -1,6 +1,7 @@
 export 'authenticated_account.dart';
 export 'converters.dart';
 export 'courier_credential.dart';
+export 'courier_dispatch_page.dart';
 export 'courier_registration_response.dart';
 export 'credential_placement.dart';
 export 'credential_standing.dart';

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'credential_placement.freezed.dart';
+part '../generated/models/credential_placement.freezed.dart';
 
 @freezed
 abstract class CredentialPlacement with _$CredentialPlacement {

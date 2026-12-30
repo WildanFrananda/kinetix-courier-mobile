@@ -8,8 +8,12 @@ import 'package:kinetix_courier/services/offline/offline_position_store.dart';
 
 void main() {
   final DateTime start = DateTime.utc(2026, 10, 21, 8);
-  const DriverId courier = DriverId(7);
-  const DriverId another = DriverId(8);
+  const CourierPrincipalId courier = CourierPrincipalId(
+    '77777777-7777-4777-8777-777777777777',
+  );
+  const CourierPrincipalId another = CourierPrincipalId(
+    '88888888-8888-4888-8888-888888888888',
+  );
   late Directory directory;
   late String boxName;
   int boxes = 0;
@@ -123,9 +127,10 @@ void main() {
   test('an entry that is not a position is dropped, not sent', () async {
     final OfflinePositionStore sut = open();
     await sut.add(courier, at(10));
-    await Hive.lazyBox<Map<dynamic, dynamic>>(
-      boxName,
-    ).put('7:00000000000000001', <String, Object>{'latitude': 'north'});
+    await Hive.lazyBox<Map<dynamic, dynamic>>(boxName).put(
+      '${courier.value}:00000000000000001',
+      <String, Object>{'latitude': 'north'},
+    );
 
     expect(secondsOf(await sut.oldest(courier, 10)), <int>[10]);
     expect(await sut.count(), 1);

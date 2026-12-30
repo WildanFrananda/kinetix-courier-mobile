@@ -1,17 +1,20 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kinetix_courier/config/turnstile_config.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/mixins/sign_in_delay_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/session_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
+import 'package:kinetix_courier/state/register_ui_state.dart';
 
 @injectable
-class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
+class RegisterViewModel extends ChangeNotifier
+    with SafeNotifyMixin, SignInDelayMixin {
   RegisterViewModel(
     this._router,
     this._session, [
@@ -34,22 +37,39 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
   final SessionRepository _session;
   final TurnstileConfig _turnstileConfig;
 
+  RegisterUiState _state = const RegisterEditing();
   String _email = '';
   String _name = '';
   String _phone = '';
   String _password = '';
   String _vehiclePlate = '';
   String _capacity = '';
-  bool _submitting = false;
-  Uri? _botChallengeUri;
-  String? _error;
-  String? _successMessage;
 
-  bool get submitting => _submitting;
-  bool get awaitingBotChallenge => _botChallengeUri != null;
-  Uri? get botChallengeUri => _botChallengeUri;
-  String? get error => delayMessage ?? _error;
-  String? get successMessage => _successMessage;
+  RegisterUiState get state => _state;
+
+  bool get submitting => switch (_state) {
+    RegisterEditing(:final bool submitting) => submitting,
+    RegisterSubmitted() => false,
+  };
+
+  Uri? get botChallengeUri => switch (_state) {
+    RegisterEditing(:final Uri? botChallengeUri) => botChallengeUri,
+    RegisterSubmitted() => null,
+  };
+
+  bool get awaitingBotChallenge => botChallengeUri != null;
+
+  String? get error =>
+      delayMessage ??
+      switch (_state) {
+        RegisterEditing(:final String? error) => error,
+        RegisterSubmitted() => null,
+      };
+
+  String? get successMessage => switch (_state) {
+    RegisterSubmitted(:final String message) => message,
+    RegisterEditing() => null,
+  };
 
   void setEmail(String v) => _email = v.trim();
   void setName(String v) => _name = v.trim();
@@ -60,24 +80,19 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
 
   Future<void> submit({String? turnstileToken}) async {
     final bool hasToken = turnstileToken != null && turnstileToken.isNotEmpty;
-    if (_submitting || delayed || (_botChallengeUri != null && !hasToken)) {
+    if (submitting || delayed || (awaitingBotChallenge && !hasToken)) {
       return;
     }
 
     final String? problem = _problem();
 
     if (problem != null) {
-      _error = problem;
-      notifyListeners();
+      _setState(new RegisterEditing(error: problem));
 
       return;
     }
 
-    _submitting = true;
-    _botChallengeUri = null;
-    _error = null;
-    _successMessage = null;
-    notifyListeners();
+    _setState(const RegisterEditing(submitting: true));
 
     final Result<DriverSession> res = await _session.register(
       email: _email,
@@ -89,12 +104,19 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
       turnstileToken: turnstileToken,
     );
 
+    if (isDisposed) {
+      return;
+    }
+
     res.fold(
       (DriverSession _) {
-        _submitting = false;
-        _successMessage =
-            'Registration received. An administrator will approve your account.';
-        notifyListeners();
+        _password = '';
+        _setState(
+          const RegisterSubmitted(
+            'Registration received. An administrator will approve your '
+            'account.',
+          ),
+        );
         _router.replaceAll(const PendingApprovalRoute());
       },
       (Failure failure) =>
@@ -103,24 +125,25 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
   }
 
   void cancelBotChallenge() {
-    if (_botChallengeUri == null) {
+    if (!awaitingBotChallenge) {
       return;
     }
 
-    _botChallengeUri = null;
-    notifyListeners();
+    _setState(const RegisterEditing());
   }
 
   void failBotChallenge() {
-    if (_botChallengeUri == null) {
+    if (!awaitingBotChallenge) {
       return;
     }
 
-    _botChallengeUri = null;
-    _error = const BotChallengeRequiredFailure(
-      BotChallengeReason.failed,
-    ).message;
-    notifyListeners();
+    _setState(
+      new RegisterEditing(
+        error: const BotChallengeRequiredFailure(
+          BotChallengeReason.failed,
+        ).message,
+      ),
+    );
   }
 
   void backToLogin() {
@@ -128,38 +151,48 @@ class RegisterViewModel extends ChangeNotifier with SignInDelayMixin {
   }
 
   void _refused(Failure f, {bool submittedTurnstileToken = false}) {
-    _submitting = false;
-
     if (f is BotChallengeRequiredFailure && !submittedTurnstileToken) {
       final Uri? challengeUri = _turnstileConfig.resolveChallengeUri(
         f.challengePath,
       );
       if (challengeUri != null) {
-        _botChallengeUri = challengeUri;
-        _error = null;
+        _setState(new RegisterEditing(botChallengeUri: challengeUri));
       } else {
-        _error = const BotChallengeUnavailableFailure().message;
+        _setState(
+          new RegisterEditing(
+            error: const BotChallengeUnavailableFailure().message,
+          ),
+        );
       }
-      notifyListeners();
 
       return;
     }
 
     if (f is AppUpdateRequiredFailure) {
-      notifyListeners();
-      _router.replaceAll(const UpdateRequiredRoute());
+      _setState(const RegisterEditing());
+      _router.replaceAll(
+        new UpdateRequiredRoute(
+          minimumVersion: f.minimumVersion,
+          storeUrl: f.storeUrl,
+        ),
+      );
 
       return;
     }
 
     if (f is SignInDelayedFailure) {
-      _error = null;
       delayFor(f.wait);
-    } else {
-      _error = f.message;
+      _setState(const RegisterEditing());
+
+      return;
     }
 
-    notifyListeners();
+    _setState(new RegisterEditing(error: f.message));
+  }
+
+  void _setState(RegisterUiState next) {
+    _state = next;
+    safeNotifyListeners();
   }
 
   String? _problem() {

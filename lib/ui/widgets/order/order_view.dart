@@ -1,199 +1,218 @@
 part of '../../screens/order_screen.dart';
 
 class _OrderView extends StatelessWidget {
-  const _OrderView({
-    required this.vm,
-    required this.order,
-    required this.submitting,
-    required this.error,
-  });
-
-  static const double _photoMaxSide = 1920;
-  static const int _photoQuality = 85;
+  const _OrderView({required this.vm, required this.showing});
 
   final OrderViewModel vm;
-  final Order order;
-  final bool submitting;
-  final String? error;
+  final OrderShowing showing;
 
   @override
   Widget build(BuildContext context) {
+    final Order order = showing.order;
     final bool canPickup = order.status == OrderStatus.assigned;
     final bool pickedUp = order.status == OrderStatus.pickedUp;
+    final KinetixSemanticColors semantic = context.semanticColors;
+    final String? tier = order.serviceTierLabel;
+    final String? fee = order.formattedShippingFee;
+    final String? awb = order.awbNumber?.trim();
+    final String? store = order.merchantStoreName?.trim();
+    final String? recipient = order.recipientName?.trim();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text('Status: ${order.status.name}'),
-        Text('Weight: ${order.weightKg} kg'),
-        const SizedBox(height: 8),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Pickup: ${order.pickup.latitude}, ${order.pickup.longitude}',
+    return AdaptivePageBody(
+      maxWidth: LayoutBreakpoints.contentMaxWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Delivery details',
+                      style: context.textTheme.titleMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ResponsiveKeyValueRow(
+                    label: 'Status',
+                    value: order.status.displayLabel,
+                  ),
+                  if (awb != null && awb.isNotEmpty)
+                    ResponsiveKeyValueRow(label: 'Waybill', value: awb),
+                  ResponsiveKeyValueRow(
+                    label: 'Weight',
+                    value: '${order.weightKg} kg',
+                  ),
+                  if (tier != null)
+                    ResponsiveKeyValueRow(label: 'Service', value: tier),
+                  if (fee != null)
+                    ResponsiveKeyValueRow(label: 'Shipping fee', value: fee),
+                ],
+              ),
+            ),
           ),
-          trailing: IconButton(
-            icon: const Icon(Icons.navigation_outlined),
-            onPressed: vm.navigateToPickup,
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: <Widget>[
+                ListTile(
+                  leading: const ExcludeSemantics(
+                    child: Icon(Icons.storefront_outlined),
+                  ),
+                  title: Text(
+                    store != null && store.isNotEmpty
+                        ? 'Pickup · $store'
+                        : 'Pickup',
+                  ),
+                  subtitle: Text(order.pickupSummary),
+                  trailing: IconButton(
+                    tooltip: 'Navigate to pickup',
+                    icon: const Icon(Icons.navigation_outlined),
+                    onPressed: () => unawaited(vm.navigateToPickup()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const ExcludeSemantics(
+                    child: Icon(Icons.location_on_outlined),
+                  ),
+                  title: Text(
+                    recipient != null && recipient.isNotEmpty
+                        ? 'Dropoff · $recipient'
+                        : 'Dropoff',
+                  ),
+                  subtitle: Text(order.dropoffSummary),
+                  trailing: IconButton(
+                    tooltip: 'Navigate to drop-off',
+                    icon: const Icon(Icons.navigation_outlined),
+                    onPressed: () => unawaited(vm.navigateToDropoff()),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Dropoff: ${order.dropoff.latitude}, ${order.dropoff.longitude}',
-          ),
-          trailing: IconButton(
-            icon: const Icon(Icons.navigation_outlined),
-            onPressed: vm.navigateToDropoff,
-          ),
-        ),
-        if (pickedUp) ...<Widget>[
-          const Divider(height: 24),
-          const Text(
-            'Proof of Delivery (POD)',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton.icon(
+          if (pickedUp) ...<Widget>[
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: Text(
+                'Proof of Delivery (POD)',
+                style: context.textTheme.titleMedium,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                OutlinedButton.icon(
                   icon: Icon(
-                    vm.podPhotoUrl != null
+                    showing.podPhotoUrl != null
                         ? Icons.check_circle
                         : Icons.camera_alt,
-                    color: vm.podPhotoUrl != null ? Colors.green : null,
+                    color: showing.podPhotoUrl != null
+                        ? semantic.success
+                        : null,
                   ),
                   label: Text(
-                    vm.photoUploading
+                    showing.photoUploading
                         ? 'Uploading Photo'
-                        : vm.podPhotoUrl != null
+                        : showing.podPhotoUrl != null
                         ? 'Photo Attached'
                         : 'Capture Photo',
                   ),
-                  onPressed: vm.photoUploading
+                  onPressed: showing.photoUploading
+                      ? null
+                      : () => unawaited(vm.capturePhoto()),
+                ),
+                OutlinedButton.icon(
+                  icon: Icon(
+                    showing.podSignature != null
+                        ? Icons.check_circle
+                        : Icons.draw,
+                    color: showing.podSignature != null
+                        ? semantic.success
+                        : null,
+                  ),
+                  label: Text(
+                    showing.podSignature != null ? 'Signed' : 'Add Signature',
+                  ),
+                  onPressed: showing.submitting
                       ? null
                       : () async {
-                          final ImagePicker picker = ImagePicker();
-                          final XFile? photo = await picker.pickImage(
-                            source: ImageSource.camera,
-                            maxWidth: _photoMaxSide,
-                            maxHeight: _photoMaxSide,
-                            imageQuality: _photoQuality,
-                            requestFullMetadata: false,
-                          );
-
-                          if (photo != null) {
-                            await vm.attachPhoto(photo.path);
+                          final Uint8List? signatureBytes =
+                              await showSignaturePadDialog(context);
+                          if (signatureBytes != null &&
+                              signatureBytes.isNotEmpty) {
+                            await vm.saveSignatureBytes(signatureBytes);
                           }
                         },
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: Icon(
-                    vm.podSignature != null ? Icons.check_circle : Icons.draw,
-                    color: vm.podSignature != null ? Colors.green : null,
+              ],
+            ),
+            if (showing.podPhotoUrl == null || showing.podSignature == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  "A photo of the parcel and the receiver's signature are both "
+                  'required.',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
-                  label: Text(
-                    vm.podSignature != null ? 'Signed' : 'Add Signature',
-                  ),
-                  onPressed: () async {
-                    final SignatureController controller = SignatureController(
-                      penStrokeWidth: 3,
-                      penColor: Colors.black,
-                      exportBackgroundColor: Colors.white,
-                    );
-                    final Uint8List? signatureBytes =
-                        await showDialog<Uint8List>(
-                          context: context,
-                          builder: (BuildContext ctx) {
-                            return AlertDialog(
-                              title: const Text('Customer Signature'),
-                              content: SizedBox(
-                                width: 300,
-                                height: 200,
-                                child: Signature(
-                                  controller: controller,
-                                  backgroundColor: Colors.grey.shade200,
-                                ),
-                              ),
-                              actions: <Widget>[
-                                TextButton(
-                                  onPressed: controller.clear,
-                                  child: const Text('Clear'),
-                                ),
-                                ElevatedButton(
-                                  onPressed: () async {
-                                    final Uint8List? bytes = await controller
-                                        .toPngBytes();
-                                    if (ctx.mounted) {
-                                      Navigator.of(ctx).pop(bytes);
-                                    }
-                                  },
-                                  child: const Text('Save'),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-
-                    if (signatureBytes != null && signatureBytes.isNotEmpty) {
-                      final String base64Sig =
-                          'data:image/png;base64,${base64Encode(signatureBytes)}';
-                      await vm.setPodSignature(base64Sig);
-                    }
-                  },
                 ),
               ),
-            ],
-          ),
-          if (vm.podPhotoUrl == null || vm.podSignature == null)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text(
-                "A photo of the parcel and the receiver's signature are both "
-                'required.',
+          ],
+          if (showing.error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: StatusBanner(
+                message: 'Error: ${showing.error!.message}',
+                liveRegion: true,
+              ),
+            ),
+          const SizedBox(height: 24),
+          if (canPickup)
+            Semantics(
+              label: showing.submitting ? 'Marking as picked up' : null,
+              child: FilledButton(
+                onPressed: showing.submitting
+                    ? null
+                    : () => unawaited(vm.pickup()),
+                child: showing.submitting
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: 'Marking as picked up',
+                        ),
+                      )
+                    : const Text('Mark as Picked Up'),
+              ),
+            ),
+          if (pickedUp)
+            Semantics(
+              label: showing.submitting ? 'Submitting delivery proof' : null,
+              child: FilledButton(
+                onPressed: showing.canDeliver
+                    ? () => unawaited(vm.delivered())
+                    : null,
+                child: showing.submitting
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: 'Submitting delivery proof',
+                        ),
+                      )
+                    : const Text('Mark as Delivered'),
               ),
             ),
         ],
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Error: $error',
-              style: const TextStyle(color: Colors.red),
-            ),
-          ),
-        const Spacer(),
-        if (canPickup)
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: submitting ? null : vm.pickup,
-              child: submitting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Mark as Picked Up'),
-            ),
-          ),
-        if (pickedUp)
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: vm.canDeliver ? vm.delivered : null,
-              child: submitting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Mark as Delivered'),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }

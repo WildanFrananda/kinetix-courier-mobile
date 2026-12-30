@@ -21,7 +21,9 @@ void main() {
   late LoginViewModel sut;
 
   const DriverSession signedIn = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: CourierPrincipalId(
+      '11111111-1111-4111-8111-111111111111',
+    ),
     token: 't',
     refreshToken: 'refresh-token',
   );

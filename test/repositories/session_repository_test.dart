@@ -10,6 +10,7 @@ import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/auth/fleet_standing.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
+import 'package:kinetix_courier/services/seal/holder_vault.dart';
 import 'package:kinetix_courier/state/login_outcome.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,6 +21,8 @@ class _MockStore extends Mock implements TokenStore {}
 class _MockRenewer extends Mock implements SessionRenewer {}
 
 class _MockFleet extends Mock implements FleetStanding {}
+
+class _MockHolderVault extends Mock implements HolderVault {}
 
 class _Proofs implements ClientProofSource {
   int fresh = 0;
@@ -48,8 +51,16 @@ void main() {
   late _MockStore store;
   late _MockRenewer renewer;
   late _MockFleet fleet;
+  late _MockHolderVault holderVault;
   late _Proofs proofs;
   late SessionRepositoryImpl sut;
+
+  const CourierPrincipalId principalId = CourierPrincipalId(
+    '11111111-2222-3333-4444-555555555555',
+  );
+  const CourierPrincipalId otherPrincipalId = CourierPrincipalId(
+    '33333333-3333-4333-8333-333333333333',
+  );
 
   final Map<String, dynamic> sessionJson = <String, dynamic>{
     'accessToken': 'tok',
@@ -74,11 +85,12 @@ void main() {
     ...sessionJson,
     'accessToken': 'new-tok',
     'refreshToken': 'new-refresh',
-    'driverId': 42,
+    'vehiclePlate': 'B 1234 KIN',
+    'capacityKg': 150,
   };
 
   const DriverProfile profile = DriverProfile(
-    id: DriverId(9),
+    courierPrincipalId: principalId,
     vehiclePlate: 'B 1 ABC',
     capacityKg: 100,
     status: 'offline',
@@ -86,13 +98,13 @@ void main() {
   );
 
   const DriverSession stored = DriverSession(
-    driverId: DriverId(9),
+    courierPrincipalId: principalId,
     token: 'old',
     refreshToken: 'refresh',
   );
 
   const DriverSession renewed = DriverSession(
-    driverId: DriverId(9),
+    courierPrincipalId: principalId,
     token: 'new',
     refreshToken: 'new-refresh',
   );
@@ -119,10 +131,14 @@ void main() {
       ),
     );
     registerFallbackValue(
-      const DriverSession(driverId: DriverId(0), token: '', refreshToken: ''),
+      const DriverSession(
+        courierPrincipalId: CourierPrincipalId(''),
+        token: '',
+        refreshToken: '',
+      ),
     );
     registerFallbackValue(new DateTime(2026));
-    registerFallbackValue(const DriverId(0));
+    registerFallbackValue(const CourierPrincipalId(''));
   });
 
   setUp(() {
@@ -130,6 +146,7 @@ void main() {
     store = new _MockStore();
     renewer = new _MockRenewer();
     fleet = new _MockFleet();
+    holderVault = new _MockHolderVault();
     proofs = new _Proofs();
     sut = new SessionRepositoryImpl(
       api,
@@ -137,10 +154,12 @@ void main() {
       renewer,
       fleet,
       new ClientProof(proofs),
+      holderVault,
     );
     when(() => store.save(any(), any())).thenAnswer((_) async {});
     when(() => store.clear()).thenAnswer((_) async {});
     when(() => store.rebind(any())).thenAnswer((_) async {});
+    when(() => holderVault.forget()).thenAnswer((_) async {});
     when(
       () => fleet.check(any()),
     ).thenAnswer((_) async => const Ok<DriverProfile>(profile));
@@ -285,18 +304,18 @@ void main() {
     );
 
     test(
-      'a driver the fleet names differently is written over the stored one',
+      'a courier the fleet names differently is written over the stored one',
       () async {
         when(() => store.read()).thenAnswer(
           (_) async => const DriverSession(
-            driverId: DriverId(3),
+            courierPrincipalId: otherPrincipalId,
             token: 'old',
             refreshToken: 'refresh',
           ),
         );
 
         expect(await sut.standing(), isA<Ok<DriverProfile>>());
-        verify(() => store.rebind(const DriverId(9))).called(1);
+        verify(() => store.rebind(principalId)).called(1);
       },
     );
 
@@ -337,7 +356,7 @@ void main() {
         final DriverSession saved = captured[0] as DriverSession;
         expect(saved.token, 'tok');
         expect(saved.refreshToken, 'refresh');
-        expect(saved.driverId, const DriverId(9));
+        expect(saved.courierPrincipalId, principalId);
         expect(captured[1] as DateTime, now.add(const Duration(seconds: 900)));
       },
     );
@@ -602,7 +621,7 @@ void main() {
                 as DriverSession;
         expect(saved.token, 'tok');
         expect(saved.refreshToken, 'refresh');
-        expect(saved.driverId, isNull);
+        expect(saved.courierPrincipalId, isNull);
         verifyNever(() => api.logout(any(), any()));
       },
     );
@@ -688,7 +707,7 @@ void main() {
         final DriverSession saved = captured[0] as DriverSession;
         expect(saved.token, 'new-tok');
         expect(saved.refreshToken, 'new-refresh');
-        expect(saved.driverId, const DriverId(42));
+        expect(saved.courierPrincipalId, principalId);
         expect(captured[1] as DateTime, now.add(const Duration(seconds: 900)));
       },
     );
@@ -976,6 +995,7 @@ void main() {
         expect(sent[0], 'Bearer old');
         expect((sent[1] as LogoutRequest).refreshToken, 'refresh');
         verify(() => store.clear()).called(1);
+        verify(() => holderVault.forget()).called(1);
       },
     );
 
@@ -988,6 +1008,7 @@ void main() {
       await sut.logout();
 
       verify(() => store.clear()).called(1);
+      verify(() => holderVault.forget()).called(1);
     });
 
     test(

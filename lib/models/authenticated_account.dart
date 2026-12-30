@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'authenticated_account.freezed.dart';
-part 'authenticated_account.g.dart';
+part '../generated/models/authenticated_account.freezed.dart';
+part '../generated/models/authenticated_account.g.dart';
 
 @freezed
 abstract class AuthenticatedAccount with _$AuthenticatedAccount {

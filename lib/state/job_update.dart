@@ -6,9 +6,10 @@ sealed class JobUpdate {
 }
 
 class JobActive extends JobUpdate {
-  const JobActive(this.order);
+  const JobActive(this.order, {this.activeOrders = const <Order>[]});
 
   final Order order;
+  final List<Order> activeOrders;
 }
 
 class JobNone extends JobUpdate {

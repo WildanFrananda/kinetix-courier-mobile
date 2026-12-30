@@ -74,7 +74,7 @@ class SessionRenewer {
     }
 
     final DriverSession renewed = new DriverSession(
-      driverId: stored.driverId,
+      courierPrincipalId: stored.courierPrincipalId,
       token: auth.accessToken,
       refreshToken: auth.refreshToken,
     );
@@ -112,7 +112,7 @@ class SessionRenewer {
         'updated app',
       );
 
-      return const Err<DriverSession>(AppUpdateRequiredFailure());
+      return new Err<DriverSession>(IdentityError.updateFailureOf(response));
     }
 
     final int status = response?.statusCode ?? 0;

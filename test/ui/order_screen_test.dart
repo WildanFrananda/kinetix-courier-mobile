@@ -65,10 +65,10 @@ void main() {
     when(() => vm.state).thenReturn(new OrderShowing(order));
     await _pump(tester, vm, order);
 
-    final ElevatedButton pickupBtn = tester.widget<ElevatedButton>(
+    final FilledButton pickupBtn = tester.widget<FilledButton>(
       find.ancestor(
         of: find.text('Mark as Picked Up'),
-        matching: find.byType(ElevatedButton),
+        matching: find.byType(FilledButton),
       ),
     );
 
@@ -115,10 +115,10 @@ void main() {
       when(() => vm.state).thenReturn(new OrderShowing(order));
       await _pump(tester, vm, order);
 
-      final ElevatedButton deliverBtn = tester.widget<ElevatedButton>(
+      final FilledButton deliverBtn = tester.widget<FilledButton>(
         find.ancestor(
           of: find.text('Mark as Delivered'),
-          matching: find.byType(ElevatedButton),
+          matching: find.byType(FilledButton),
         ),
       );
 

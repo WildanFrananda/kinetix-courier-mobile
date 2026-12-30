@@ -8,12 +8,18 @@ class _CancelledView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return AdaptivePageBody(
+      centerVertically: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(title, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
+          StatusBanner(
+            message: title,
+            tone: StatusBannerTone.warning,
+            liveRegion: true,
+          ),
+          const SizedBox(height: 16),
           FilledButton(onPressed: onBack, child: const Text('Back')),
         ],
       ),

@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart' hide Order;
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/maps/maps_launcher.dart';
+import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/order_repository.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
@@ -11,7 +12,7 @@ import 'package:kinetix_courier/state/job_update.dart';
 import 'package:kinetix_courier/state/order_ui_state.dart';
 
 @injectable
-class OrderViewModel extends ChangeNotifier {
+class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
   OrderViewModel(this._router, this._orders, this._maps);
 
   final AppRouterState _router;
@@ -20,41 +21,35 @@ class OrderViewModel extends ChangeNotifier {
 
   StreamSubscription<JobUpdate>? _jobSub;
   bool _bound = false;
-  bool _disposed = false;
 
-  Order? _order;
-  bool _submitting = false;
-  OrderUiState? _ended;
-  Failure? _error;
+  OrderUiState _state = const OrderNoLongerActive();
 
-  String? _podPhotoUrl;
-  String? _podSignature;
-  bool _photoUploading = false;
+  OrderUiState get state => _state;
 
-  OrderUiState get state {
-    final OrderUiState? ended = _ended;
-    final Order? order = _order;
+  Order? get _currentOrder => switch (_state) {
+    OrderShowing(:final Order order) => order,
+    _ => null,
+  };
 
-    if (ended != null) {
-      return ended;
-    }
+  String? get podPhotoUrl => switch (_state) {
+    OrderShowing(:final String? podPhotoUrl) => podPhotoUrl,
+    _ => null,
+  };
 
-    if (order == null) {
-      return const OrderNoLongerActive();
-    }
+  String? get podSignature => switch (_state) {
+    OrderShowing(:final String? podSignature) => podSignature,
+    _ => null,
+  };
 
-    return new OrderShowing(order, submitting: _submitting, error: _error);
-  }
+  bool get photoUploading => switch (_state) {
+    OrderShowing(:final bool photoUploading) => photoUploading,
+    _ => false,
+  };
 
-  String? get podPhotoUrl => _podPhotoUrl;
-  String? get podSignature => _podSignature;
-  bool get photoUploading => _photoUploading;
-
-  bool get canDeliver =>
-      _podPhotoUrl != null &&
-      _podSignature != null &&
-      !_photoUploading &&
-      !_submitting;
+  bool get canDeliver => switch (_state) {
+    final OrderShowing showing => showing.canDeliver,
+    _ => false,
+  };
 
   void bind(Order order) {
     if (_bound) {
@@ -62,98 +57,280 @@ class OrderViewModel extends ChangeNotifier {
     }
 
     _bound = true;
-    _order = order;
+    _state = new OrderShowing(order);
     _jobSub = _orders.watchJobs().listen(_onJob);
     unawaited(_restoreDraft(order.id));
   }
 
-  Future<void> attachPhoto(String localPath) async {
-    final Order? order = _order;
-
-    if (order == null) {
+  Future<void> capturePhoto() async {
+    final OrderShowing? showing = _showing;
+    if (showing == null || showing.photoUploading) {
       return;
     }
 
-    _photoUploading = true;
-    _error = null;
-    _notify();
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: showing.submitting,
+        photoUploading: true,
+        podPhotoUrl: showing.podPhotoUrl,
+        podSignature: showing.podSignature,
+      ),
+    );
+
+    final Result<String?> res = await _orders.capturePodPhoto(showing.order.id);
+
+    if (isDisposed) {
+      return;
+    }
+
+    final OrderShowing? after = _showing;
+    if (after == null) {
+      return;
+    }
+
+    res.fold(
+      (String? photoUrl) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: after.submitting,
+          photoUploading: false,
+          podPhotoUrl: photoUrl ?? after.podPhotoUrl,
+          podSignature: after.podSignature,
+        ),
+      ),
+      (Failure f) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: after.submitting,
+          photoUploading: false,
+          podPhotoUrl: after.podPhotoUrl,
+          podSignature: after.podSignature,
+          error: f,
+        ),
+      ),
+    );
+  }
+
+  Future<void> attachPhoto(String localPath) async {
+    final OrderShowing? showing = _showing;
+    if (showing == null) {
+      return;
+    }
+
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: showing.submitting,
+        photoUploading: true,
+        podPhotoUrl: showing.podPhotoUrl,
+        podSignature: showing.podSignature,
+      ),
+    );
 
     final Result<String> res = await _orders.attachPodPhoto(
-      order.id,
+      showing.order.id,
       localPath,
     );
 
-    res.fold((String photoUrl) => _podPhotoUrl = photoUrl, (Failure f) {
-      _error = f;
-    });
-    _photoUploading = false;
-    _notify();
+    if (isDisposed) {
+      return;
+    }
+
+    final OrderShowing? after = _showing;
+    if (after == null) {
+      return;
+    }
+
+    res.fold(
+      (String photoUrl) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: after.submitting,
+          photoUploading: false,
+          podPhotoUrl: photoUrl,
+          podSignature: after.podSignature,
+        ),
+      ),
+      (Failure f) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: after.submitting,
+          photoUploading: false,
+          podPhotoUrl: after.podPhotoUrl,
+          podSignature: after.podSignature,
+          error: f,
+        ),
+      ),
+    );
+  }
+
+  Future<void> saveSignatureBytes(Uint8List pngBytes) async {
+    final OrderShowing? showing = _showing;
+    if (showing == null) {
+      return;
+    }
+
+    final Result<String> res = await _orders.attachPodSignature(
+      showing.order.id,
+      pngBytes,
+    );
+
+    if (isDisposed) {
+      return;
+    }
+
+    final OrderShowing? after = _showing;
+    if (after == null) {
+      return;
+    }
+
+    res.fold(
+      (String encoded) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: after.submitting,
+          photoUploading: after.photoUploading,
+          podPhotoUrl: after.podPhotoUrl,
+          podSignature: encoded,
+        ),
+      ),
+      (Failure f) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: after.submitting,
+          photoUploading: after.photoUploading,
+          podPhotoUrl: after.podPhotoUrl,
+          podSignature: after.podSignature,
+          error: f,
+        ),
+      ),
+    );
   }
 
   Future<void> setPodSignature(String signatureData) async {
-    final Order? order = _order;
-
-    _podSignature = signatureData;
-    _notify();
-
-    if (order != null) {
-      await _orders.keepSignature(order.id, signatureData);
+    final OrderShowing? showing = _showing;
+    if (showing == null) {
+      return;
     }
+
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: showing.submitting,
+        photoUploading: showing.photoUploading,
+        podPhotoUrl: showing.podPhotoUrl,
+        podSignature: signatureData,
+        error: showing.error,
+      ),
+    );
+
+    await _orders.keepSignature(showing.order.id, signatureData);
   }
 
   Future<void> pickup() async {
-    final Order? order = _order;
-
-    if (order == null) {
+    final OrderShowing? showing = _showing;
+    if (showing == null) {
       return;
     }
 
-    _submitting = true;
-    _error = null;
-    _notify();
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: true,
+        photoUploading: showing.photoUploading,
+        podPhotoUrl: showing.podPhotoUrl,
+        podSignature: showing.podSignature,
+      ),
+    );
 
-    final Result<Unit> res = await _orders.pickup(order.id);
+    final Result<Unit> res = await _orders.pickup(showing.order.id);
 
-    res.fold((_) => _error = null, (Failure f) => _error = f);
-    _submitting = false;
-    _notify();
+    if (isDisposed) {
+      return;
+    }
+
+    final OrderShowing? after = _showing;
+    if (after == null) {
+      return;
+    }
+
+    res.fold(
+      (_) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: false,
+          photoUploading: after.photoUploading,
+          podPhotoUrl: after.podPhotoUrl,
+          podSignature: after.podSignature,
+        ),
+      ),
+      (Failure f) => _setState(
+        new OrderShowing(
+          after.order,
+          submitting: false,
+          photoUploading: after.photoUploading,
+          podPhotoUrl: after.podPhotoUrl,
+          podSignature: after.podSignature,
+          error: f,
+        ),
+      ),
+    );
   }
 
   Future<void> delivered() async {
-    final Order? order = _order;
-    final String? photoUrl = _podPhotoUrl;
-    final String? signature = _podSignature;
-
-    if (order == null || photoUrl == null || signature == null || !canDeliver) {
+    final OrderShowing? showing = _showing;
+    if (showing == null || !showing.canDeliver) {
       return;
     }
 
-    _submitting = true;
-    _error = null;
-    _notify();
+    final String photoUrl = showing.podPhotoUrl!;
+    final String signature = showing.podSignature!;
+
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: true,
+        photoUploading: showing.photoUploading,
+        podPhotoUrl: photoUrl,
+        podSignature: signature,
+      ),
+    );
 
     final Result<Unit> res = await _orders.delivered(
-      order.id,
+      showing.order.id,
       podPhotoUrl: photoUrl,
       podSignature: signature,
     );
 
+    if (isDisposed) {
+      return;
+    }
+
     res.fold(
-      (_) {
-        if (!_disposed) {
-          _router.pop();
-        }
-      },
+      (_) => _router.pop(),
       (Failure f) {
-        _error = f;
-        _submitting = false;
-        _notify();
+        final OrderShowing? after = _showing;
+        if (after == null) {
+          return;
+        }
+
+        _setState(
+          new OrderShowing(
+            after.order,
+            submitting: false,
+            photoUploading: after.photoUploading,
+            podPhotoUrl: after.podPhotoUrl,
+            podSignature: after.podSignature,
+            error: f,
+          ),
+        );
       },
     );
   }
 
   Future<void> navigateToPickup() async {
-    final Order? o = _order;
+    final Order? o = _currentOrder;
 
     if (o != null) {
       await _maps.openCoordinates(o.pickup.latitude, o.pickup.longitude);
@@ -161,7 +338,7 @@ class OrderViewModel extends ChangeNotifier {
   }
 
   Future<void> navigateToDropoff() async {
-    final Order? o = _order;
+    final Order? o = _currentOrder;
 
     if (o != null) {
       await _maps.openCoordinates(o.dropoff.latitude, o.dropoff.longitude);
@@ -170,28 +347,70 @@ class OrderViewModel extends ChangeNotifier {
 
   void back() => _router.pop();
 
+  OrderShowing? get _showing =>
+      _state is OrderShowing ? _state as OrderShowing : null;
+
   Future<void> _restoreDraft(OrderId orderId) async {
     final DeliveryProofDraft draft = await _orders.proofDraft(orderId);
 
-    if (_disposed) {
+    if (isDisposed) {
       return;
     }
 
-    _podPhotoUrl ??= draft.photoUrl;
-    _podSignature ??= draft.signature;
-    _notify();
+    final OrderShowing? showing = _showing;
+    if (showing == null || showing.order.id != orderId) {
+      return;
+    }
+
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: showing.submitting,
+        photoUploading: showing.photoUploading,
+        podPhotoUrl: showing.podPhotoUrl ?? draft.photoUrl,
+        podSignature: showing.podSignature ?? draft.signature,
+        error: showing.error,
+      ),
+    );
   }
 
   void _onJob(JobUpdate update) {
-    final Order? current = _order;
-
-    if (current == null || _ended != null) {
+    final OrderShowing? showing = _showing;
+    if (showing == null) {
       return;
     }
 
+    final Order current = showing.order;
+
     switch (update) {
       case JobActive(:final Order order) when order.id == current.id:
-        _order = order;
+        _setState(
+          new OrderShowing(
+            order,
+            submitting: showing.submitting,
+            photoUploading: showing.photoUploading,
+            podPhotoUrl: showing.podPhotoUrl,
+            podSignature: showing.podSignature,
+            error: showing.error,
+          ),
+        );
+      case JobActive(:final List<Order> activeOrders)
+          when activeOrders.isNotEmpty:
+        final Order? matching = activeOrders
+            .where((Order item) => item.id == current.id)
+            .firstOrNull;
+        if (matching != null) {
+          _setState(
+            new OrderShowing(
+              matching,
+              submitting: showing.submitting,
+              photoUploading: showing.photoUploading,
+              podPhotoUrl: showing.podPhotoUrl,
+              podSignature: showing.podSignature,
+              error: showing.error,
+            ),
+          );
+        }
       case JobCancelled(:final OrderId id) when id == current.id:
         _end(const OrderCancelled(), current.id);
       case JobUnassigned(:final OrderId id) when id == current.id:
@@ -201,24 +420,20 @@ class OrderViewModel extends ChangeNotifier {
       case JobActive() || JobCancelled() || JobUnassigned():
         return;
     }
-
-    _notify();
   }
 
   void _end(OrderUiState ended, OrderId orderId) {
-    _ended = ended;
+    _setState(ended);
     unawaited(_orders.discardProofDraft(orderId));
   }
 
-  void _notify() {
-    if (!_disposed) {
-      notifyListeners();
-    }
+  void _setState(OrderUiState next) {
+    _state = next;
+    safeNotifyListeners();
   }
 
   @override
   void dispose() {
-    _disposed = true;
     unawaited(_jobSub?.cancel());
     super.dispose();
   }

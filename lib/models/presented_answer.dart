@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'presented_answer.freezed.dart';
+part '../generated/models/presented_answer.freezed.dart';
 
 @freezed
 abstract class PresentedAnswer with _$PresentedAnswer {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kinetix_courier/config/app_check_mode.dart';
@@ -10,35 +12,70 @@ import 'package:kinetix_courier/ui/app.dart';
 import 'package:kinetix_courier/ui/config_error_app.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  await runZonedGuarded<Future<void>>(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      _installErrorHandlers();
 
-  final List<String> problems = AppConfigCheck.problems(
-    httpBase: AppConfig.httpBase,
-    wsBase: AppConfig.wsBase,
-    firebase: AppConfig.firebaseDefines,
-    appCheckProvider: AppConfig.appCheckProvider,
-    releaseBuild: kReleaseMode,
+      final List<String> problems = AppConfigCheck.problems(
+        httpBase: AppConfig.httpBase,
+        wsBase: AppConfig.wsBase,
+        firebase: AppConfig.firebaseDefines,
+        appCheckProvider: AppConfig.appCheckProvider,
+        releaseBuild: kReleaseMode,
+      );
+      final AppCheckMode? mode = AppCheckMode.fromDefine(
+        AppConfig.appCheckProvider,
+      );
+
+      if (problems.isNotEmpty || mode == null) {
+        _refuseToStart(problems);
+
+        return;
+      }
+
+      final String? attestation = await AppCheckActivation.start(mode);
+
+      if (attestation != null) {
+        _refuseToStart(<String>[attestation]);
+
+        return;
+      }
+
+      await configureDependencies();
+      runApp(const KinetixCourierApp());
+    },
+    (Object error, StackTrace stackTrace) {
+      AppLogger.error(
+        'uncaught zone error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    },
   );
-  final AppCheckMode? mode = AppCheckMode.fromDefine(
-    AppConfig.appCheckProvider,
-  );
+}
 
-  if (problems.isNotEmpty || mode == null) {
-    _refuseToStart(problems);
+void _installErrorHandlers() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    AppLogger.error(
+      'uncaught Flutter framework error',
+      error: details.exception,
+      stackTrace: details.stack,
+    );
+    if (kDebugMode) {
+      FlutterError.presentError(details);
+    }
+  };
 
-    return;
-  }
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
+    AppLogger.error(
+      'uncaught platform dispatcher error',
+      error: error,
+      stackTrace: stackTrace,
+    );
 
-  final String? attestation = await AppCheckActivation.start(mode);
-
-  if (attestation != null) {
-    _refuseToStart(<String>[attestation]);
-
-    return;
-  }
-
-  await configureDependencies();
-  runApp(const KinetixCourierApp());
+    return true;
+  };
 }
 
 void _refuseToStart(List<String> problems) {

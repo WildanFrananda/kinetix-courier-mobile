@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'register_courier_request.freezed.dart';
-part 'register_courier_request.g.dart';
+part '../generated/models/register_courier_request.freezed.dart';
+part '../generated/models/register_courier_request.g.dart';
 
 @freezed
 abstract class RegisterCourierRequest with _$RegisterCourierRequest {

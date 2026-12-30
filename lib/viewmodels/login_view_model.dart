@@ -1,17 +1,19 @@
 import 'package:clock/clock.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kinetix_courier/config/turnstile_config.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/mixins/sign_in_delay_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/session_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
-import 'package:kinetix_courier/state/login_outcome.dart';
+import 'package:kinetix_courier/state/state.dart';
 
 @injectable
-class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
+class LoginViewModel extends ChangeNotifier
+    with SafeNotifyMixin, SignInDelayMixin {
   LoginViewModel(
     this._router,
     this._session, [
@@ -25,20 +27,36 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
   final SessionRepository _session;
   final TurnstileConfig _turnstileConfig;
 
+  LoginUiState _state = const LoginCredentials();
   String _email = '';
   String _password = '';
   String _code = '';
-  bool _submitting = false;
-  Uri? _botChallengeUri;
-  String? _error;
-  TwoFactorChallenge? _challenge;
   DateTime? _challengeExpiresAt;
 
-  bool get submitting => _submitting;
-  bool get awaitingBotChallenge => _botChallengeUri != null;
-  Uri? get botChallengeUri => _botChallengeUri;
-  String? get error => delayMessage ?? _error;
-  bool get awaitingCode => _challenge != null;
+  LoginUiState get state => _state;
+  String get email => _email;
+  String get password => _password;
+
+  bool get submitting => switch (_state) {
+    LoginCredentials(:final bool submitting) => submitting,
+    LoginTwoFactor(:final bool submitting) => submitting,
+  };
+
+  bool get awaitingCode => _state is LoginTwoFactor;
+
+  Uri? get botChallengeUri => switch (_state) {
+    LoginCredentials(:final Uri? botChallengeUri) => botChallengeUri,
+    LoginTwoFactor() => null,
+  };
+
+  bool get awaitingBotChallenge => botChallengeUri != null;
+
+  String? get error =>
+      delayMessage ??
+      switch (_state) {
+        LoginCredentials(:final String? error) => error,
+        LoginTwoFactor(:final String? error) => error,
+      };
 
   void setEmail(String v) => _email = v.trim();
   void setPassword(String v) => _password = v;
@@ -46,21 +64,17 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
 
   Future<void> submit({String? turnstileToken}) async {
     final bool hasToken = turnstileToken != null && turnstileToken.isNotEmpty;
-    if (_submitting || delayed || (_botChallengeUri != null && !hasToken)) {
+    if (submitting || delayed || (awaitingBotChallenge && !hasToken)) {
       return;
     }
 
     if (_email.isEmpty || _password.isEmpty) {
-      _error = 'email and password required';
-      notifyListeners();
+      _setState(const LoginCredentials(error: 'email and password required'));
 
       return;
     }
 
-    _submitting = true;
-    _botChallengeUri = null;
-    _error = null;
-    notifyListeners();
+    _setState(const LoginCredentials(submitting: true));
 
     final Result<LoginOutcome> res = await _session.login(
       email: _email,
@@ -68,8 +82,13 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
       turnstileToken: turnstileToken,
     );
 
+    if (isDisposed) {
+      return;
+    }
+
     switch (res) {
       case Ok<LoginOutcome>(value: LoggedIn()):
+        _password = '';
         _router.replaceAll(const TrackingRoute());
       case Ok<LoginOutcome>(
         value: SecondFactorRequired(:final TwoFactorChallenge challenge),
@@ -81,140 +100,167 @@ class LoginViewModel extends ChangeNotifier with SignInDelayMixin {
   }
 
   Future<void> submitCode() async {
-    final TwoFactorChallenge? challenge = _challenge;
+    final LoginUiState current = _state;
     final DateTime? expiresAt = _challengeExpiresAt;
-    if (challenge == null || _submitting || delayed) {
+    if (current is! LoginTwoFactor || current.submitting || delayed) {
       return;
     }
 
     if (expiresAt != null && !clock.now().isBefore(expiresAt)) {
-      _challenge = null;
-      _error = 'The sign-in request expired. Sign in again.';
-      notifyListeners();
+      _resetToCredentials(
+        error: 'The sign-in request expired. Sign in again.',
+      );
 
       return;
     }
 
     if (!_sixDigits.hasMatch(_code)) {
-      _error = 'Enter the six-digit code from your authenticator app.';
-      notifyListeners();
+      _setState(
+        new LoginTwoFactor(
+          challenge: current.challenge,
+          error: 'Enter the six-digit code from your authenticator app.',
+        ),
+      );
 
       return;
     }
 
-    _submitting = true;
-    _error = null;
-    notifyListeners();
+    _setState(new LoginTwoFactor(challenge: current.challenge, submitting: true));
 
     final Result<DriverSession> res = await _session.verifySecondFactor(
-      challenge: challenge,
+      challenge: current.challenge,
       code: _code,
     );
 
-    res.fold((_) => _router.replaceAll(const TrackingRoute()), _refused);
+    if (isDisposed) {
+      return;
+    }
+
+    res.fold((_) {
+      _password = '';
+      _code = '';
+      _router.replaceAll(const TrackingRoute());
+    }, _refused);
   }
 
   void cancelCode() {
-    _challenge = null;
-    _challengeExpiresAt = null;
-    _code = '';
-    _error = null;
-    notifyListeners();
+    _resetToCredentials();
   }
 
   void navigateToRegister() => _router.push(const RegisterRoute());
 
   void cancelBotChallenge() {
-    if (_botChallengeUri == null) {
+    if (!awaitingBotChallenge) {
       return;
     }
 
-    _botChallengeUri = null;
-    notifyListeners();
+    _setState(const LoginCredentials());
   }
 
   void failBotChallenge() {
-    if (_botChallengeUri == null) {
+    if (!awaitingBotChallenge) {
       return;
     }
 
-    _botChallengeUri = null;
-    _error = const BotChallengeRequiredFailure(
-      BotChallengeReason.failed,
-    ).message;
-    notifyListeners();
+    _setState(
+      new LoginCredentials(
+        error: const BotChallengeRequiredFailure(
+          BotChallengeReason.failed,
+        ).message,
+      ),
+    );
   }
 
   void _askForCode(TwoFactorChallenge challenge) {
-    _submitting = false;
-    _challenge = challenge;
     _challengeExpiresAt = clock.now().add(
       new Duration(seconds: challenge.expiresIn),
     );
     _code = '';
-    notifyListeners();
+    _setState(new LoginTwoFactor(challenge: challenge));
+  }
+
+  void _resetToCredentials({String? error}) {
+    _challengeExpiresAt = null;
+    _password = '';
+    _code = '';
+    _setState(new LoginCredentials(error: error));
   }
 
   void _refused(Failure f, {bool submittedTurnstileToken = false}) {
-    _submitting = false;
-
     if (f is BotChallengeRequiredFailure && !submittedTurnstileToken) {
       final Uri? challengeUri = _turnstileConfig.resolveChallengeUri(
         f.challengePath,
       );
       if (challengeUri != null) {
-        _botChallengeUri = challengeUri;
-        _error = null;
+        _setState(new LoginCredentials(botChallengeUri: challengeUri));
       } else {
-        _error = const BotChallengeUnavailableFailure().message;
+        _setState(
+          new LoginCredentials(
+            error: const BotChallengeUnavailableFailure().message,
+          ),
+        );
       }
-      notifyListeners();
 
       return;
     }
 
     if (f is SignInDelayedFailure) {
-      _error = null;
       delayFor(f.wait);
-      notifyListeners();
+      _setState(switch (_state) {
+        LoginTwoFactor(:final TwoFactorChallenge challenge) =>
+          new LoginTwoFactor(challenge: challenge),
+        LoginCredentials() => const LoginCredentials(),
+      });
 
       return;
     }
 
     if (f is AppUpdateRequiredFailure) {
-      _challenge = null;
-      _challengeExpiresAt = null;
-      notifyListeners();
-      _router.replaceAll(const UpdateRequiredRoute());
+      _resetToCredentials();
+      _router.replaceAll(
+        new UpdateRequiredRoute(
+          minimumVersion: f.minimumVersion,
+          storeUrl: f.storeUrl,
+        ),
+      );
 
       return;
     }
 
     if (f is PendingApprovalFailure) {
-      _challenge = null;
-      notifyListeners();
+      _resetToCredentials();
       _router.replaceAll(const PendingApprovalRoute());
 
       return;
     }
 
     if (f is RegistrationIncompleteFailure) {
-      _challenge = null;
-      _error =
-          'Your account has no vehicle yet. Finish registering to continue.';
-      notifyListeners();
+      _resetToCredentials(
+        error:
+            'Your account has no vehicle yet. Finish registering to continue.',
+      );
       _router.push(const RegisterRoute());
 
       return;
     }
 
     if (f is UnreadableAnswerFailure || f is ChallengeSpentFailure) {
-      _challenge = null;
-      _challengeExpiresAt = null;
-      _code = '';
+      _resetToCredentials(error: f.message);
+
+      return;
     }
 
-    _error = f.message;
-    notifyListeners();
+    _setState(switch (_state) {
+      LoginTwoFactor(:final TwoFactorChallenge challenge) => new LoginTwoFactor(
+        challenge: challenge,
+        error: f.message,
+      ),
+      LoginCredentials() => new LoginCredentials(error: f.message),
+    });
+  }
+
+  void _setState(LoginUiState next) {
+    _state = next;
+    safeNotifyListeners();
   }
 }

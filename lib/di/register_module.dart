@@ -2,11 +2,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kinetix_courier/config/app_config.dart';
+import 'package:kinetix_courier/config/turnstile_config.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/seal/seal_api.dart';
 
 @module
 abstract class RegisterModule {
+  @lazySingleton
+  TurnstileConfig get turnstileConfig =>
+      const TurnstileConfig.fromEnvironment();
+
   @lazySingleton
   Dio get dio => new Dio(
     new BaseOptions(

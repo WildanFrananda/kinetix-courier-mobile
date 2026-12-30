@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'delivery_proof_draft.freezed.dart';
+part '../generated/models/delivery_proof_draft.freezed.dart';
 
 @freezed
 abstract class DeliveryProofDraft with _$DeliveryProofDraft {

@@ -32,7 +32,9 @@ void main() {
     late PendingApprovalViewModel sut;
 
     const DriverProfile approved = DriverProfile(
-      id: DriverId(9),
+      courierPrincipalId: CourierPrincipalId(
+        '99999999-9999-4999-8999-999999999999',
+      ),
       vehiclePlate: 'B 1 ABC',
       capacityKg: 100,
       status: 'offline',

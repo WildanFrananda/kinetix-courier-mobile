@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/state/approval_check_state.dart';
+import 'package:kinetix_courier/ui/theme/app_theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/viewmodels/pending_approval_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -9,22 +11,36 @@ class PendingApprovalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PendingApprovalViewModel vm = context
-        .watch<PendingApprovalViewModel>();
-    final ApprovalCheckState state = vm.state;
+        .read<PendingApprovalViewModel>();
+    final ApprovalCheckState state = context
+        .select<PendingApprovalViewModel, ApprovalCheckState>(
+          (PendingApprovalViewModel model) => model.state,
+        );
+    final bool checking = state is ApprovalChecking;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pending Approval')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
+      body: AdaptivePageBody(
+        centerVertically: true,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Icon(Icons.hourglass_top, size: 64),
+            ExcludeSemantics(
+              child: Icon(
+                Icons.hourglass_top,
+                size: 64,
+                color: context.colorScheme.primary,
+              ),
+            ),
             const SizedBox(height: 16),
-            const Text(
-              'Your account is awaiting admin approval',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                'Your account is awaiting admin approval',
+                style: context.textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -35,32 +51,36 @@ class PendingApprovalScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             switch (state) {
-              ApprovalWaiting() ||
-              ApprovalChecking() => const SizedBox.shrink(),
-              ApprovalStillPending() => const Text(
-                'Still waiting for approval.',
-                textAlign: TextAlign.center,
+              ApprovalWaiting() || ApprovalChecking() => const SizedBox.shrink(),
+              ApprovalStillPending() => const StatusBanner(
+                message: 'Still waiting for approval.',
+                tone: StatusBannerTone.info,
+                liveRegion: true,
               ),
-              ApprovalCheckFailed(:final String message) => Text(
-                message,
-                style: const TextStyle(color: Colors.red),
-                textAlign: TextAlign.center,
+              ApprovalCheckFailed(:final String message) => StatusBanner(
+                message: message,
+                liveRegion: true,
               ),
             },
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: state is ApprovalChecking ? null : vm.checkAgain,
-              child: state is ApprovalChecking
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(),
-                    )
-                  : const Text('Check again'),
+            Semantics(
+              label: checking ? 'Checking approval status' : null,
+              child: FilledButton(
+                onPressed: checking ? null : vm.checkAgain,
+                child: checking
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: 'Checking approval status',
+                        ),
+                      )
+                    : const Text('Check again'),
+              ),
             ),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: state is ApprovalChecking ? null : vm.backToLogin,
+              onPressed: checking ? null : vm.backToLogin,
               child: const Text('Back to Login'),
             ),
           ],

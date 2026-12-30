@@ -29,6 +29,7 @@
 # Keystore files containing signing secrets
 *.keystore
 *.jks
+android/key.properties
 
 # -------------------------------------------------------------------------
 # iOS/macOS Specifics

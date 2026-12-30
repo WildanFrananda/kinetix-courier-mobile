@@ -1,2 +1,2 @@
-extension type const DriverId(int value) {}
+extension type const CourierPrincipalId(String value) {}
 extension type const OrderId(int value) {}

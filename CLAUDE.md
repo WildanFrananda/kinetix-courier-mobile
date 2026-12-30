@@ -140,7 +140,7 @@ layer** — do not create one.
 
 Services own **raw I/O and protocol**, not domain logic.
 
-- Examples: `ChannelClient` (WebSocket/Phoenix protocol), `LocationService`
+- Examples: `ChannelClient` (unified Edge `/ws/v1/events` WebSocket protocol), `LocationService`
   (`geolocator`), `TokenStore` (`flutter_secure_storage`), an HTTP `AuthService`.
 - Decorate with `@lazySingleton` / `@injectable`; close every sink/subscription
   (a `@disposeMethod` that closes controllers satisfies the strict lints).
@@ -188,9 +188,9 @@ Folders: `lib/core/` (Result, Failure), `lib/state/` (sealed UI states & domain 
 
 ### 4.5 Extension-type IDs — no bare `int` identifiers
 
-- Domain identifiers use zero-cost `extension type const XId(int value)`
-  (`lib/models/ids.dart`), e.g. `OrderId`, `DriverId`. This makes `pickup(driverId)`
-  where an `OrderId` is expected a compile error.
+- Domain identifiers use zero-cost `extension type const XId(...)`
+  (`lib/models/ids.dart`), e.g. `OrderId(int)` and `CourierPrincipalId(String)`. This makes passing one
+  where the other is expected a compile error.
 - Provide one `JsonConverter` per id (`lib/models/converters.dart`) so
   `freezed`/`json_serializable` map it. Services may still take raw `int`; convert with
   `.value` at the Service call. Read `.value` when displaying.
@@ -321,21 +321,18 @@ with no refresh token, and identity refuses it on logout (`403 TWO_FACTOR_ENROLM
 `2fa/setup`, `2fa/enable` or `2fa/disable`, so identity's rule that they need the account password
 (`PASSWORD_REQUIRED`) does not reach it.
 
-### The socket is Kong's route, and its token is a subprotocol
+### The socket is Edge's unified event route, with Bearer auth
 
-The URL is `<WS_BASE>/ws/v1/matching/driver?vsn=2.0.0`. Kong's route strips `/ws/v1/matching/driver` and sends
-the rest after the service path `/driver/websocket`, which is Phoenix's socket; `/ws/v1/matching/driver/websocket`
-reaches `/driver/websocket/websocket` and Phoenix answers 404 (production, 2026-10-21). The access token is not in
-the URL, which Kong's access log records: it is offered in `Sec-WebSocket-Protocol` as
-`base64url.bearer.phx.<the token, standard base64, padding removed>` beside `phoenix`. Despite the prefix, Phoenix
-decodes it with `Base.decode64!(…, padding: false)`, the standard alphabet; a JWT encodes to the same characters
-in both.
+The URL is `<WS_BASE>/ws/v1/events`, fronted by Envoy and terminated by `kinetix-edge-service`. The access token
+travels in the `Authorization: Bearer <accessToken>` upgrade header (never in the URL). Edge verifies the token
+with identity's `/api/v1/auth/me` and opens the internal upstream socket to matching's `/ws/v1/matching/events`
+with `X-Edge-Role: courier`. When matching rejects the upstream upgrade with `401`, `403` (such as
+`pending_approval`), or `429`, edge propagates `401`, `403`, or `429` directly rather than masking it as `503`.
 
-A heartbeat goes every 30 s and its reply must come within 10 s; a push that times out (5 s) sends a heartbeat at
-once. Phoenix answers heartbeats from the socket process, not from the channel, so a missing reply means the
-connection is dead (half-open after a cell handover), not that a handler is slow; the socket is torn down and
-reconnected, and the next join declares duty again. Before, replies were dropped and the courier stayed off duty
-at matching without knowing it.
+There is no channel join step: right after upgrade, matching pushes `matching.job.snapshot` containing
+`dutyStatus`, `activeOrder`, and `activeOrders` in a `camelCase` JSON envelope (`event`, `schemaVersion: 1`,
+optional `requestId`, `data`). A `system.ping` heartbeat goes every 30 s and must be answered with `system.pong`
+within 10 s; a command push that times out (5 s) sends a heartbeat at once.
 
 `WsChannelSocket` connects with `IOWebSocketChannel.connect`, not `WebSocketChannel.connect`: the latter goes
 through `package:web_socket` 1.0.1, which rethrows dart:io's `WebSocketException` without its `httpStatusCode`, so a
@@ -343,31 +340,30 @@ refusal looked exactly like an outage and a pending courier reconnected forever.
 refusal; every other status, and an address nothing answers, is retried. `socket_handshake_test.dart` proves both
 against a real local server.
 
-### Duty is declared after every join
+### Duty is declared after every connect
 
-Joining `driver:<id>` puts nobody on duty; the join reply carries the status matching holds. While the courier is
-on duty the app sends `status online` after every join (a disconnect took it off duty) and, once that succeeds,
-one `ping` at once with the newest fix, moved or not, because matching dispatches only on a position received
-after the courier went on duty. A courier off duty whose join finds it online is set `offline`. The `status` reply
-is what matching decided (`online` is `busy` while the courier carries a job), and that is what the screen shows.
-A `status` whose reply was lost is asked again on the next four-second tick. `recorded_at` is the fix's own time,
+Opening `/ws/v1/events` puts nobody on duty; the initial `matching.job.snapshot` carries the `dutyStatus` matching
+holds. While the courier is on duty the app sends `courier.duty.set` (`online`) after every connect (a disconnect
+took it off duty) and, once that succeeds, one `courier.location.ping` at once with the newest fix, moved or not,
+because matching dispatches only on a position received after the courier went on duty. A courier off duty whose
+snapshot finds them online is set `offline`. The `command.ack` reply carries the `status` matching decided (`online`
+is `busy` while the courier carries a job), and that is what the screen shows. `recordedAt` is the fix's own time,
 never the send time.
 
-### Positions recorded offline go as `ping_batch`, never as `ping`
+### Positions recorded offline go as `courier.location.batch`, never as live `ping`
 
-Matching keeps one live position per courier, the newest by `recorded_at`, and ignores an older `ping`; so a fix
-that could not go live never goes through `ping` later. A fix is kept in the Hive box `offline_positions`
-(`OfflinePositionStore`, a lazy box whose key ends in the fix's microseconds since the epoch, so one moment is one
-entry per courier and the keys sort oldest first) whenever it cannot be sent live: no socket, joined but `status online` not yet
-answered, a `ping` whose push failed or timed out, or a fix taken during a `rate_limited` pause. The five-metre
+Matching keeps one live position per courier, the newest by `recordedAt`, and ignores an older `ping`; so a fix
+that could not go live never goes through `courier.location.ping` later. A fix is kept in the Hive box
+`offline_positions` (`OfflinePositionStore`, a lazy box whose key ends in the fix's microseconds since the epoch,
+indexed in memory for O(log N) eviction without sorting all keys) whenever it cannot be sent live. The five-metre
 filter applies to kept fixes as to live ones; when a pause ends the newest fix goes live once, moved or not.
 
-Positions belong to a courier. The key is `<driver id>:<microseconds, 17 digits>`, the courier being the one who
-went on duty (`DutyRepositoryImpl._owner`); a batch is read and removed only for the driver of the socket
-(`ChannelClient.driverId`), and `ChannelClient.pingBatch` refuses a batch whose owner is not the socket's driver.
-Courier A's unsent positions therefore wait for A's next sign-in on that phone and never go out as courier B's
-history (they did before: the box had no owner). Entries kept by an older build, without an owner, are deleted
-when the box opens. Capacity and the 24-hour cut apply to the whole box.
+Positions belong to a courier. The key is `<courierPrincipalId>:<microseconds, 17 digits>`, the courier being the
+one who went on duty (`DutyRepositoryImpl._owner`); a batch is read and removed only for the courier of the socket
+(`ChannelClient.courierPrincipalId`), and `ChannelClient.pingBatch` refuses a batch whose owner is not the socket's
+courier. Courier A's unsent positions therefore wait for A's next sign-in on that phone and never go out as courier
+B's history. Entries kept by an older build without an owner are deleted when the box opens. Capacity and the
+24-hour cut apply to the whole box.
 
 The queue is sent with `ping_batch` (`{"pings": [ping fields, ...]}`), which matching stores as history and never
 as the live position. It starts after the join, `status online` and the fresh live fix (or right after a join while

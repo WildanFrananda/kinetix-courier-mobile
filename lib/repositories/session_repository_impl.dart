@@ -14,6 +14,7 @@ import 'package:kinetix_courier/services/auth/fleet_standing.dart';
 import 'package:kinetix_courier/services/auth/identity_error.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
+import 'package:kinetix_courier/services/seal/holder_vault.dart';
 import 'package:kinetix_courier/state/login_outcome.dart';
 
 @LazySingleton(as: SessionRepository)
@@ -24,6 +25,7 @@ class SessionRepositoryImpl implements SessionRepository {
     this._renewer,
     this._fleet,
     this._proof,
+    this._holderVault,
   );
 
   static const Duration _logoutTimeout = Duration(seconds: 5);
@@ -53,6 +55,7 @@ class SessionRepositoryImpl implements SessionRepository {
   final SessionRenewer _renewer;
   final FleetStanding _fleet;
   final ClientProof _proof;
+  final HolderVault _holderVault;
 
   @override
   Future<DriverSession?> currentSession() async {
@@ -245,7 +248,7 @@ class SessionRepositoryImpl implements SessionRepository {
 
     return _remember(
       new DriverSession(
-        driverId: registered.driverId,
+        courierPrincipalId: new CourierPrincipalId(registered.user.principalId),
         token: registered.accessToken,
         refreshToken: registered.refreshToken,
       ),
@@ -262,6 +265,7 @@ class SessionRepositoryImpl implements SessionRepository {
     }
 
     await _store.clear();
+    await _holderVault.forget();
   }
 
   Future<Result<DriverProfile>> _bound(
@@ -270,9 +274,11 @@ class SessionRepositoryImpl implements SessionRepository {
   ) async {
     if (standing case Ok<DriverProfile>(
       :final DriverProfile value,
-    ) when value.id != session.driverId) {
-      AppLogger.debug('the fleet names this courier driver ${value.id.value}');
-      await _store.rebind(value.id);
+    ) when value.courierPrincipalId != session.courierPrincipalId) {
+      AppLogger.debug(
+        'the fleet names this courier ${value.courierPrincipalId.value}',
+      );
+      await _store.rebind(value.courierPrincipalId);
     }
 
     return standing;
@@ -324,7 +330,7 @@ class SessionRepositoryImpl implements SessionRepository {
       case Ok<DriverProfile>(:final DriverProfile value):
         return _remember(
           new DriverSession(
-            driverId: value.id,
+            courierPrincipalId: value.courierPrincipalId,
             token: auth.accessToken,
             refreshToken: auth.refreshToken,
           ),
@@ -334,7 +340,7 @@ class SessionRepositoryImpl implements SessionRepository {
           when failure is PendingApprovalFailure:
         await _remember(
           new DriverSession(
-            driverId: null,
+            courierPrincipalId: null,
             token: auth.accessToken,
             refreshToken: auth.refreshToken,
           ),
@@ -381,7 +387,7 @@ class SessionRepositoryImpl implements SessionRepository {
     }
 
     if (IdentityError.outdatedClient(response)) {
-      return const AppUpdateRequiredFailure();
+      return IdentityError.updateFailureOf(response);
     }
 
     final BotChallengeReason? botReason = IdentityError.botChallengeReasonOf(
@@ -416,6 +422,10 @@ class SessionRepositoryImpl implements SessionRepository {
 
     if (IdentityError.challengeExhausted(response)) {
       return const ChallengeSpentFailure(_challengeExhausted);
+    }
+
+    if (IdentityError.challengeSpent(response)) {
+      return const ChallengeSpentFailure(_challengeSpent);
     }
 
     return const ChallengeSpentFailure(_challengeSpent);

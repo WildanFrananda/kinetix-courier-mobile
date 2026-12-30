@@ -1,10 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kinetix_courier/models/authenticated_account.dart';
-import 'package:kinetix_courier/models/converters.dart';
-import 'package:kinetix_courier/models/ids.dart';
 
-part 'courier_registration_response.freezed.dart';
-part 'courier_registration_response.g.dart';
+part '../generated/models/courier_registration_response.freezed.dart';
+part '../generated/models/courier_registration_response.g.dart';
 
 @freezed
 abstract class CourierRegistrationResponse with _$CourierRegistrationResponse {
@@ -14,7 +12,8 @@ abstract class CourierRegistrationResponse with _$CourierRegistrationResponse {
     required int expiresIn,
     required String tokenType,
     required AuthenticatedAccount user,
-    @DriverIdConverter() required DriverId driverId,
+    String? vehiclePlate,
+    int? capacityKg,
   }) = _CourierRegistrationResponse;
 
   factory CourierRegistrationResponse.fromJson(Map<String, dynamic> json) =>

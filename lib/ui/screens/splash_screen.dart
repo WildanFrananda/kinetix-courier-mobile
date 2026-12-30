@@ -7,7 +7,16 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    context.watch<SplashViewModel>();
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    context.read<SplashViewModel>();
+
+    return const Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: 'Starting Kinetix Courier',
+          ),
+        ),
+      ),
+    );
   }
 }

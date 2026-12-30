@@ -164,4 +164,42 @@ void main() {
     );
     expect(IdentityError.isBotChallengeUnavailable(unavailableResp), isTrue);
   });
+
+  test('426 UPGRADE_REQUIRED extracts minimumVersion and HTTPS storeUrl', () async {
+    final Response<dynamic>? upgrade = await _refusal(426, <String, dynamic>{
+      'error': 'UPGRADE_REQUIRED',
+      'message': 'App version is too old',
+      'minimumVersion': '2.0.0',
+      'storeUrl': 'https://play.google.com/store/apps/details?id=com.kinetix.courier',
+    });
+
+    expect(IdentityError.outdatedClient(upgrade), isTrue);
+    final AppUpdateRequiredFailure failure = IdentityError.updateFailureOf(
+      upgrade,
+    );
+    expect(failure.minimumVersion, '2.0.0');
+    expect(
+      failure.storeUrl,
+      'https://play.google.com/store/apps/details?id=com.kinetix.courier',
+    );
+  });
+
+  test('structured 2FA error codes are classified regardless of message copy', () async {
+    final Response<dynamic>? wrong = await _refusal(401, <String, dynamic>{
+      'error': 'WRONG_CODE',
+      'message': 'Localized copy',
+    });
+    final Response<dynamic>? exhausted = await _refusal(401, <String, dynamic>{
+      'error': 'CHALLENGE_EXHAUSTED',
+      'message': 'Localized copy',
+    });
+    final Response<dynamic>? spent = await _refusal(401, <String, dynamic>{
+      'error': 'CHALLENGE_SPENT',
+      'message': 'Localized copy',
+    });
+
+    expect(IdentityError.wrongCode(wrong), isTrue);
+    expect(IdentityError.challengeExhausted(exhausted), isTrue);
+    expect(IdentityError.challengeSpent(spent), isTrue);
+  });
 }

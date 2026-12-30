@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kinetix_courier/models/driver_profile.dart';
 
-part 'driver_profile_envelope.freezed.dart';
-part 'driver_profile_envelope.g.dart';
+part '../generated/models/driver_profile_envelope.freezed.dart';
+part '../generated/models/driver_profile_envelope.g.dart';
 
 @freezed
 abstract class DriverProfileEnvelope with _$DriverProfileEnvelope {

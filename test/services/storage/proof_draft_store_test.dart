@@ -8,8 +8,12 @@ import 'package:kinetix_courier/models/ids.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
 
 void main() {
-  const DriverId courier = DriverId(7);
-  const DriverId another = DriverId(8);
+  const CourierPrincipalId courier = CourierPrincipalId(
+    '77777777-7777-4777-8777-777777777777',
+  );
+  const CourierPrincipalId another = CourierPrincipalId(
+    '88888888-8888-4888-8888-888888888888',
+  );
   const OrderId job = OrderId(5);
   final DateTime now = DateTime.utc(2026, 10, 22, 8);
   late Directory directory;

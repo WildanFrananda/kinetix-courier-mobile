@@ -4,8 +4,8 @@ import 'package:kinetix_courier/models/enums.dart';
 import 'package:kinetix_courier/models/ids.dart';
 import 'package:kinetix_courier/models/lat_lng.dart';
 
-part 'order.freezed.dart';
-part 'order.g.dart';
+part '../generated/models/order.freezed.dart';
+part '../generated/models/order.g.dart';
 
 @freezed
 abstract class Order with _$Order {
@@ -17,8 +17,18 @@ abstract class Order with _$Order {
     required LatLng dropoff,
     required DateTime assignedAt,
     String? orderNumber,
+    String? awbNumber,
+    String? pickupAddress,
+    String? dropoffAddress,
+    String? merchantStoreName,
+    String? recipientName,
+    String? shippingServiceTier,
+    int? shippingFeeMinor,
+    String? shippingFeeCurrency,
+    DateTime? deliveredAt,
     String? podPhotoUrl,
     String? podSignature,
+    int? eventSequence,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);

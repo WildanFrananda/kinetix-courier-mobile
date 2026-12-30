@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,14 +19,18 @@ import 'package:kinetix_courier/viewmodels/order_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:signature/signature.dart';
 
+const CourierPrincipalId _courierPrincipalId = CourierPrincipalId(
+  '11111111-1111-4111-8111-111111111111',
+);
+
 const DriverSession _session = DriverSession(
-  driverId: DriverId(1),
+  courierPrincipalId: _courierPrincipalId,
   token: 'access',
   refreshToken: 'refresh',
 );
 
 const DriverProfile _approved = DriverProfile(
-  id: DriverId(1),
+  courierPrincipalId: _courierPrincipalId,
   vehiclePlate: 'B 1234 KIN',
   capacityKg: 150,
   status: 'offline',
@@ -52,6 +58,7 @@ class FakeSession implements SessionRepository {
   Future<Result<LoginOutcome>> login({
     required String email,
     required String password,
+    String? turnstileToken,
   }) async {
     if (loginRefusals.isNotEmpty) {
       return new Err<LoginOutcome>(loginRefusals.removeAt(0));
@@ -106,6 +113,7 @@ class FakeSession implements SessionRepository {
     required String phone,
     required String vehiclePlate,
     required int capacityKg,
+    String? turnstileToken,
   }) async {
     stored = _session;
     pendingApproval = true;
@@ -168,10 +176,36 @@ class FakeOrders implements OrderRepository {
   Stream<JobUpdate> watchJobs() => _jobs.stream;
 
   @override
+  Future<Result<CourierDispatchPage>> listDispatches({
+    String? status,
+    int? limit,
+    int? before,
+  }) async => const Ok<CourierDispatchPage>(
+    CourierDispatchPage(orders: <Order>[]),
+  );
+
+  @override
   Future<Result<Unit>> pickup(OrderId orderId) async {
     _jobs.add(new JobActive(_order(OrderStatus.pickedUp)));
 
     return const Ok<Unit>(Unit.unit);
+  }
+
+  @override
+  Future<Result<String?>> capturePodPhoto(OrderId orderId) async =>
+      new Ok<String?>(
+        'https://storage.kinetix.test/kinetix-pod/pod/${orderId.value}/photo.jpg',
+      );
+
+  @override
+  Future<Result<String>> attachPodSignature(
+    OrderId orderId,
+    Uint8List pngBytes,
+  ) async {
+    final String encoded = 'data:image/png;base64,${base64Encode(pngBytes)}';
+    keptSignature = encoded;
+
+    return new Ok<String>(encoded);
   }
 
   @override
@@ -320,19 +354,19 @@ void main() {
 
       await tester.tap(find.byType(SwitchListTile));
       await tester.pumpAndSettle();
-      expect(find.text('Availability: online'), findsOneWidget);
+      expect(find.text('Availability: Online'), findsOneWidget);
 
       orders.assign(_order(OrderStatus.assigned));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mark as Picked Up'));
       await tester.pumpAndSettle();
-      expect(find.text('Status: pickedUp'), findsOneWidget);
+      expect(find.text('Picked up'), findsOneWidget);
 
       final Finder deliver = find.widgetWithText(
-        ElevatedButton,
+        FilledButton,
         'Mark as Delivered',
       );
-      expect(tester.widget<ElevatedButton>(deliver).onPressed, isNull);
+      expect(tester.widget<FilledButton>(deliver).onPressed, isNull);
 
       final OrderViewModel vm = Provider.of<OrderViewModel>(
         tester.element(find.byType(OrderScreen)),
@@ -340,7 +374,7 @@ void main() {
       );
       await vm.attachPhoto('/camera/photo.jpg');
       await tester.pumpAndSettle();
-      expect(tester.widget<ElevatedButton>(deliver).onPressed, isNull);
+      expect(tester.widget<FilledButton>(deliver).onPressed, isNull);
 
       await tester.tap(find.text('Add Signature'));
       await tester.pumpAndSettle();
@@ -350,6 +384,7 @@ void main() {
       expect(find.text('Signed'), findsOneWidget);
       expect(orders.keptSignature, startsWith('data:image/png;base64,'));
 
+      await tester.ensureVisible(deliver);
       await tester.tap(deliver);
       await tester.pumpAndSettle();
 

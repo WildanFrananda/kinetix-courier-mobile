@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart' hide Order;
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/connection_repository.dart';
 import 'package:kinetix_courier/repositories/duty_repository.dart';
@@ -13,7 +14,7 @@ import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/state/state.dart';
 
 @injectable
-class TrackingViewModel extends ChangeNotifier {
+class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   TrackingViewModel(
     this._router,
     this._connection,
@@ -48,7 +49,11 @@ class TrackingViewModel extends ChangeNotifier {
   TrackingState _state = const TrackingConnecting();
   ConnectionStatus _conn = ConnectionStatus.connecting;
   DriverAvailability _availability = DriverAvailability.offline;
-  bool _hasJob = false;
+  List<Order> _activeOrders = <Order>[];
+  List<Order> _recentDispatches = <Order>[];
+  bool _loadingDispatches = false;
+  bool _dispatchesLoadedOnce = false;
+  String? _dispatchError;
   TelemetryPing? _lastPing;
   String? _message;
   bool _permissionBlocked = false;
@@ -58,8 +63,52 @@ class TrackingViewModel extends ChangeNotifier {
 
   Future<void> openSettings() => _duty.openAppSettings();
 
+  void openOrder(Order order) {
+    _showOrderId = order.id.value;
+    _router.push(new OrderRoute(order: order));
+  }
+
+  void openCredential() {
+    _router.push(const CredentialRoute());
+  }
+
+  Future<void> refreshDispatches() async {
+    if (_loadingDispatches || isDisposed) {
+      return;
+    }
+
+    _loadingDispatches = true;
+    _dispatchError = null;
+    _recompute();
+
+    final Result<CourierDispatchPage> res = await _orders.listDispatches(
+      limit: 20,
+    );
+
+    if (isDisposed) {
+      return;
+    }
+
+    _loadingDispatches = false;
+    _dispatchesLoadedOnce = true;
+
+    switch (res) {
+      case Ok<CourierDispatchPage>(:final CourierDispatchPage value):
+        _recentDispatches = value.orders;
+        _dispatchError = null;
+      case Err<CourierDispatchPage>(:final Failure failure):
+        _dispatchError = failure.message;
+    }
+
+    _recompute();
+  }
+
   Future<void> _init() async {
     final DriverSession? s = await _session.currentSession();
+
+    if (isDisposed) {
+      return;
+    }
 
     if (s == null) {
       _router.replaceAll(const LoginRoute());
@@ -74,6 +123,10 @@ class TrackingViewModel extends ChangeNotifier {
     final Result<DriverAvailability> res = _duty.onDuty
         ? await _duty.goOffDuty()
         : await _duty.goOnDuty();
+
+    if (isDisposed) {
+      return;
+    }
 
     switch (res) {
       case Ok<DriverAvailability>(:final DriverAvailability value):
@@ -92,27 +145,47 @@ class TrackingViewModel extends ChangeNotifier {
     await _duty.goOffDuty();
     await _connection.disconnect();
     await _session.logout();
-    _router.replaceAll(const LoginRoute());
+    if (!isDisposed) {
+      _router.replaceAll(const LoginRoute());
+    }
   }
 
   Future<void> _onSessionEnded(SessionEnd end) async {
     await _duty.goOffDuty();
     await _connection.disconnect();
 
+    if (isDisposed) {
+      return;
+    }
+
     switch (end) {
       case SessionSignedOut():
         await _session.logout();
-        _router.replaceAll(const LoginRoute());
+        if (!isDisposed) {
+          _router.replaceAll(const LoginRoute());
+        }
       case SessionNotApproved():
         _router.replaceAll(const PendingApprovalRoute());
-      case SessionUpdateRequired():
-        _router.replaceAll(const UpdateRequiredRoute());
+      case SessionUpdateRequired(
+        :final String? minimumVersion,
+        :final String? storeUrl,
+      ):
+        _router.replaceAll(
+          new UpdateRequiredRoute(
+            minimumVersion: minimumVersion,
+            storeUrl: storeUrl,
+          ),
+        );
     }
   }
 
   void _onStatus(ConnectionStatus s) {
     _conn = s;
     _recompute();
+
+    if (s == ConnectionStatus.connected && !_dispatchesLoadedOnce) {
+      unawaited(refreshDispatches());
+    }
   }
 
   void _onPing(TelemetryPing p) {
@@ -132,21 +205,38 @@ class TrackingViewModel extends ChangeNotifier {
 
   void _onJob(JobUpdate update) {
     switch (update) {
-      case JobActive(:final Order order):
-        _hasJob =
-            order.status == OrderStatus.assigned ||
-            order.status == OrderStatus.pickedUp;
+      case JobActive(:final Order order, :final List<Order> activeOrders):
+        if (activeOrders.isNotEmpty) {
+          _activeOrders = activeOrders
+              .where(_isActiveOrder)
+              .toList(growable: false);
+        } else if (_isActiveOrder(order)) {
+          _activeOrders = <Order>[
+            for (final Order existing in _activeOrders)
+              if (existing.id != order.id) existing,
+            order,
+          ];
+        } else {
+          _activeOrders = _activeOrders
+              .where((Order existing) => existing.id != order.id)
+              .toList(growable: false);
+          if (order.id.value == _showOrderId) {
+            _showOrderId = null;
+          }
+        }
 
-        if (_hasJob && order.id.value != _showOrderId) {
+        if (_isActiveOrder(order) && order.id.value != _showOrderId) {
           _showOrderId = order.id.value;
           _router.push(new OrderRoute(order: order));
         }
       case JobNone():
-        _hasJob = false;
+        _activeOrders = const <Order>[];
         _showOrderId = null;
       case JobCancelled(:final OrderId id) || JobUnassigned(:final OrderId id):
+        _activeOrders = _activeOrders
+            .where((Order existing) => existing.id != id)
+            .toList(growable: false);
         if (id.value == _showOrderId) {
-          _hasJob = false;
           _showOrderId = null;
         }
     }
@@ -154,12 +244,17 @@ class TrackingViewModel extends ChangeNotifier {
     _recompute();
   }
 
+  bool _isActiveOrder(Order order) {
+    return order.status == OrderStatus.assigned ||
+        order.status == OrderStatus.pickedUp;
+  }
+
   DriverAvailability get _shownAvailability {
     if (!_duty.onDuty) {
       return DriverAvailability.offline;
     }
 
-    return _hasJob ? DriverAvailability.busy : _availability;
+    return _activeOrders.isNotEmpty ? DriverAvailability.busy : _availability;
   }
 
   void _recompute() {
@@ -174,9 +269,13 @@ class TrackingViewModel extends ChangeNotifier {
         permissionBlocked: _permissionBlocked,
         lastPing: _lastPing,
         lastMessage: _message,
+        activeOrders: List<Order>.unmodifiable(_activeOrders),
+        recentDispatches: List<Order>.unmodifiable(_recentDispatches),
+        loadingDispatches: _loadingDispatches,
+        dispatchError: _dispatchError,
       ),
     };
-    notifyListeners();
+    safeNotifyListeners();
   }
 
   @override
@@ -188,9 +287,5 @@ class TrackingViewModel extends ChangeNotifier {
     unawaited(_jobSub?.cancel());
     unawaited(_endSub?.cancel());
     super.dispose();
-  }
-
-  void openCredential() {
-    _router.push(const CredentialRoute());
   }
 }

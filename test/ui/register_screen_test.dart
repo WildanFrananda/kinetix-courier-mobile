@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/state/register_ui_state.dart';
 import 'package:kinetix_courier/ui/screens/register_screen.dart';
+import 'package:kinetix_courier/ui/theme/app_theme.dart';
 import 'package:kinetix_courier/viewmodels/register_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +21,7 @@ class _MockVm extends Mock implements RegisterViewModel {
 Future<void> _pump(WidgetTester tester, RegisterViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(splashFactory: InkRipple.splashFactory),
+      theme: AppTheme.light().copyWith(splashFactory: InkRipple.splashFactory),
       home: ChangeNotifierProvider<RegisterViewModel>.value(
         value: vm,
         child: const RegisterScreen(),
@@ -34,18 +36,16 @@ void main() {
   setUp(() {
     vm = new _MockVm();
     when(() => vm.submit()).thenAnswer((_) async {});
-    when(() => vm.submitting).thenReturn(false);
-    when(() => vm.error).thenReturn(null);
-    when(() => vm.successMessage).thenReturn(null);
-    when(() => vm.awaitingBotChallenge).thenReturn(false);
+    when(() => vm.state).thenReturn(const RegisterEditing());
     when(() => vm.delayed).thenReturn(false);
+    when(() => vm.delayMessage).thenReturn(null);
   });
 
   testWidgets('a delayed registration holds the submit', (
     WidgetTester tester,
   ) async {
     when(() => vm.delayed).thenReturn(true);
-    when(() => vm.error).thenReturn('Try again in 8 seconds.');
+    when(() => vm.delayMessage).thenReturn('Try again in 8 seconds.');
     await _pump(tester, vm);
 
     final Finder submit = find.widgetWithText(
@@ -97,13 +97,13 @@ void main() {
   });
 
   testWidgets('shows error message', (WidgetTester tester) async {
-    when(() => vm.error).thenReturn('name taken');
+    when(() => vm.state).thenReturn(const RegisterEditing(error: 'name taken'));
     await _pump(tester, vm);
     expect(find.text('name taken'), findsOneWidget);
   });
 
   testWidgets('shows success message', (WidgetTester tester) async {
-    when(() => vm.successMessage).thenReturn('pending approval');
+    when(() => vm.state).thenReturn(const RegisterSubmitted('pending approval'));
     await _pump(tester, vm);
     expect(find.text('pending approval'), findsOneWidget);
   });

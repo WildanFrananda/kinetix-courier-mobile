@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:kinetix_courier/ui/theme/app_theme.dart';
+import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/viewmodels/update_required_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -7,34 +9,65 @@ class UpdateRequiredScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final UpdateRequiredViewModel vm = context.watch<UpdateRequiredViewModel>();
+    final UpdateRequiredViewModel vm = context.read<UpdateRequiredViewModel>();
+    final (String? minimumVersion, bool canOpenStore) = context
+        .select<UpdateRequiredViewModel, (String?, bool)>(
+          (UpdateRequiredViewModel model) =>
+              (model.minimumVersion, model.canOpenStore),
+        );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Update Required')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
+      body: AdaptivePageBody(
+        centerVertically: true,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Icon(Icons.system_update, size: 64),
+            ExcludeSemantics(
+              child: Icon(
+                Icons.system_update,
+                size: 64,
+                color: context.colorScheme.primary,
+              ),
+            ),
             const SizedBox(height: 16),
-            const Text(
-              'Update the app',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                'Update the app',
+                style: context.textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Kinetix no longer accepts this version of Kinetix Courier. '
-              'Install the latest version from Google Play or the App Store, '
-              'then open it again.',
+            Text(
+              minimumVersion != null
+                  ? 'Kinetix Courier version $minimumVersion or newer is '
+                        'required. Install the latest version from Google Play '
+                        'or the App Store, then open it again.'
+                  : 'Kinetix no longer accepts this version of Kinetix '
+                        'Courier. Install the latest version from Google Play '
+                        'or the App Store, then open it again.',
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: vm.tryAgain,
-              child: const Text('Try again'),
-            ),
+            const SizedBox(height: 20),
+            if (canOpenStore) ...<Widget>[
+              FilledButton.icon(
+                onPressed: vm.openStore,
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Open store'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: vm.tryAgain,
+                child: const Text('Try again'),
+              ),
+            ] else
+              FilledButton(
+                onPressed: vm.tryAgain,
+                child: const Text('Try again'),
+              ),
           ],
         ),
       ),

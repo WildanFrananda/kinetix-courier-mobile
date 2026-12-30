@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/models/two_factor_challenge.dart';
+import 'package:kinetix_courier/state/login_ui_state.dart';
 import 'package:kinetix_courier/ui/screens/login_screen.dart';
+import 'package:kinetix_courier/ui/theme/app_theme.dart';
 import 'package:kinetix_courier/viewmodels/login_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +22,7 @@ class _MockVm extends Mock implements LoginViewModel {
 Future<void> _pump(WidgetTester tester, LoginViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(splashFactory: InkRipple.splashFactory),
+      theme: AppTheme.light().copyWith(splashFactory: InkRipple.splashFactory),
       home: ChangeNotifierProvider<LoginViewModel>.value(
         value: vm,
         child: const LoginScreen(),
@@ -30,23 +33,28 @@ Future<void> _pump(WidgetTester tester, LoginViewModel vm) {
 
 void main() {
   late _MockVm vm;
+  const TwoFactorChallenge challenge = TwoFactorChallenge(
+    challengeToken: 'c',
+    expiresIn: 300,
+  );
 
   setUp(() {
     vm = new _MockVm();
     when(() => vm.submit()).thenAnswer((_) async {});
     when(() => vm.submitCode()).thenAnswer((_) async {});
-    when(() => vm.awaitingCode).thenReturn(false);
-    when(() => vm.awaitingBotChallenge).thenReturn(false);
+    when(() => vm.email).thenReturn('');
+    when(() => vm.password).thenReturn('');
+    when(() => vm.state).thenReturn(const LoginCredentials());
     when(() => vm.delayed).thenReturn(false);
+    when(() => vm.delayMessage).thenReturn(null);
   });
 
   testWidgets('a delayed sign-in shows the wait and holds the button', (
     WidgetTester tester,
   ) async {
-    when(() => vm.submitting).thenReturn(false);
     when(() => vm.delayed).thenReturn(true);
     when(
-      () => vm.error,
+      () => vm.delayMessage,
     ).thenReturn('Too many sign-in attempts. Try again in 8 seconds.');
     await _pump(tester, vm);
 
@@ -61,10 +69,9 @@ void main() {
   testWidgets('a delayed code holds Verify but not signing in again', (
     WidgetTester tester,
   ) async {
-    when(() => vm.submitting).thenReturn(false);
+    when(() => vm.state).thenReturn(const LoginTwoFactor(challenge: challenge));
     when(() => vm.delayed).thenReturn(true);
-    when(() => vm.awaitingCode).thenReturn(true);
-    when(() => vm.error).thenReturn('wait');
+    when(() => vm.delayMessage).thenReturn('wait');
     await _pump(tester, vm);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
@@ -75,8 +82,6 @@ void main() {
   });
 
   testWidgets('renders fields and submits', (WidgetTester tester) async {
-    when(() => vm.submitting).thenReturn(false);
-    when(() => vm.error).thenReturn(null);
     await _pump(tester, vm);
     expect(find.byType(TextField), findsNWidgets(2));
     await tester.tap(find.byType(FilledButton));
@@ -86,8 +91,7 @@ void main() {
   testWidgets('submitting shows spinner and disables button', (
     WidgetTester tester,
   ) async {
-    when(() => vm.submitting).thenReturn(true);
-    when(() => vm.error).thenReturn(null);
+    when(() => vm.state).thenReturn(const LoginCredentials(submitting: true));
     await _pump(tester, vm);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.tap(find.byType(FilledButton));
@@ -95,8 +99,9 @@ void main() {
   });
 
   testWidgets('shows error text', (WidgetTester tester) async {
-    when(() => vm.submitting).thenReturn(false);
-    when(() => vm.error).thenReturn('invalid_credentials');
+    when(
+      () => vm.state,
+    ).thenReturn(const LoginCredentials(error: 'invalid_credentials'));
     await _pump(tester, vm);
     expect(find.text('invalid_credentials'), findsOneWidget);
   });
@@ -104,9 +109,7 @@ void main() {
   testWidgets('a second factor asks for the code and verifies it', (
     WidgetTester tester,
   ) async {
-    when(() => vm.submitting).thenReturn(false);
-    when(() => vm.error).thenReturn(null);
-    when(() => vm.awaitingCode).thenReturn(true);
+    when(() => vm.state).thenReturn(const LoginTwoFactor(challenge: challenge));
     await _pump(tester, vm);
 
     expect(find.byType(TextField), findsOneWidget);

@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'two_factor_verify_request.freezed.dart';
-part 'two_factor_verify_request.g.dart';
+part '../generated/models/two_factor_verify_request.freezed.dart';
+part '../generated/models/two_factor_verify_request.g.dart';
 
 @freezed
 abstract class TwoFactorVerifyRequest with _$TwoFactorVerifyRequest {

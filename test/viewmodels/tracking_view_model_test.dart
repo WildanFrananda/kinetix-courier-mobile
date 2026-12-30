@@ -54,7 +54,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(
       const DriverSession(
-        driverId: DriverId(0),
+        courierPrincipalId: CourierPrincipalId(''),
         token: '',
         refreshToken: 'refresh-token',
       ),
@@ -83,9 +83,22 @@ void main() {
     when(() => duty.problems).thenAnswer((_) => problemCtrl.stream);
     when(() => duty.onDuty).thenAnswer((_) => onDuty);
     when(() => orders.watchJobs()).thenAnswer((_) => orderCtrl.stream);
+    when(
+      () => orders.listDispatches(
+        status: any(named: 'status'),
+        limit: any(named: 'limit'),
+        before: any(named: 'before'),
+      ),
+    ).thenAnswer(
+      (_) async => const Ok<CourierDispatchPage>(
+        CourierDispatchPage(orders: <Order>[]),
+      ),
+    );
     when(() => session.currentSession()).thenAnswer(
       (_) async => const DriverSession(
-        driverId: DriverId(1),
+        courierPrincipalId: CourierPrincipalId(
+          '11111111-1111-4111-8111-111111111111',
+        ),
         token: 't',
         refreshToken: 'refresh-token',
       ),

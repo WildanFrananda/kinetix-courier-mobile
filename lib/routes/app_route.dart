@@ -21,7 +21,10 @@ class PendingApprovalRoute extends AppRoute {
 }
 
 class UpdateRequiredRoute extends AppRoute {
-  const UpdateRequiredRoute();
+  const UpdateRequiredRoute({this.minimumVersion, this.storeUrl});
+
+  final String? minimumVersion;
+  final String? storeUrl;
 }
 
 class TrackingRoute extends AppRoute {

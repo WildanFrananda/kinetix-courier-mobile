@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'logout_request.freezed.dart';
-part 'logout_request.g.dart';
+part '../generated/models/logout_request.freezed.dart';
+part '../generated/models/logout_request.g.dart';
 
 @freezed
 abstract class LogoutRequest with _$LogoutRequest {

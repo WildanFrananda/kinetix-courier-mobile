@@ -40,8 +40,14 @@ Future<void> pump([int times = 6]) async {
 }
 
 void main() {
+  const CourierPrincipalId courierOne = CourierPrincipalId(
+    '11111111-1111-4111-8111-111111111111',
+  );
+  const CourierPrincipalId courierTwo = CourierPrincipalId(
+    '22222222-2222-4222-8222-222222222222',
+  );
   const DriverSession session = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: courierOne,
     token: 'tok',
     refreshToken: 'refresh-tok',
   );
@@ -71,9 +77,7 @@ void main() {
     Map<String, dynamic>? activeOrder,
     FakeSocket? on,
   }) {
-    final FakeSocket target = on ?? fake;
-
-    target.emit(
+    (on ?? fake).emit(
       jsonEncode(<String, dynamic>{
         'event': 'matching.job.snapshot',
         'eventId': '019a0000-0000-7000-8000-000000000001',
@@ -111,8 +115,8 @@ void main() {
   }
 
   void commandError({
-    String? requestId,
     required String reason,
+    String? requestId,
     String code = 'ERROR',
     bool retryable = false,
   }) {
@@ -276,7 +280,7 @@ void main() {
 
       unawaited(
         client
-            .pingBatch(const DriverId(1), <TelemetryPing>[
+            .pingBatch(courierOne, <TelemetryPing>[
               new TelemetryPing(
                 latitude: -6.2,
                 longitude: 106.8,
@@ -348,7 +352,7 @@ void main() {
     await openConnected();
 
     await expectLater(
-      client.pingBatch(const DriverId(2), <TelemetryPing>[
+      client.pingBatch(courierTwo, <TelemetryPing>[
         new TelemetryPing(
           latitude: -6.2,
           longitude: 106.8,
@@ -377,7 +381,7 @@ void main() {
 
       await sut.connect(
         const DriverSession(
-          driverId: null,
+          courierPrincipalId: null,
           token: 'tok',
           refreshToken: 'refresh-tok',
         ),

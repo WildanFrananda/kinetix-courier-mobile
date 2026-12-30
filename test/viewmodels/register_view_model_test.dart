@@ -95,10 +95,21 @@ void main() {
     });
   }
 
+  const CourierPrincipalId courierOne = CourierPrincipalId(
+    '11111111-1111-4111-8111-111111111111',
+  );
+  const CourierPrincipalId courierFive = CourierPrincipalId(
+    '55555555-5555-4555-8555-555555555555',
+  );
+
   test('successful register surfaces a message and clears the error', () async {
     stubRegister(
       const Ok<DriverSession>(
-        DriverSession(driverId: DriverId(1), token: 't', refreshToken: 'r'),
+        DriverSession(
+          courierPrincipalId: courierOne,
+          token: 't',
+          refreshToken: 'r',
+        ),
       ),
     );
     fill(sut);
@@ -110,7 +121,11 @@ void main() {
   test('successful register routes to the waiting screen', () async {
     stubRegister(
       const Ok<DriverSession>(
-        DriverSession(driverId: DriverId(1), token: 't', refreshToken: 'r'),
+        DriverSession(
+          courierPrincipalId: courierOne,
+          token: 't',
+          refreshToken: 'r',
+        ),
       ),
     );
     fill(sut);
@@ -130,7 +145,11 @@ void main() {
   test('the email reaches the repository as typed', () async {
     stubRegister(
       const Ok<DriverSession>(
-        DriverSession(driverId: DriverId(1), token: 't', refreshToken: 'r'),
+        DriverSession(
+          courierPrincipalId: courierOne,
+          token: 't',
+          refreshToken: 'r',
+        ),
       ),
     );
     fill(sut);
@@ -171,7 +190,11 @@ void main() {
     () async {
       stubRegister(
         const Ok<DriverSession>(
-          DriverSession(driverId: DriverId(1), token: 't', refreshToken: 'r'),
+          DriverSession(
+            courierPrincipalId: courierOne,
+            token: 't',
+            refreshToken: 'r',
+          ),
         ),
       );
       fill(sut);
@@ -286,7 +309,7 @@ void main() {
       configured,
     );
     const DriverSession registeredSession = DriverSession(
-      driverId: DriverId(5),
+      courierPrincipalId: courierFive,
       token: 't',
       refreshToken: 'r',
     );

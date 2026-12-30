@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
@@ -17,6 +18,16 @@ import 'package:kinetix_courier/services/seal/holder_vault.dart';
 import 'package:kinetix_courier/services/seal/presentation_frames.dart';
 import 'package:kinetix_courier/services/seal/seal_api.dart';
 
+Object? _decodeJsonPayload(String raw) {
+  try {
+    return jsonDecode(raw);
+  } on FormatException {
+    return null;
+  }
+}
+
+String _encodeJsonPayload(Object? value) => jsonEncode(value);
+
 @LazySingleton(as: CredentialRepository)
 class CredentialRepositoryImpl implements CredentialRepository {
   CredentialRepositoryImpl(
@@ -28,6 +39,7 @@ class CredentialRepositoryImpl implements CredentialRepository {
   );
 
   static const Duration publicStateAge = Duration(hours: 6);
+  static const int _isolateThreshold = 8192;
 
   static final RegExp _field32 = new RegExp(r'^[0-9a-f]{64}$');
 
@@ -48,13 +60,13 @@ class CredentialRepositoryImpl implements CredentialRepository {
     final String? stored = await _vault.credential();
 
     if (stored == null) {
-      return const Ok<CourierCredential?>(null);
+      return _recoverLatest();
     }
 
-    final Map<String, dynamic>? known = _objectOf(jsonDecode(stored));
+    final Map<String, dynamic>? known = _objectOf(await _decodedAsync(stored));
 
     if (known == null) {
-      return const Ok<CourierCredential?>(null);
+      return _recoverLatest();
     }
 
     final Result<dynamic> fresh = await _authorized(
@@ -69,7 +81,7 @@ class CredentialRepositoryImpl implements CredentialRepository {
           : _credentialOf(body);
 
       if (body != null && parsed != null) {
-        await _vault.keepCredential(jsonEncode(body));
+        await _vault.keepCredential(await _encodedAsync(body));
 
         return new Ok<CourierCredential?>(await _asProvable(parsed));
       }
@@ -130,7 +142,7 @@ class CredentialRepositoryImpl implements CredentialRepository {
           );
         }
 
-        await _vault.keepCredential(jsonEncode(body));
+        await _vault.keepCredential(await _encodedAsync(body));
 
         return new Ok<CourierCredential>(await _asProvable(parsed));
       case Err<dynamic>(:final Failure failure):
@@ -163,8 +175,8 @@ class CredentialRepositoryImpl implements CredentialRepository {
       }
 
       await _vault.keepPublicState(
-        snapshot: jsonEncode(snapshot),
-        predicates: jsonEncode(predicates),
+        snapshot: await _encodedAsync(snapshot),
+        predicates: await _encodedAsync(predicates),
         holderEntry: '${AppConfig.httpBase}$entry',
         at: clock.now(),
       );
@@ -237,10 +249,10 @@ class CredentialRepositoryImpl implements CredentialRepository {
     }
 
     final Map<String, dynamic>? snapshot = _objectOf(
-      _decoded(await _vault.snapshot()),
+      await _decodedAsync(await _vault.snapshot()),
     );
     final Map<String, dynamic>? listing = _objectOf(
-      _decoded(await _vault.predicates()),
+      await _decodedAsync(await _vault.predicates()),
     );
 
     if (snapshot == null || listing == null) {
@@ -312,10 +324,10 @@ class CredentialRepositoryImpl implements CredentialRepository {
   @override
   Future<Result<PresentedAnswer>> present(PresentationOffer offer) async {
     final Map<String, dynamic>? credential = _objectOf(
-      _decoded(await _vault.credential()),
+      await _decodedAsync(await _vault.credential()),
     );
     final Map<String, dynamic>? snapshot = _objectOf(
-      _decoded(await _vault.snapshot()),
+      await _decodedAsync(await _vault.snapshot()),
     );
     final String? entry = await _vault.holderEntry();
     final Map<String, dynamic>? placement = _objectOf(credential?['registry']);
@@ -341,9 +353,10 @@ class CredentialRepositoryImpl implements CredentialRepository {
     try {
       await _runtime.start(Uri.parse(entry));
 
+      final String encodedPresentation = await _encodedAsync(presentation);
       final Map<String, String> answer = await _runtime.call(
         'present',
-        <String>[jsonEncode(presentation)],
+        <String>[encodedPresentation],
       );
       final String transaction = answer['transaction'] ?? '';
 
@@ -363,6 +376,30 @@ class CredentialRepositoryImpl implements CredentialRepository {
       );
     } on HolderRuntimeException {
       return const Err<PresentedAnswer>(CredentialFailure('holder_failed'));
+    }
+  }
+
+  Future<Result<CourierCredential?>> _recoverLatest() async {
+    final Result<dynamic> latest = await _authorized(_api.latestCredential);
+
+    switch (latest) {
+      case Ok<dynamic>(:final dynamic value):
+        final Map<String, dynamic>? body = _objectOf(value);
+        final CourierCredential? parsed = body == null
+            ? null
+            : _credentialOf(body);
+
+        if (body == null || parsed == null) {
+          return const Ok<CourierCredential?>(null);
+        }
+
+        await _vault.keepCredential(await _encodedAsync(body));
+
+        return new Ok<CourierCredential?>(await _asProvable(parsed));
+      case Err<dynamic>(:final Failure failure) when failure is AuthFailure:
+        return new Err<CourierCredential?>(failure);
+      case Err<dynamic>():
+        return const Ok<CourierCredential?>(null);
     }
   }
 
@@ -389,7 +426,7 @@ class CredentialRepositoryImpl implements CredentialRepository {
     }
 
     final Map<String, dynamic>? snapshot = _objectOf(
-      _decoded(await _vault.snapshot()),
+      await _decodedAsync(await _vault.snapshot()),
     );
     final Object? readAt = snapshot?['readAt'];
 
@@ -521,8 +558,24 @@ class CredentialRepositoryImpl implements CredentialRepository {
     );
   }
 
-  static Object? _decoded(String? stored) {
-    return stored == null ? null : jsonDecode(stored);
+  static Future<Object?> _decodedAsync(String? stored) async {
+    if (stored == null) {
+      return null;
+    }
+
+    if (stored.length >= _isolateThreshold) {
+      return Isolate.run<Object?>(() => _decodeJsonPayload(stored));
+    }
+
+    return _decodeJsonPayload(stored);
+  }
+
+  static Future<String> _encodedAsync(Object? value) async {
+    if (value is Map<dynamic, dynamic> && value.length > 8) {
+      return Isolate.run<String>(() => _encodeJsonPayload(value));
+    }
+
+    return _encodeJsonPayload(value);
   }
 
   static Map<String, dynamic>? _objectOf(Object? value) {

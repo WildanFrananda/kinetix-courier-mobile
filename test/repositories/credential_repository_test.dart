@@ -115,7 +115,7 @@ void main() {
   late CredentialRepositoryImpl repository;
 
   const DriverSession session = DriverSession(
-    driverId: null,
+    courierPrincipalId: null,
     token: 'access-1',
     refreshToken: 'refresh-1',
   );
@@ -139,6 +139,7 @@ void main() {
       runtime,
     );
 
+    when(() => api.latestCredential(any())).thenThrow(refused(404, 'NOT_FOUND'));
     when(() => tokens.read()).thenAnswer((_) async => session);
     when(() => api.snapshot()).thenAnswer((_) async => snapshot);
     when(() => api.predicates()).thenAnswer((_) async => predicates);
@@ -222,7 +223,11 @@ void main() {
       });
       when(() => renewer.renew()).thenAnswer(
         (_) async => const Ok<DriverSession>(
-          DriverSession(driverId: null, token: 'access-2', refreshToken: 'r'),
+          DriverSession(
+            courierPrincipalId: null,
+            token: 'access-2',
+            refreshToken: 'r',
+          ),
         ),
       );
 

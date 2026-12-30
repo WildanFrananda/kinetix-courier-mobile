@@ -7,9 +7,6 @@ import 'package:kinetix_courier/ui/screens/credential_screen.dart';
 import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-
-import 'fake_web_view_platform.dart';
 
 class _MockVm extends Mock implements CredentialViewModel {
   @override
@@ -51,9 +48,7 @@ void main() {
   late _MockVm vm;
 
   setUp(() {
-    WebViewPlatform.instance = new FakeWebViewPlatform();
     vm = new _MockVm();
-    when(() => vm.holder).thenReturn(new WebViewController());
     when(() => vm.load()).thenAnswer((_) async {});
     when(() => vm.request()).thenAnswer((_) async {});
   });

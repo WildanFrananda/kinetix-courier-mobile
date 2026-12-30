@@ -110,12 +110,16 @@ Future<void> settle() =>
 
 void main() {
   const DriverSession courierA = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: CourierPrincipalId(
+      '11111111-1111-4111-8111-111111111111',
+    ),
     token: 'token-a',
     refreshToken: 'refresh-a',
   );
   const DriverSession courierB = DriverSession(
-    driverId: DriverId(2),
+    courierPrincipalId: CourierPrincipalId(
+      '22222222-2222-4222-8222-222222222222',
+    ),
     token: 'token-b',
     refreshToken: 'refresh-b',
   );
@@ -267,7 +271,10 @@ void main() {
       await settle();
       await channel.disconnect();
       await channel.connect(courierA, wsBase: 'wss://edge.test');
-      await settle();
+      final DateTime deadline = DateTime.now().add(const Duration(seconds: 2));
+      while (await store.count() > 0 && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
 
       expect(sockets.last.authorization, 'Bearer token-a');
       expect(sockets.last.batchedTimes(), <String>[fixTime.toIso8601String()]);

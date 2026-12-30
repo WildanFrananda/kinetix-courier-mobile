@@ -43,10 +43,18 @@ class AppRouteMapper {
         key: const ValueKey<String>('pending-approval'),
         child: _inject<PendingApprovalViewModel>(const PendingApprovalScreen()),
       ),
-      UpdateRequiredRoute() => MaterialPage<void>(
-        key: const ValueKey<String>('update-required'),
-        child: _inject<UpdateRequiredViewModel>(const UpdateRequiredScreen()),
-      ),
+      UpdateRequiredRoute(
+        :final String? minimumVersion,
+        :final String? storeUrl,
+      ) =>
+        MaterialPage<void>(
+          key: const ValueKey<String>('update-required'),
+          child: ChangeNotifierProvider<UpdateRequiredViewModel>(
+            create: (_) => getIt<UpdateRequiredViewModel>()
+              ..bind(minimumVersion: minimumVersion, storeUrl: storeUrl),
+            child: const UpdateRequiredScreen(),
+          ),
+        ),
       TrackingRoute() => MaterialPage<void>(
         key: const ValueKey<String>('tracking'),
         child: _inject<TrackingViewModel>(const TrackingScreen()),

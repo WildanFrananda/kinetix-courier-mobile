@@ -144,63 +144,48 @@ GET /api/v1/matching/driver/me   Authorization: Bearer <access token>
 Asked after sign-in, at start-up, and when the socket is refused twice. `pending_approval` (a courier never
 approved, or deactivated) shows the waiting screen; `404` sends the courier to finish registering.
 
-### 5.4 Socket & join — matching
+### 5.4 Unified event socket — edge & matching
 
-- `wss://<edge>/ws/v1/matching/driver?vsn=2.0.0`. The access token travels in `Sec-WebSocket-Protocol`:
-  `phoenix, base64url.bearer.phx.<the token in standard base64, without padding>`. It is never in the URL.
-- Matching refuses at the upgrade: `403` with no body (bad or expired token, not a courier, no vehicle, pending
-  or deactivated), `503` when identity could not be asked. The app renews once on a refusal; a second refusal
-  asks 5.3 why. `503` and an unreachable edge are retried with backoff.
-- After connecting, the app joins `driver:<driver_id>`; the reply is `{ "status": "online" | "busy" | "offline" }`.
-  **Joining puts nobody on duty.** A join refused with `pending_approval` shows the waiting screen.
-- Right after the join, matching pushes one `active_order` (5.6).
+- `wss://<edge>/ws/v1/events`. The access token travels in `Authorization: Bearer <accessToken>` (never in the URL).
+- Edge verifies the token with identity and connects to matching's internal `/ws/v1/matching/events` with
+  `X-Edge-Role: courier`. Upstream `401`, `403` (e.g. `pending_approval`), and `429` are propagated directly;
+  `503` and an unreachable edge are retried with backoff.
+- On connect there is no join step: matching pushes `matching.job.snapshot` with `dutyStatus`, `activeOrder`, and
+  `activeOrders`. **Connecting puts nobody on duty.**
 - A disconnect takes the courier off duty.
+- Outside the socket, an approved courier can read active and past deliveries via
+  `GET /api/v1/matching/driver/dispatches` (`status`, `limit`, `before`).
 
-### 5.5 Messages the app SENDS (channel `push`)
+### 5.5 Messages the app SENDS (`camelCase` event frames)
 
-| Event | Payload | Success reply | Error replies (`{reason}`) |
+| Event | Payload (`data`) | Success reply (`command.ack`) | Error replies (`command.error`) |
 | :--- | :--- | :--- | :--- |
-| `status` | `status`: `"online"` \| `"busy"` \| `"offline"` | `{status}`: what matching decided | `invalid_status`, `no_active_job` |
-| `ping` | `latitude`, `longitude`, `recorded_at` (ISO 8601, the fix's own time), optional `speed_kmh`, `bearing_deg` | `ok` | `invalid_telemetry`, `rate_limited` |
-| `ping_batch` | `pings`: up to 100 positions recorded offline, each with the `ping` fields, any order | `{stored, duplicates, refused: [{index, reason}]}` by index | `rate_limited`, `invalid_batch`, `batch_too_large`, `unavailable` |
-| `pickup` | `order_id` | `ok` | `forbidden`, `invalid_transition`, `not_found`, `invalid_order_id` |
-| `pod_upload` | `order_id`, `photo_sha256` | `{upload_url, upload_headers, photo_url}` | `invalid_photo_hash`, `invalid_transition`, … |
-| `delivered` | `order_id`, `pod_photo_url`, `pod_signature` (`data:image/png;base64,…`) | `ok` | `signature_required`, `invalid_proof`, `proof_unverifiable`, `invalid_transition`, … |
-
-- `status online` answers `busy` while the courier carries a job. While on duty the app sends `status online`
-  after every join, then **one `ping` at once**, moved or not: matching dispatches only on a position received
-  after the courier went on duty.
-- A `ping` older than the position matching holds is ignored; one stamped more than five minutes ahead is
-  `invalid_telemetry`; more than 100 in 10 s is `rate_limited`.
-- `ping_batch` positions are history: matching stores them and never makes them the live position. One more than
-  a day old is refused as `too_old`, one more than five minutes ahead as `ahead_of_server_clock`. An `ok` reply
-  settles the whole batch, refused entries included (they are final: logged, and a clock ahead is shown to the
-  courier); an error reply settles nothing. Batches have their own budget, 30 per 60 s.
-- `order_id` must be a positive integer (`invalid_order_id` otherwise).
-- A `pickup` or `delivered` repeated by the courier who made it answers `ok`, so a retry after a lost reply is
-  success. `proof_unverifiable` means the bucket could not be asked: try again.
-- The photo is PUT to `upload_url` with exactly `upload_headers`; it must be a JPEG whose SHA-256 is
-  `photo_sha256`.
+| `courier.duty.set` | `status`: `"online"` \| `"busy"` \| `"offline"` | `{status}`: what matching decided | `invalid_status`, `no_active_job` |
+| `courier.location.ping` | `latitude`, `longitude`, `recordedAt` (ISO 8601), optional `speedKmh`, `bearingDeg` | `ok` | `invalid_telemetry`, `rate_limited` |
+| `courier.location.batch` | `pings`: up to 100 positions recorded offline | `{stored, duplicates, refused: [{index, reason}]}` | `rate_limited`, `invalid_batch`, `batch_too_large`, `unavailable` |
+| `matching.job.pickup` | `orderId` | `ok` | `forbidden`, `invalid_transition`, `not_found`, `invalid_order_id` |
+| `matching.job.podUpload` | `orderId`, `photoSha256` | `{uploadUrl, uploadHeaders, photoUrl}` | `invalid_photo_hash`, `invalid_transition`, … |
+| `matching.job.delivered` | `orderId`, `podPhotoUrl`, `podSignature` (`data:image/png;base64,…`) | `ok` | `signature_required`, `invalid_proof`, `proof_unverifiable`, `invalid_transition`, … |
 
 ### 5.6 Messages the app RECEIVES
 
-| Event | Payload | When |
+| Event | Payload (`data`) | When |
 | :--- | :--- | :--- |
-| `active_order` | `{ "order": <order> \| null }` | right after the join, and after an `order_unassigned` |
-| `order_assigned` | `<order>` | a fresh dispatch |
-| `order_updated` | `<order>` | a change made on the server side (a cancellation, say) |
-| `order_unassigned` | `{ "id" }` | an administrator took the job off the courier |
+| `matching.job.snapshot` | `{ "dutyStatus", "activeOrder": <order> \| null, "activeOrders": [<order>] }` | right after connect, and after `matching.job.unassigned` |
+| `matching.job.assigned` | `{ "order": <order> }` | a fresh dispatch |
+| `matching.job.updated` | `{ "order": <order> }` | a change made on the server side (e.g. cancellation) |
+| `matching.job.unassigned` | `{ "id", "orderNumber" }` | an administrator took the job off the courier |
 
-`<order>` is `id`, `status` (`assigned`/`picked_up`/`delivered`/`cancelled`), `weight_kg`,
-`pickup {latitude, longitude}`, `dropoff {latitude, longitude}`, `assigned_at`. A job is never parsed without
-`assigned_at`; a `pending` job is not the courier's.
+`<order>` carries `id`, `orderNumber`, `awbNumber`, `status`, `weightKg`, `pickup`, `dropoff`, `pickupAddress`,
+`dropoffAddress`, `merchantStoreName`, `recipientName`, `shippingServiceTier`, `shippingFeeMinor`,
+`shippingFeeCurrency`, `assignedAt`, `deliveredAt`, `podPhotoUrl`, `podSignature`, and `eventSequence`.
 
-### 5.7 Phoenix channel wire protocol
+### 5.7 Unified event envelope wire protocol
 
-Every frame is `[join_ref, ref, topic, event, payload]` (serializer 2.0.0). Replies are `phx_reply`, correlated
-by `ref`. A heartbeat (`phoenix` topic, `heartbeat` event) goes every 30 s and must be answered within 10 s, and a
-push that times out sends one at once; an unanswered heartbeat is a dead connection, which is reconnected. The
-app's `ChannelClient` implements this over `web_socket_channel`'s `IOWebSocketChannel`.
+Every frame is a JSON object with `event`, `schemaVersion: 1`, optional `requestId` for command correlation, and
+`data`. Replies are `command.ack`, `command.error`, and `system.pong`. A `system.ping` heartbeat goes every 30 s
+and must be answered within 10 s; a command timeout (5 s) triggers an immediate heartbeat. The app's
+`ChannelClient` implements this over `web_socket_channel`'s `IOWebSocketChannel`.
 
 ---
 

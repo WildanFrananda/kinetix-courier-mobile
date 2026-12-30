@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/repositories/connection_repository.dart';
+import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_route_mapper.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
+import 'package:kinetix_courier/services/seal/holder_runtime.dart';
+import 'package:kinetix_courier/ui/theme/app_theme.dart';
+import 'package:kinetix_courier/ui/widgets/seal/holder_runtime_view.dart';
 import 'package:provider/provider.dart';
+
+part 'widgets/app/router_host.dart';
 
 class KinetixCourierApp extends StatefulWidget {
   const KinetixCourierApp({super.key});
@@ -29,7 +35,10 @@ class _KinetixCourierAppState extends State<KinetixCourierApp> {
       value: getIt<AppRouterState>(),
       child: MaterialApp(
         title: 'Kinetix Courier',
-        theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        highContrastTheme: AppTheme.highContrastLight(),
+        highContrastDarkTheme: AppTheme.highContrastDark(),
         home: const _RouterHost(),
       ),
     );
@@ -39,22 +48,5 @@ class _KinetixCourierAppState extends State<KinetixCourierApp> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
-  }
-}
-
-class _RouterHost extends StatelessWidget {
-  const _RouterHost();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppRouterState router = context.watch<AppRouterState>();
-    const AppRouteMapper mapper = AppRouteMapper();
-
-    return Navigator(
-      pages: <Page<dynamic>>[
-        for (final route in router.stack) mapper.toPage(route),
-      ],
-      onDidRemovePage: (Page<dynamic> page) => router.pop(),
-    );
   }
 }

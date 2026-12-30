@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'telemetry_ping.freezed.dart';
-part 'telemetry_ping.g.dart';
+part '../generated/models/telemetry_ping.freezed.dart';
+part '../generated/models/telemetry_ping.g.dart';
 
 @freezed
 abstract class TelemetryPing with _$TelemetryPing {

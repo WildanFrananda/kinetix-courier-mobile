@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'pod_upload.freezed.dart';
-part 'pod_upload.g.dart';
+part '../generated/models/pod_upload.freezed.dart';
+part '../generated/models/pod_upload.g.dart';
 
 @freezed
 abstract class PodUpload with _$PodUpload {

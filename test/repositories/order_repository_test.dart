@@ -11,11 +11,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/order_repository_impl.dart';
+import 'package:kinetix_courier/services/auth/driver_api.dart';
+import 'package:kinetix_courier/services/auth/session_renewer.dart';
+import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
 import 'package:kinetix_courier/services/channel/channel_event.dart';
 import 'package:kinetix_courier/services/channel/channel_exception.dart';
 import 'package:kinetix_courier/services/channel/channel_reply.dart';
 import 'package:kinetix_courier/services/channel/push_timeout_exception.dart';
+import 'package:kinetix_courier/services/storage/pod_photo_picker.dart';
 import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
 import 'package:kinetix_courier/state/job_update.dart';
@@ -27,11 +31,27 @@ class _MockUploader extends Mock implements PodPhotoUploader {}
 
 class _MockDrafts extends Mock implements ProofDraftStore {}
 
+class _MockPicker extends Mock implements PodPhotoPicker {}
+
+class _MockApi extends Mock implements DriverApi {}
+
+class _MockTokens extends Mock implements TokenStore {}
+
+class _MockRenewer extends Mock implements SessionRenewer {}
+
 void main() {
+  const CourierPrincipalId courierSeven = CourierPrincipalId(
+    '77777777-7777-4777-8777-777777777777',
+  );
+
   late _MockChannel channel;
   late _MockUploader uploader;
   late _MockDrafts drafts;
-  late DriverId? holder;
+  late _MockPicker picker;
+  late _MockApi api;
+  late _MockTokens tokens;
+  late _MockRenewer renewer;
+  late CourierPrincipalId? holder;
   late StreamController<ChannelEvent> events;
   late OrderRepositoryImpl sut;
 
@@ -48,7 +68,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(new Uint8List(0));
     registerFallbackValue(<String, String>{});
-    registerFallbackValue(const DriverId(0));
+    registerFallbackValue(const CourierPrincipalId(''));
     registerFallbackValue(const OrderId(0));
   });
 
@@ -56,16 +76,28 @@ void main() {
     channel = new _MockChannel();
     uploader = new _MockUploader();
     drafts = new _MockDrafts();
-    holder = const DriverId(7);
+    picker = new _MockPicker();
+    api = new _MockApi();
+    tokens = new _MockTokens();
+    renewer = new _MockRenewer();
+    holder = courierSeven;
     events = StreamController<ChannelEvent>.broadcast();
     when(() => channel.events).thenAnswer((_) => events.stream);
-    when(() => channel.driverId).thenAnswer((_) => holder);
+    when(() => channel.courierPrincipalId).thenAnswer((_) => holder);
     when(() => drafts.keepPhoto(any(), any(), any())).thenAnswer((_) async {});
     when(
       () => drafts.keepSignature(any(), any(), any()),
     ).thenAnswer((_) async {});
     when(() => drafts.forget(any(), any())).thenAnswer((_) async {});
-    sut = new OrderRepositoryImpl(channel, uploader, drafts);
+    sut = new OrderRepositoryImpl(
+      channel,
+      uploader,
+      drafts,
+      picker,
+      api,
+      tokens,
+      renewer,
+    );
   });
 
   tearDown(() => events.close());
@@ -586,7 +618,7 @@ void main() {
 
       verify(
         () => drafts.keepPhoto(
-          const DriverId(7),
+          courierSeven,
           const OrderId(1),
           'https://storage.test/p',
         ),
@@ -609,7 +641,7 @@ void main() {
       podSignature: 'data:image/png;base64,AAAA',
     );
 
-    verify(() => drafts.forget(const DriverId(7), const OrderId(1))).called(1);
+    verify(() => drafts.forget(courierSeven, const OrderId(1))).called(1);
   });
 
   test('a signature is kept for this courier and job', () async {
@@ -617,7 +649,7 @@ void main() {
 
     verify(
       () => drafts.keepSignature(
-        const DriverId(7),
+        courierSeven,
         const OrderId(1),
         'data:image/png;base64,AAAA',
       ),

@@ -18,15 +18,20 @@ class _MockLocation extends Mock implements LocationService {}
 
 class _MockChannel extends Mock implements ChannelClient {}
 
-const DriverId _courier = DriverId(1);
+const CourierPrincipalId _courier = CourierPrincipalId(
+  '11111111-1111-4111-8111-111111111111',
+);
+const CourierPrincipalId _otherCourier = CourierPrincipalId(
+  '22222222-2222-4222-8222-222222222222',
+);
 
 class _MemoryStore implements OfflinePositionStore {
-  final Map<DriverId, SplayTreeMap<int, TelemetryPing>> owners =
-      <DriverId, SplayTreeMap<int, TelemetryPing>>{};
+  final Map<CourierPrincipalId, SplayTreeMap<int, TelemetryPing>> owners =
+      <CourierPrincipalId, SplayTreeMap<int, TelemetryPing>>{};
 
   SplayTreeMap<int, TelemetryPing> get entries => of(_courier);
 
-  SplayTreeMap<int, TelemetryPing> of(DriverId owner) =>
+  SplayTreeMap<int, TelemetryPing> of(CourierPrincipalId owner) =>
       owners.putIfAbsent(owner, SplayTreeMap<int, TelemetryPing>.new);
 
   @override
@@ -39,16 +44,19 @@ class _MemoryStore implements OfflinePositionStore {
   );
 
   @override
-  Future<void> add(DriverId owner, TelemetryPing ping) async {
+  Future<void> add(CourierPrincipalId owner, TelemetryPing ping) async {
     of(owner)[ping.recordedAt.microsecondsSinceEpoch] = ping;
   }
 
   @override
-  Future<List<TelemetryPing>> oldest(DriverId owner, int limit) async =>
+  Future<List<TelemetryPing>> oldest(CourierPrincipalId owner, int limit) async =>
       of(owner).values.take(limit).toList();
 
   @override
-  Future<void> remove(DriverId owner, Iterable<TelemetryPing> pings) async {
+  Future<void> remove(
+    CourierPrincipalId owner,
+    Iterable<TelemetryPing> pings,
+  ) async {
     for (final TelemetryPing ping in pings) {
       of(owner).remove(ping.recordedAt.microsecondsSinceEpoch);
     }
@@ -69,6 +77,9 @@ class _MemoryStore implements OfflinePositionStore {
 
     return discarded;
   }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 final DateTime _fixTime = DateTime.utc(2026, 10, 21, 8);
@@ -140,7 +151,7 @@ void main() {
     when(() => channel.statusStream).thenAnswer((_) => connection.stream);
     when(() => channel.status).thenAnswer((_) => connected);
     when(() => channel.joinStatus).thenReturn('offline');
-    when(() => channel.driverId).thenReturn(_courier);
+    when(() => channel.courierPrincipalId).thenReturn(_courier);
     when(() => channel.setStatus(any())).thenAnswer(
       (Invocation i) async => _status(i.positionalArguments.first as String),
     );
@@ -431,7 +442,7 @@ void main() {
   });
 
   test('going on duty with no courier on the socket is refused', () async {
-    when(() => channel.driverId).thenReturn(null);
+    when(() => channel.courierPrincipalId).thenReturn(null);
     build();
 
     final Result<DriverAvailability> res = await sut.goOnDuty();
@@ -824,7 +835,7 @@ void main() {
       inFakeTime((FakeAsync async) {
         final TelemetryPing theirs = queuedAt(5);
         offline.of(
-          const DriverId(2),
+          _otherCourier,
         )[theirs.recordedAt.microsecondsSinceEpoch] = theirs;
         keep(<int>[0]);
         build();
@@ -838,7 +849,7 @@ void main() {
 
         expect(sent[0], _courier);
         expect(secondsOf(sent[1] as List<TelemetryPing>), <int>[0]);
-        expect(offline.of(const DriverId(2)), hasLength(1));
+        expect(offline.of(_otherCourier), hasLength(1));
       });
     });
 

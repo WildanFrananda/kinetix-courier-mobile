@@ -42,7 +42,14 @@ abstract final class AppConfig {
 
   static const String clientName = 'courier-app';
 
+  static const String appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.0',
+  );
+
   static const String clientHeader = 'X-Kinetix-Client';
+
+  static const String appVersionHeader = 'X-Kinetix-App-Version';
 
   static const String clientProofHeader = 'X-Firebase-AppCheck';
 

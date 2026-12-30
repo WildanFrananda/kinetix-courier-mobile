@@ -11,5 +11,8 @@ class SessionNotApproved extends SessionEnd {
 }
 
 class SessionUpdateRequired extends SessionEnd {
-  const SessionUpdateRequired();
+  const SessionUpdateRequired({this.minimumVersion, this.storeUrl});
+
+  final String? minimumVersion;
+  final String? storeUrl;
 }

@@ -1,39 +1,105 @@
+import 'dart:convert';
+import 'dart:io' show HttpStatus;
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart' hide Order;
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/mixins/retry_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/order_repository.dart';
+import 'package:kinetix_courier/services/auth/driver_api.dart';
+import 'package:kinetix_courier/services/auth/session_renewer.dart';
+import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
 import 'package:kinetix_courier/services/channel/channel_event.dart';
 import 'package:kinetix_courier/services/channel/channel_reply.dart';
 import 'package:kinetix_courier/services/channel/push_timeout_exception.dart';
+import 'package:kinetix_courier/services/storage/pod_photo_picker.dart';
 import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
 import 'package:kinetix_courier/state/job_update.dart';
 
+String _sha256Hex(Uint8List bytes) => sha256.convert(bytes).toString();
+
+String _encodePngDataUri(Uint8List bytes) =>
+    'data:image/png;base64,${base64Encode(bytes)}';
+
 @LazySingleton(as: OrderRepository)
 class OrderRepositoryImpl with RetryMixin implements OrderRepository {
-  OrderRepositoryImpl(this._channel, this._uploader, this._drafts);
+  OrderRepositoryImpl(
+    this._channel,
+    this._uploader,
+    this._drafts,
+    this._photoPicker,
+    this._api,
+    this._tokens,
+    this._renewer,
+  );
 
   static const List<int> _jpegMagic = <int>[0xFF, 0xD8, 0xFF];
+  static const List<int> _pngMagic = <int>[
+    0x89,
+    0x50,
+    0x4E,
+    0x47,
+    0x0D,
+    0x0A,
+    0x1A,
+    0x0A,
+  ];
   static const String _proofUnverifiable = 'proof_unverifiable';
+  static const String _pendingApproval = 'pending_approval';
+  static const String _unreadableDispatches =
+      'The fleet answered with a delivery list this app cannot read.';
 
   final ChannelClient _channel;
   final PodPhotoUploader _uploader;
   final ProofDraftStore _drafts;
+  final PodPhotoPicker _photoPicker;
+  final DriverApi _api;
+  final TokenStore _tokens;
+  final SessionRenewer _renewer;
 
   @override
-  Stream<JobUpdate> watchJobs() async* {
-    await for (final ChannelEvent e in _channel.events) {
+  Stream<JobUpdate> watchJobs() {
+    return _channel.events.expand<JobUpdate>((ChannelEvent e) {
       final JobUpdate? update = _toJobUpdate(e);
 
-      if (update != null) {
-        yield update;
-      }
+      return update == null ? const <JobUpdate>[] : <JobUpdate>[update];
+    });
+  }
+
+  @override
+  Future<Result<CourierDispatchPage>> listDispatches({
+    String? status,
+    int? limit,
+    int? before,
+  }) async {
+    final DriverSession? session = await _tokens.read();
+
+    if (session == null) {
+      return const Err<CourierDispatchPage>(AuthFailure());
     }
+
+    final Result<dynamic> response = await _authorized(
+      session.token,
+      (String bearer) => _api.dispatches(
+        bearer,
+        status: status,
+        limit: limit,
+        before: before,
+      ),
+    );
+
+    return switch (response) {
+      Ok<dynamic>(:final dynamic value) => _parseDispatchPage(value),
+      Err<dynamic>(:final Failure failure) => new Err<CourierDispatchPage>(
+        failure,
+      ),
+    };
   }
 
   @override
@@ -42,6 +108,28 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
     maxAttempts: null,
     stillWanted: _sessionHeld,
   );
+
+  @override
+  Future<Result<String?>> capturePodPhoto(OrderId orderId) async {
+    final String? path;
+
+    try {
+      path = await _photoPicker.captureCameraPhoto();
+    } on Object {
+      return const Err<String?>(
+        PodPhotoFailure('the camera could not be opened; check permissions'),
+      );
+    }
+
+    if (path == null) {
+      return const Ok<String?>(null);
+    }
+
+    return switch (await attachPodPhoto(orderId, path)) {
+      Ok<String>(:final String value) => new Ok<String?>(value),
+      Err<String>(:final Failure failure) => new Err<String?>(failure),
+    };
+  }
 
   @override
   Future<Result<String>> attachPodPhoto(
@@ -56,7 +144,7 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
       return const Err<String>(PodPhotoFailure());
     }
 
-    if (!_isJpeg(bytes)) {
+    if (!_hasMagic(bytes, _jpegMagic)) {
       return const Err<String>(
         PodPhotoFailure(
           'the camera did not return a JPEG photo; take it again',
@@ -64,7 +152,7 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
       );
     }
 
-    final String photoSha256 = sha256.convert(bytes).toString();
+    final String photoSha256 = await _runSha256(bytes);
     final ChannelReply reply;
 
     try {
@@ -97,22 +185,41 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
     }
 
     await _keepDraft(
-      (DriverId driver) => _drafts.keepPhoto(driver, orderId, upload.photoUrl),
+      (CourierPrincipalId courier) =>
+          _drafts.keepPhoto(courier, orderId, upload.photoUrl),
     );
 
     return new Ok<String>(upload.photoUrl);
   }
 
   @override
-  Future<DeliveryProofDraft> proofDraft(OrderId orderId) async {
-    final DriverId? driver = _channel.driverId;
+  Future<Result<String>> attachPodSignature(
+    OrderId orderId,
+    Uint8List pngBytes,
+  ) async {
+    if (pngBytes.isEmpty || !_hasMagic(pngBytes, _pngMagic)) {
+      return const Err<String>(
+        PodPhotoFailure('the signature could not be prepared; sign again'),
+      );
+    }
 
-    if (driver == null) {
+    final String encoded = await _runEncodePng(pngBytes);
+
+    await keepSignature(orderId, encoded);
+
+    return new Ok<String>(encoded);
+  }
+
+  @override
+  Future<DeliveryProofDraft> proofDraft(OrderId orderId) async {
+    final CourierPrincipalId? courier = _channel.courierPrincipalId;
+
+    if (courier == null) {
       return const DeliveryProofDraft();
     }
 
     try {
-      return await _drafts.read(driver, orderId);
+      return await _drafts.read(courier, orderId);
     } on Object catch (e) {
       AppLogger.error('the kept proof of delivery could not be read', error: e);
 
@@ -123,13 +230,16 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
   @override
   Future<void> keepSignature(OrderId orderId, String podSignature) {
     return _keepDraft(
-      (DriverId driver) => _drafts.keepSignature(driver, orderId, podSignature),
+      (CourierPrincipalId courier) =>
+          _drafts.keepSignature(courier, orderId, podSignature),
     );
   }
 
   @override
   Future<void> discardProofDraft(OrderId orderId) {
-    return _keepDraft((DriverId driver) => _drafts.forget(driver, orderId));
+    return _keepDraft(
+      (CourierPrincipalId courier) => _drafts.forget(courier, orderId),
+    );
   }
 
   @override
@@ -158,17 +268,106 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
     return delivered;
   }
 
-  bool _sessionHeld() => _channel.driverId != null;
+  static Future<String> _runSha256(Uint8List bytes) {
+    return Isolate.run<String>(() => _sha256Hex(bytes));
+  }
 
-  Future<void> _keepDraft(Future<void> Function(DriverId driver) change) async {
-    final DriverId? driver = _channel.driverId;
+  static Future<String> _runEncodePng(Uint8List bytes) {
+    return Isolate.run<String>(() => _encodePngDataUri(bytes));
+  }
 
-    if (driver == null) {
+  bool _sessionHeld() => _channel.courierPrincipalId != null;
+
+  Future<Result<dynamic>> _authorized(
+    String accessToken,
+    Future<dynamic> Function(String bearer) call,
+  ) async {
+    try {
+      return new Ok<dynamic>(await call('Bearer $accessToken'));
+    } on DioException catch (e) {
+      if (e.response?.statusCode != HttpStatus.unauthorized) {
+        return new Err<dynamic>(_dispatchFailure(e.response));
+      }
+    } on Object {
+      return const Err<dynamic>(NetworkFailure());
+    }
+
+    switch (await _renewer.renew()) {
+      case Ok<DriverSession>(:final DriverSession value):
+        try {
+          return new Ok<dynamic>(await call('Bearer ${value.token}'));
+        } on DioException catch (e) {
+          return new Err<dynamic>(_dispatchFailure(e.response));
+        } on Object {
+          return const Err<dynamic>(NetworkFailure());
+        }
+      case Err<DriverSession>(:final Failure failure):
+        return new Err<dynamic>(failure);
+    }
+  }
+
+  Failure _dispatchFailure(Response<dynamic>? response) {
+    final Object? body = response?.data;
+    final Object? error = body is Map<dynamic, dynamic> ? body['error'] : null;
+
+    return switch (response?.statusCode) {
+      null => const NetworkFailure(),
+      HttpStatus.forbidden when error == _pendingApproval =>
+        const PendingApprovalFailure(),
+      HttpStatus.notFound => const RegistrationIncompleteFailure(),
+      HttpStatus.unauthorized || HttpStatus.forbidden => const AuthFailure(
+        'The fleet refused this session. Sign in again.',
+      ),
+      HttpStatus.badRequest => const RefusedFailure(
+        'The delivery filter was not accepted.',
+      ),
+      _ => const ServiceUnavailableFailure(
+        'The fleet could not be reached. Try again shortly.',
+      ),
+    };
+  }
+
+  Result<CourierDispatchPage> _parseDispatchPage(Object? raw) {
+    if (raw is! Map<dynamic, dynamic>) {
+      return const Err<CourierDispatchPage>(
+        UnreadableAnswerFailure(_unreadableDispatches),
+      );
+    }
+
+    final Object? items = raw['data'];
+    final Object? rawNext = raw['nextCursor'];
+
+    if (items is! List<dynamic> || (rawNext != null && rawNext is! int)) {
+      return const Err<CourierDispatchPage>(
+        UnreadableAnswerFailure(_unreadableDispatches),
+      );
+    }
+
+    final List<Order> orders = <Order>[];
+
+    for (final Object? entry in items) {
+      final Order? order = _orderOf(entry);
+      if (order != null) {
+        orders.add(order);
+      }
+    }
+
+    return new Ok<CourierDispatchPage>(
+      new CourierDispatchPage(orders: orders, nextCursor: rawNext as int?),
+    );
+  }
+
+  Future<void> _keepDraft(
+    Future<void> Function(CourierPrincipalId courier) change,
+  ) async {
+    final CourierPrincipalId? courier = _channel.courierPrincipalId;
+
+    if (courier == null) {
       return;
     }
 
     try {
-      await change(driver);
+      await change(courier);
     } on Object catch (e) {
       AppLogger.error('the proof of delivery could not be kept', error: e);
     }
@@ -196,13 +395,13 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
     }
   }
 
-  bool _isJpeg(Uint8List bytes) {
-    if (bytes.length < _jpegMagic.length) {
+  bool _hasMagic(Uint8List bytes, List<int> magic) {
+    if (bytes.length < magic.length) {
       return false;
     }
 
-    for (int i = 0; i < _jpegMagic.length; i++) {
-      if (bytes[i] != _jpegMagic[i]) {
+    for (int i = 0; i < magic.length; i++) {
+      if (bytes[i] != magic[i]) {
         return false;
       }
     }
@@ -212,12 +411,32 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
 
   JobUpdate? _toJobUpdate(ChannelEvent e) {
     return switch (e.event) {
-      'matching.job.snapshot' => _activeOrder(e.payload['activeOrder']),
+      'matching.job.snapshot' => _snapshot(e.payload),
       'matching.job.assigned' => _assigned(e.payload['order']),
       'matching.job.updated' => _updated(e.payload['order']),
       'matching.job.unassigned' => _unassigned(e.payload),
       _ => null,
     };
+  }
+
+  JobUpdate? _snapshot(Map<String, dynamic> payload) {
+    final Object? rawList = payload['activeOrders'];
+
+    if (rawList is List<dynamic>) {
+      final List<Order> orders = <Order>[
+        for (final Object? entry in rawList) ?_orderOf(entry),
+      ];
+
+      if (orders.isNotEmpty) {
+        return new JobActive(orders.first, activeOrders: orders);
+      }
+
+      if (payload['activeOrder'] == null) {
+        return const JobNone();
+      }
+    }
+
+    return _activeOrder(payload['activeOrder']);
   }
 
   JobUpdate? _activeOrder(Object? raw) {
@@ -227,7 +446,9 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
 
     final Order? order = _orderOf(raw);
 
-    return order == null ? null : new JobActive(order);
+    return order == null
+        ? null
+        : new JobActive(order, activeOrders: <Order>[order]);
   }
 
   JobUpdate? _assigned(Object? raw) {

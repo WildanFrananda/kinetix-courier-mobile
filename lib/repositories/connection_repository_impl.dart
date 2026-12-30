@@ -125,9 +125,13 @@ class ConnectionRepositoryImpl implements ConnectionRepository {
       case Err<DriverSession>(:final Failure failure)
           when failure is AuthFailure:
         _end(const SessionSignedOut());
-      case Err<DriverSession>(:final Failure failure)
-          when failure is AppUpdateRequiredFailure:
-        _end(const SessionUpdateRequired());
+      case Err<DriverSession>(:final AppUpdateRequiredFailure failure):
+        _end(
+          new SessionUpdateRequired(
+            minimumVersion: failure.minimumVersion,
+            storeUrl: failure.storeUrl,
+          ),
+        );
       case Err<DriverSession>():
         _scheduleRecovery(_renew);
     }
@@ -150,8 +154,8 @@ class ConnectionRepositoryImpl implements ConnectionRepository {
 
     switch (standing) {
       case Ok<DriverProfile>(:final DriverProfile value)
-          when value.id != session.driverId:
-        await _rebind(session, value.id);
+          when value.courierPrincipalId != session.courierPrincipalId:
+        await _rebind(session, value.courierPrincipalId);
       case Err<DriverProfile>(:final Failure failure)
           when failure is PendingApprovalFailure:
         _end(const SessionNotApproved());
@@ -164,15 +168,18 @@ class ConnectionRepositoryImpl implements ConnectionRepository {
     }
   }
 
-  Future<void> _rebind(DriverSession session, DriverId driverId) async {
-    AppLogger.debug('the fleet names this courier driver ${driverId.value}');
-    await _store.rebind(driverId);
+  Future<void> _rebind(
+    DriverSession session,
+    CourierPrincipalId courierPrincipalId,
+  ) async {
+    AppLogger.debug('the fleet names this courier ${courierPrincipalId.value}');
+    await _store.rebind(courierPrincipalId);
 
     if (!_wanted) {
       return;
     }
 
-    _session = session.copyWith(driverId: driverId);
+    _session = session.copyWith(courierPrincipalId: courierPrincipalId);
     await _reconnect();
   }
 

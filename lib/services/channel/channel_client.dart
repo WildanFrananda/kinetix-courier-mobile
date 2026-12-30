@@ -78,7 +78,7 @@ class ChannelClient {
   Stream<void> get notApproved => _notApprovedCtrl.stream;
   ConnectionStatus get status => _status;
   String? get joinStatus => _joinStatus;
-  DriverId? get driverId => _session?.driverId;
+  CourierPrincipalId? get courierPrincipalId => _session?.courierPrincipalId;
 
   @visibleForTesting
   static Uri socketUri(String wsBase) =>
@@ -110,8 +110,11 @@ class ChannelClient {
   Future<ChannelReply> ping(TelemetryPing p) =>
       push('courier.location.ping', _position(p));
 
-  Future<ChannelReply> pingBatch(DriverId owner, List<TelemetryPing> pings) {
-    if (_session?.driverId != owner) {
+  Future<ChannelReply> pingBatch(
+    CourierPrincipalId owner,
+    List<TelemetryPing> pings,
+  ) {
+    if (_session?.courierPrincipalId != owner) {
       return Future<ChannelReply>.error(
         const ChannelException('the socket belongs to another courier'),
       );
@@ -238,10 +241,10 @@ class ChannelClient {
       return;
     }
 
-    final DriverId? driver = session.driverId;
+    final CourierPrincipalId? courier = session.courierPrincipalId;
 
-    if (driver == null) {
-      AppLogger.debug('no driver is known for this session yet');
+    if (courier == null) {
+      AppLogger.debug('no courier is known for this session yet');
       _refuse(_notApprovedCtrl);
 
       return;

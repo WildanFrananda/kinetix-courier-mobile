@@ -48,7 +48,7 @@ class DutyRepositoryImpl implements DutyRepository {
   Position? _latest;
   Position? _lastRecorded;
   DateTime? _pausedUntil;
-  DriverId? _owner;
+  CourierPrincipalId? _owner;
   bool _onDuty = false;
   bool _declaredOnDuty = false;
   bool _declaring = false;
@@ -78,7 +78,7 @@ class DutyRepositoryImpl implements DutyRepository {
       return _declareOnDuty();
     }
 
-    final DriverId? owner = _channel.driverId;
+    final CourierPrincipalId? owner = _channel.courierPrincipalId;
 
     if (owner == null) {
       return const Err<DriverAvailability>(NetworkFailure());
@@ -333,7 +333,7 @@ class DutyRepositoryImpl implements DutyRepository {
   Future<void> _queue(Position position) async {
     _lastRecorded = position;
 
-    final DriverId? owner = _owner;
+    final CourierPrincipalId? owner = _owner;
 
     if (owner == null) {
       AppLogger.debug('a position with no courier on duty was not kept');
@@ -378,9 +378,9 @@ class DutyRepositoryImpl implements DutyRepository {
   }
 
   Future<Duration?> _sendBatch() async {
-    final DriverId? driver = _channel.driverId;
+    final CourierPrincipalId? courier = _channel.courierPrincipalId;
 
-    if (driver == null) {
+    if (courier == null) {
       return null;
     }
 
@@ -390,7 +390,7 @@ class DutyRepositoryImpl implements DutyRepository {
       await _offline.discardRecordedBefore(
         clock.now().toUtc().subtract(offlineMaxAge),
       );
-      batch = await _offline.oldest(driver, batchSize);
+      batch = await _offline.oldest(courier, batchSize);
     } on Object catch (e) {
       AppLogger.error('the offline positions could not be read', error: e);
 
@@ -406,7 +406,7 @@ class DutyRepositoryImpl implements DutyRepository {
     final ChannelReply reply;
 
     try {
-      reply = await _channel.pingBatch(driver, batch);
+      reply = await _channel.pingBatch(courier, batch);
     } on Object catch (e) {
       AppLogger.debug('offline positions not delivered: $e');
 
@@ -422,7 +422,7 @@ class DutyRepositoryImpl implements DutyRepository {
     }
 
     try {
-      await _offline.remove(driver, batch);
+      await _offline.remove(courier, batch);
     } on Object catch (e) {
       AppLogger.error(
         'settled offline positions could not be removed',

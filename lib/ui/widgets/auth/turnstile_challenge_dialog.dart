@@ -1,8 +1,50 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:kinetix_courier/services/auth/turnstile_message_parser.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+sealed class TurnstileDialogResult {
+  const TurnstileDialogResult();
+}
+
+class TurnstileDialogToken extends TurnstileDialogResult {
+  const TurnstileDialogToken(this.token);
+
+  final String token;
+}
+
+class TurnstileDialogCancelled extends TurnstileDialogResult {
+  const TurnstileDialogCancelled();
+}
+
+class TurnstileDialogFailed extends TurnstileDialogResult {
+  const TurnstileDialogFailed();
+}
+
+Future<TurnstileDialogResult> showTurnstileChallengeDialog(
+  BuildContext context, {
+  required Uri challengeUri,
+}) async {
+  final TurnstileDialogResult? result = await showDialog<TurnstileDialogResult>(
+    context: context,
+    barrierDismissible: true,
+    builder: (BuildContext dialogContext) {
+      return TurnstileChallengeDialog(
+        challengeUri: challengeUri,
+        onToken: (String token) =>
+            Navigator.of(dialogContext).pop(TurnstileDialogToken(token)),
+        onCancel: () =>
+            Navigator.of(dialogContext).pop(const TurnstileDialogCancelled()),
+        onError: () =>
+            Navigator.of(dialogContext).pop(const TurnstileDialogFailed()),
+      );
+    },
+  );
+
+  return result ?? const TurnstileDialogCancelled();
+}
 
 class TurnstileChallengeDialog extends StatefulWidget {
   const TurnstileChallengeDialog({
@@ -25,7 +67,9 @@ class TurnstileChallengeDialog extends StatefulWidget {
 
 class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
   static const String _bridgeName = 'TurnstileBridge';
+
   late final WebViewController _controller;
+  bool _resolved = false;
 
   @override
   void initState() {
@@ -36,103 +80,112 @@ class _TurnstileChallengeDialogState extends State<TurnstileChallengeDialog> {
 
   Future<void> _configureWebView() async {
     final String allowedHost = widget.challengeUri.host.toLowerCase();
+
     await _controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+    if (!mounted) {
+      return;
+    }
+
     await _controller.addJavaScriptChannel(
       _bridgeName,
       onMessageReceived: (JavaScriptMessage message) {
-        _handleBridgeMessage(message.message);
+        if (!mounted || _resolved) {
+          return;
+        }
+
+        switch (TurnstileMessageParser.parse(message.message)) {
+          case TurnstileTokenReceived(:final String token):
+            _finish(() => widget.onToken(token));
+          case TurnstileChallengeFailed():
+            _finish(widget.onError);
+          case TurnstileBridgeIgnored():
+            break;
+        }
       },
     );
+    if (!mounted) {
+      return;
+    }
+
     await _controller.setNavigationDelegate(
       NavigationDelegate(
         onNavigationRequest: (NavigationRequest request) {
-          return _shouldAllowUrl(request.url, allowedHost)
+          return TurnstileMessageParser.shouldAllowUrl(request.url, allowedHost)
               ? NavigationDecision.navigate
               : NavigationDecision.prevent;
         },
         onHttpError: (HttpResponseError error) {
-          if ((error.response?.statusCode ?? 0) >= 400) {
-            widget.onError();
+          if (mounted &&
+              (error.response?.statusCode ?? 0) >= 400 &&
+              TurnstileMessageParser.isMainChallengeHttpError(
+                error.request?.uri,
+                widget.challengeUri,
+              )) {
+            _finish(widget.onError);
           }
         },
         onWebResourceError: (WebResourceError error) {
-          if (error.isForMainFrame ?? true) {
-            widget.onError();
+          if (mounted && (error.isForMainFrame ?? true)) {
+            _finish(widget.onError);
           }
         },
       ),
     );
+    if (!mounted) {
+      return;
+    }
+
     await _controller.loadRequest(widget.challengeUri);
   }
 
-  void _handleBridgeMessage(String raw) {
-    try {
-      final Object? decoded = jsonDecode(raw);
-      if (decoded is! Map<dynamic, dynamic>) {
-        widget.onError();
-        return;
-      }
-
-      final Object? eventType = decoded['type'];
-      final Object? value = decoded['value'];
-      if (eventType == 'token' && value is String) {
-        final String trimmed = value.trim();
-        if (trimmed.isEmpty) {
-          widget.onError();
-        } else {
-          widget.onToken(trimmed);
-        }
-        return;
-      }
-
-      if (eventType == 'error') {
-        widget.onError();
-      }
-    } on Object {
-      widget.onError();
+  void _finish(VoidCallback callback) {
+    if (_resolved || !mounted) {
+      return;
     }
+
+    _resolved = true;
+    callback();
   }
 
-  static bool _shouldAllowUrl(String rawUrl, String allowedHost) {
-    if (rawUrl == 'about:blank') {
-      return true;
-    }
+  @override
+  void dispose() {
+    _resolved = true;
+    unawaited(_teardownWebView());
+    super.dispose();
+  }
 
-    final Uri? uri = Uri.tryParse(rawUrl);
-    if (uri == null || uri.scheme.toLowerCase() != 'https') {
-      return false;
-    }
-
-    final String host = uri.host.toLowerCase();
-    return host == 'challenges.cloudflare.com' ||
-        host.endsWith('.cloudflare.com') ||
-        (allowedHost.isNotEmpty && host == allowedHost);
+  Future<void> _teardownWebView() async {
+    await _controller.removeJavaScriptChannel(_bridgeName);
+    await _controller.setNavigationDelegate(NavigationDelegate());
+    await _controller.loadRequest(Uri.parse('about:blank'));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: <Widget>[
-        ModalBarrier(
-          dismissible: true,
-          color: Colors.black54,
-          onDismiss: widget.onCancel,
+    final Size screen = MediaQuery.sizeOf(context);
+    final double dialogWidth = min(
+      screen.width - 48,
+      380.0,
+    ).clamp(240.0, 380.0).toDouble();
+    final double dialogHeight = min(
+      screen.height * 0.35,
+      220.0,
+    ).clamp(140.0, 220.0).toDouble();
+
+    return AlertDialog(
+      title: const Text('Security Verification'),
+      content: SizedBox(
+        width: dialogWidth,
+        height: dialogHeight,
+        child: Semantics(
+          label: 'Security verification challenge',
+          child: WebViewWidget(controller: _controller),
         ),
-        Center(
-          child: AlertDialog(
-            title: const Text('Security Verification'),
-            content: SizedBox(
-              width: 320,
-              height: 150,
-              child: WebViewWidget(controller: _controller),
-            ),
-            actions: <Widget>[
-              TextButton(
-                onPressed: widget.onCancel,
-                child: const Text('Cancel'),
-              ),
-            ],
-          ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => _finish(widget.onCancel),
+          child: const Text('Cancel'),
         ),
       ],
     );
