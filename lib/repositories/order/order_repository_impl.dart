@@ -61,6 +61,23 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
   final DriverApi _api;
   final TokenStore _tokens;
   final SessionRenewer _renewer;
+  final Map<String, Uint8List> _localPodPhotos = <String, Uint8List>{};
+
+  String? _photoCacheKey(OrderId orderId) {
+    final CourierPrincipalId? courier = _channel.courierPrincipalId;
+    if (courier == null) {
+      return null;
+    }
+
+    return '${courier.value}:${orderId.value}';
+  }
+
+  @override
+  Uint8List? cachedPodPhotoBytes(OrderId orderId) {
+    final String? key = _photoCacheKey(orderId);
+
+    return key == null ? null : _localPodPhotos[key];
+  }
 
   @override
   Stream<JobUpdate> watchJobs() {
@@ -177,6 +194,11 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
       return const Err<String>(PodPhotoFailure());
     }
 
+    final String? cacheKey = _photoCacheKey(orderId);
+    if (cacheKey != null) {
+      _localPodPhotos[cacheKey] = bytes;
+    }
+
     await _keepDraft(
       (CourierPrincipalId courier) =>
           _drafts.keepPhoto(courier, orderId, upload.photoUrl),
@@ -230,6 +252,11 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
 
   @override
   Future<void> discardProofDraft(OrderId orderId) {
+    final String? cacheKey = _photoCacheKey(orderId);
+    if (cacheKey != null) {
+      _localPodPhotos.remove(cacheKey);
+    }
+
     return _keepDraft(
       (CourierPrincipalId courier) => _drafts.forget(courier, orderId),
     );

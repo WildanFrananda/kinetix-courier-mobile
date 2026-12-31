@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/di/injection.dart';
+import 'package:kinetix_courier/models/auth/current_user.dart';
 import 'package:kinetix_courier/models/order/order.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
-import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
-import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
-import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/register_screen.dart';
+import 'package:kinetix_courier/ui/screens/auth/two_factor_settings_screen.dart';
+import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
+import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
+import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
 import 'package:kinetix_courier/ui/screens/root/splash_screen.dart';
-import 'package:kinetix_courier/ui/screens/tracking/tracking_screen.dart';
 import 'package:kinetix_courier/ui/screens/root/update_required_screen.dart';
-import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
+import 'package:kinetix_courier/ui/screens/tracking/tracking_screen.dart';
 import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
-import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
-import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
+import 'package:kinetix_courier/viewmodels/auth/two_factor_settings_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:kinetix_courier/viewmodels/root/splash_view_model.dart';
-import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:kinetix_courier/viewmodels/root/update_required_view_model.dart';
+import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:provider/provider.dart';
 
 class AppRouteMapper {
@@ -71,6 +74,13 @@ class AppRouteMapper {
       OrderRoute(:final Order order) => MaterialPage<void>(
         key: ValueKey<String>('order-${order.id}'),
         child: _inject<OrderViewModel>(OrderScreen(order: order)),
+      ),
+      TwoFactorSettingsRoute(:final CurrentUser user) => MaterialPage<void>(
+        key: ValueKey<String>('two-factor-settings-${user.userId}'),
+        child: ChangeNotifierProvider<TwoFactorSettingsViewModel>(
+          create: (_) => getIt<TwoFactorSettingsViewModel>()..bind(user: user),
+          child: const TwoFactorSettingsScreen(),
+        ),
       ),
     };
   }

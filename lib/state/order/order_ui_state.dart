@@ -14,6 +14,7 @@ class OrderShowing extends OrderUiState {
     this.submitting = false,
     this.photoUploading = false,
     this.podPhotoUrl,
+    this.localPodPhotoBytes,
     this.podSignature,
     this.error,
   });
@@ -22,6 +23,7 @@ class OrderShowing extends OrderUiState {
   final bool submitting;
   final bool photoUploading;
   final String? podPhotoUrl;
+  final Uint8List? localPodPhotoBytes;
   final String? podSignature;
   final Failure? error;
 
@@ -39,6 +41,7 @@ class OrderShowing extends OrderUiState {
             other.submitting == submitting &&
             other.photoUploading == photoUploading &&
             other.podPhotoUrl == podPhotoUrl &&
+            listEquals(other.localPodPhotoBytes, localPodPhotoBytes) &&
             other.podSignature == podSignature &&
             other.error == error);
   }
@@ -49,6 +52,7 @@ class OrderShowing extends OrderUiState {
     submitting,
     photoUploading,
     podPhotoUrl,
+    localPodPhotoBytes == null ? null : Object.hashAll(localPodPhotoBytes!),
     podSignature,
     error,
   );

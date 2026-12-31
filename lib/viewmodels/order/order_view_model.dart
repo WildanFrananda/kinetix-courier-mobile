@@ -63,6 +63,9 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
     _state = new OrderShowing(
       order,
       podPhotoUrl: order.podPhotoUrl,
+      localPodPhotoBytes: isActive
+          ? _orders.cachedPodPhotoBytes(order.id)
+          : null,
       podSignature: order.podSignature,
     );
     if (isActive) {
@@ -83,6 +86,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
         submitting: showing.submitting,
         photoUploading: true,
         podPhotoUrl: showing.podPhotoUrl,
+        localPodPhotoBytes: showing.localPodPhotoBytes,
         podSignature: showing.podSignature,
       ),
     );
@@ -105,6 +109,9 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: after.submitting,
           photoUploading: false,
           podPhotoUrl: photoUrl ?? after.podPhotoUrl,
+          localPodPhotoBytes: photoUrl != null
+              ? _orders.cachedPodPhotoBytes(after.order.id)
+              : after.localPodPhotoBytes,
           podSignature: after.podSignature,
         ),
       ),
@@ -114,6 +121,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: after.submitting,
           photoUploading: false,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: after.podSignature,
           error: f,
         ),
@@ -133,6 +141,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
         submitting: showing.submitting,
         photoUploading: true,
         podPhotoUrl: showing.podPhotoUrl,
+        localPodPhotoBytes: showing.localPodPhotoBytes,
         podSignature: showing.podSignature,
       ),
     );
@@ -158,6 +167,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: after.submitting,
           photoUploading: false,
           podPhotoUrl: photoUrl,
+          localPodPhotoBytes: _orders.cachedPodPhotoBytes(after.order.id),
           podSignature: after.podSignature,
         ),
       ),
@@ -167,6 +177,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: after.submitting,
           photoUploading: false,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: after.podSignature,
           error: f,
         ),
@@ -201,6 +212,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: after.submitting,
           photoUploading: after.photoUploading,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: encoded,
         ),
       ),
@@ -210,6 +222,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: after.submitting,
           photoUploading: after.photoUploading,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: after.podSignature,
           error: f,
         ),
@@ -229,6 +242,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
         submitting: showing.submitting,
         photoUploading: showing.photoUploading,
         podPhotoUrl: showing.podPhotoUrl,
+        localPodPhotoBytes: showing.localPodPhotoBytes,
         podSignature: signatureData,
         error: showing.error,
       ),
@@ -249,6 +263,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
         submitting: true,
         photoUploading: showing.photoUploading,
         podPhotoUrl: showing.podPhotoUrl,
+        localPodPhotoBytes: showing.localPodPhotoBytes,
         podSignature: showing.podSignature,
       ),
     );
@@ -271,6 +286,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: false,
           photoUploading: after.photoUploading,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: after.podSignature,
         ),
       ),
@@ -280,6 +296,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: false,
           photoUploading: after.photoUploading,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: after.podSignature,
           error: f,
         ),
@@ -302,6 +319,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
         submitting: true,
         photoUploading: showing.photoUploading,
         podPhotoUrl: photoUrl,
+        localPodPhotoBytes: showing.localPodPhotoBytes,
         podSignature: signature,
       ),
     );
@@ -328,6 +346,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
           submitting: false,
           photoUploading: after.photoUploading,
           podPhotoUrl: after.podPhotoUrl,
+          localPodPhotoBytes: after.localPodPhotoBytes,
           podSignature: after.podSignature,
           error: f,
         ),
@@ -374,6 +393,8 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
         submitting: showing.submitting,
         photoUploading: showing.photoUploading,
         podPhotoUrl: showing.podPhotoUrl ?? draft.photoUrl,
+        localPodPhotoBytes:
+            showing.localPodPhotoBytes ?? _orders.cachedPodPhotoBytes(orderId),
         podSignature: showing.podSignature ?? draft.signature,
         error: showing.error,
       ),
@@ -402,6 +423,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
             submitting: showing.submitting,
             photoUploading: showing.photoUploading,
             podPhotoUrl: showing.podPhotoUrl,
+            localPodPhotoBytes: showing.localPodPhotoBytes,
             podSignature: showing.podSignature,
             error: showing.error,
           ),
@@ -418,6 +440,7 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
               submitting: showing.submitting,
               photoUploading: showing.photoUploading,
               podPhotoUrl: showing.podPhotoUrl,
+              localPodPhotoBytes: showing.localPodPhotoBytes,
               podSignature: showing.podSignature,
               error: showing.error,
             ),

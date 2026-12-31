@@ -18,7 +18,7 @@ class _OnlineView extends StatelessWidget {
     );
 
     return KinetixPullToRefresh(
-      onRefresh: vm.refreshDispatches,
+      onRefresh: vm.refreshDutyWorkspace,
       pullLabel: l10n.commonPullToRefresh,
       releaseLabel: l10n.commonReleaseToRefresh,
       refreshingLabel: l10n.commonRefreshing,
@@ -68,6 +68,7 @@ class _OnlineView extends StatelessWidget {
             ),
             const _TrackingMessageBanner(),
             const SizedBox(height: 14),
+            const _WalletBalanceSection(),
             const _ShiftSummaryStrip(),
             const _ActiveOrdersSection(),
             _RecentDispatchesSection(

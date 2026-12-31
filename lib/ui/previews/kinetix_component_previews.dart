@@ -13,6 +13,7 @@ import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_slide_to_confirm.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_wallet_balance_card.dart';
 
 const String _previewSignaturePng =
     'data:image/png;base64,'
@@ -445,4 +446,55 @@ Widget kinetixLoadersPreview() => const Card(
       ],
     ),
   ),
+);
+
+@KinetixComponentPreview(
+  name: 'Courier Wallet Balance Card',
+  group: 'Courier Operations',
+  size: Size(412, 340),
+  includeIndonesian: true,
+  includeHighContrast: true,
+)
+Widget kinetixWalletBalanceCardPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        KinetixWalletBalanceCard(
+          sectionLabel: l10n.walletSectionLabel,
+          availableLabel: l10n.walletAvailableLabel,
+          pendingLabel: l10n.walletPendingLabel,
+          hiddenMask: l10n.walletHiddenMask,
+          hideBalanceTooltip: l10n.walletHideBalanceTooltip,
+          showBalanceTooltip: l10n.walletShowBalanceTooltip,
+          balanceHiddenSemantics: l10n.walletBalanceHiddenSemantics,
+          retryLabel: l10n.walletRetryAction,
+          loadingSemantics: l10n.walletLoadingSemantics,
+          hidden: false,
+          loading: false,
+          availableFormatted: 'Rp 245,000',
+          pendingFormatted: 'Rp 30,000',
+          onToggleVisibility: _noop,
+        ),
+        const SizedBox(height: 12),
+        KinetixWalletBalanceCard(
+          sectionLabel: l10n.walletSectionLabel,
+          availableLabel: l10n.walletAvailableLabel,
+          pendingLabel: l10n.walletPendingLabel,
+          hiddenMask: l10n.walletHiddenMask,
+          hideBalanceTooltip: l10n.walletHideBalanceTooltip,
+          showBalanceTooltip: l10n.walletShowBalanceTooltip,
+          balanceHiddenSemantics: l10n.walletBalanceHiddenSemantics,
+          retryLabel: l10n.walletRetryAction,
+          loadingSemantics: l10n.walletLoadingSemantics,
+          hidden: true,
+          loading: false,
+          availableFormatted: 'Rp 245,000',
+          onToggleVisibility: _noop,
+        ),
+      ],
+    );
+  },
 );

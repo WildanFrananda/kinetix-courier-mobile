@@ -38,7 +38,16 @@ abstract final class FailureMessageMapper {
       RegistrationIncompleteFailure() => l10n.errorRegistrationIncomplete,
       RefusedFailure(:final RefusedReason reason) => switch (reason) {
         RefusedReason.checkCredentials => l10n.errorRefusedCheckCredentials,
+        RefusedReason.wrongPassword => l10n.errorRefusedWrongPassword,
         RefusedReason.wrongTwoFactorCode => l10n.errorRefusedWrongTwoFactorCode,
+        RefusedReason.twoFactorCodeReused =>
+          l10n.errorRefusedTwoFactorCodeReused,
+        RefusedReason.twoFactorAlreadyEnabled =>
+          l10n.errorRefusedTwoFactorAlreadyEnabled,
+        RefusedReason.twoFactorNotEnabled =>
+          l10n.errorRefusedTwoFactorNotEnabled,
+        RefusedReason.twoFactorSetupRequired =>
+          l10n.errorRefusedTwoFactorSetupRequired,
         RefusedReason.invalidTwoFactorCodeFormat =>
           l10n.errorRefusedInvalidTwoFactorFormat,
         RefusedReason.checkRegistrationDetails =>
@@ -61,6 +70,7 @@ abstract final class FailureMessageMapper {
             l10n.errorServiceUnavailableRegistration,
           ServiceUnavailableReason.dispatches =>
             l10n.errorServiceUnavailableDispatches,
+          ServiceUnavailableReason.wallet => l10n.errorServiceUnavailableWallet,
           ServiceUnavailableReason.noProof =>
             l10n.errorServiceUnavailableNoProof,
           ServiceUnavailableReason.proofUnverifiable =>
@@ -76,6 +86,7 @@ abstract final class FailureMessageMapper {
             l10n.errorUnreadableIdentityRegistration,
           UnreadableAnswerSource.fleet => l10n.errorUnreadableFleet,
           UnreadableAnswerSource.dispatches => l10n.errorUnreadableDispatches,
+          UnreadableAnswerSource.wallet => l10n.errorUnreadableWallet,
           UnreadableAnswerSource.seal => l10n.errorUnreadableSeal,
         },
       UntrustedClientFailure() => l10n.errorUntrustedClient,
@@ -105,6 +116,8 @@ abstract final class FailureMessageMapper {
       ValidationFailure(:final ValidationReason reason) => switch (reason) {
         ValidationReason.emailAndPasswordRequired =>
           l10n.errorValidationEmailAndPasswordRequired,
+        ValidationReason.passwordRequired =>
+          l10n.errorValidationPasswordRequired,
         ValidationReason.twoFactorCodeSixDigits =>
           l10n.errorValidationTwoFactorSixDigits,
         ValidationReason.twoFactorCodeExpired =>

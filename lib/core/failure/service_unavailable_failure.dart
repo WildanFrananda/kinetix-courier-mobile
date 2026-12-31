@@ -7,6 +7,7 @@ enum ServiceUnavailableReason {
   secondFactor,
   registration,
   dispatches,
+  wallet,
   noProof,
   proofUnverifiable,
 }

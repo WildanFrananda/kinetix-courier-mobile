@@ -2,6 +2,7 @@ part of 'failure.dart';
 
 enum ValidationReason {
   emailAndPasswordRequired,
+  passwordRequired,
   twoFactorCodeSixDigits,
   twoFactorCodeExpired,
   allFieldsRequired,

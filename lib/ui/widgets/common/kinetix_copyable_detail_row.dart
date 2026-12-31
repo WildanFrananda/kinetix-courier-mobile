@@ -8,6 +8,7 @@ class KinetixCopyableDetailRow extends StatelessWidget {
     required this.value,
     required this.copyTooltip,
     required this.copiedMessage,
+    this.copyValue,
     this.tabularValue = false,
     this.emphasizeValue = false,
     super.key,
@@ -15,6 +16,7 @@ class KinetixCopyableDetailRow extends StatelessWidget {
 
   final String label;
   final String value;
+  final String? copyValue;
   final String copyTooltip;
   final String copiedMessage;
   final bool tabularValue;
@@ -55,7 +57,7 @@ class KinetixCopyableDetailRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           KinetixCopyButton(
-            value: value,
+            value: copyValue ?? value,
             tooltip: copyTooltip,
             copiedMessage: copiedMessage,
           ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show HttpStatus;
 
 import 'package:clock/clock.dart';
@@ -37,6 +38,19 @@ class SessionRepositoryImpl implements SessionRepository {
   final FleetStanding _fleet;
   final ClientProof _proof;
   final HolderVault _holderVault;
+  final StreamController<bool> _twoFactorChanges =
+      new StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get twoFactorEnabledChanges => _twoFactorChanges.stream;
+
+  @override
+  @disposeMethod
+  Future<void> dispose() async {
+    if (!_twoFactorChanges.isClosed) {
+      await _twoFactorChanges.close();
+    }
+  }
 
   @override
   Future<DriverSession?> currentSession() async {
@@ -127,6 +141,263 @@ class SessionRepositoryImpl implements SessionRepository {
             UnreadableAnswerFailure(source: UnreadableAnswerSource.identity),
           )
         : new Ok<CurrentUser>(parsed);
+  }
+
+  @override
+  Future<Result<TwoFactorSetup>> setupTwoFactor({
+    required int userId,
+    required String password,
+  }) {
+    return _withAuthenticatedToken<TwoFactorSetup>(
+      (String token) => _performSetupTwoFactor(
+        accessToken: token,
+        userId: userId,
+        password: password,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<Unit>> enableTwoFactor({
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    final Result<Unit> result = await _withAuthenticatedToken<Unit>(
+      (String token) => _performEnableTwoFactor(
+        accessToken: token,
+        userId: userId,
+        password: password,
+        code: code,
+      ),
+    );
+
+    if (result is Ok<Unit>) {
+      _emitTwoFactorEnabled(true);
+    }
+
+    return result;
+  }
+
+  @override
+  Future<Result<Unit>> disableTwoFactor({
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    final Result<Unit> result = await _withAuthenticatedToken<Unit>(
+      (String token) => _performDisableTwoFactor(
+        accessToken: token,
+        userId: userId,
+        password: password,
+        code: code,
+      ),
+    );
+
+    if (result is Ok<Unit>) {
+      _emitTwoFactorEnabled(false);
+    }
+
+    return result;
+  }
+
+  void _emitTwoFactorEnabled(bool enabled) {
+    if (!_twoFactorChanges.isClosed) {
+      _twoFactorChanges.add(enabled);
+    }
+  }
+
+  Future<Result<T>> _withAuthenticatedToken<T>(
+    Future<Result<T>> Function(String accessToken) action,
+  ) async {
+    DriverSession? session = await _store.read();
+    if (session == null) {
+      return new Err<T>(const AuthFailure());
+    }
+
+    bool alreadyRenewed = false;
+    if (await _store.accessExpired()) {
+      alreadyRenewed = true;
+      switch (await _renewer.renew()) {
+        case Ok<DriverSession>(:final DriverSession value):
+          session = value;
+        case Err<DriverSession>(:final Failure failure):
+          return new Err<T>(failure);
+      }
+    }
+
+    final Result<T> first = await action(session.token);
+    if (!alreadyRenewed && first is Err<T> && first.failure is AuthFailure) {
+      return switch (await _renewer.renew()) {
+        Ok<DriverSession>(:final DriverSession value) => await action(
+          value.token,
+        ),
+        Err<DriverSession>(:final Failure failure) => new Err<T>(failure),
+      };
+    }
+
+    return first;
+  }
+
+  Future<Result<TwoFactorSetup>> _performSetupTwoFactor({
+    required String accessToken,
+    required int userId,
+    required String password,
+  }) async {
+    final Object? raw;
+
+    try {
+      raw = await _api.setupTwoFactor(
+        _bearer(accessToken),
+        userId,
+        new TwoFactorSetupRequest(password: password),
+      );
+    } on DioException catch (e) {
+      return new Err<TwoFactorSetup>(_twoFactorManagementRefusal(e.response));
+    } on Object {
+      return const Err<TwoFactorSetup>(NetworkFailure());
+    }
+
+    final TwoFactorSetupResponse? parsed = AnswerParser.parse(
+      raw,
+      TwoFactorSetupResponse.fromJson,
+      from: 'identity',
+    );
+
+    if (parsed == null ||
+        parsed.twoFactorSecret.trim().isEmpty ||
+        parsed.qrCodeUrl.trim().isEmpty) {
+      return const Err<TwoFactorSetup>(
+        UnreadableAnswerFailure(source: UnreadableAnswerSource.identity),
+      );
+    }
+
+    return new Ok<TwoFactorSetup>(parsed.toDomain());
+  }
+
+  Future<Result<Unit>> _performEnableTwoFactor({
+    required String accessToken,
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    final Object? raw;
+
+    try {
+      raw = await _api.enableTwoFactor(
+        _bearer(accessToken),
+        userId,
+        new TwoFactorEnableRequest(code: code, password: password),
+      );
+    } on DioException catch (e) {
+      return new Err<Unit>(_twoFactorManagementRefusal(e.response));
+    } on Object {
+      return const Err<Unit>(NetworkFailure());
+    }
+
+    if (raw is Map<dynamic, dynamic> && raw['enabled'] == true) {
+      return const Ok<Unit>(Unit.unit);
+    }
+
+    return const Err<Unit>(
+      UnreadableAnswerFailure(source: UnreadableAnswerSource.identity),
+    );
+  }
+
+  Future<Result<Unit>> _performDisableTwoFactor({
+    required String accessToken,
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    final Object? raw;
+
+    try {
+      raw = await _api.disableTwoFactor(
+        _bearer(accessToken),
+        userId,
+        new TwoFactorDisableRequest(code: code, password: password),
+      );
+    } on DioException catch (e) {
+      return new Err<Unit>(_twoFactorManagementRefusal(e.response));
+    } on Object {
+      return const Err<Unit>(NetworkFailure());
+    }
+
+    if (raw is Map<dynamic, dynamic> && raw['enabled'] == false) {
+      return const Ok<Unit>(Unit.unit);
+    }
+
+    return const Err<Unit>(
+      UnreadableAnswerFailure(source: UnreadableAnswerSource.identity),
+    );
+  }
+
+  Failure _twoFactorManagementRefusal(Response<dynamic>? response) {
+    final String? code = IdentityError.codeOf(response);
+
+    AppLogger.debug(
+      'two-factor management refused: HTTP ${response?.statusCode} (${code ?? 'none'})',
+    );
+
+    if (IdentityError.wrongPassword(response)) {
+      return new RefusedFailure(
+        reason: RefusedReason.wrongPassword,
+        errorCode: code,
+      );
+    }
+
+    if (IdentityError.unprocessableCodeReused(response)) {
+      return new RefusedFailure(
+        reason: RefusedReason.twoFactorCodeReused,
+        errorCode: code,
+      );
+    }
+
+    if (IdentityError.unprocessableWrongCode(response)) {
+      return new RefusedFailure(
+        reason: RefusedReason.wrongTwoFactorCode,
+        errorCode: code,
+      );
+    }
+
+    if (IdentityError.alreadyTwoFactorEnabled(response)) {
+      return new RefusedFailure(
+        reason: RefusedReason.twoFactorAlreadyEnabled,
+        errorCode: code,
+      );
+    }
+
+    if (IdentityError.twoFactorNotEnabled(response)) {
+      return new RefusedFailure(
+        reason: RefusedReason.twoFactorNotEnabled,
+        errorCode: code,
+      );
+    }
+
+    return _clientRefusal(response) ??
+        switch (response?.statusCode) {
+          null => const NetworkFailure(),
+          HttpStatus.unauthorized => const AuthFailure(),
+          HttpStatus.unprocessableEntity => new RefusedFailure(
+            reason: RefusedReason.wrongTwoFactorCode,
+            errorCode: code,
+          ),
+          HttpStatus.conflict => new RefusedFailure(
+            reason: RefusedReason.generic,
+            errorCode: code,
+          ),
+          HttpStatus.badRequest => new RefusedFailure(
+            reason: code == IdentityError.passwordRequiredError
+                ? RefusedReason.wrongPassword
+                : RefusedReason.twoFactorSetupRequired,
+            errorCode: code,
+          ),
+          HttpStatus.tooManyRequests => _delayed(response),
+          _ => const ServiceUnavailableFailure(
+            reason: ServiceUnavailableReason.secondFactor,
+          ),
+        };
   }
 
   @override

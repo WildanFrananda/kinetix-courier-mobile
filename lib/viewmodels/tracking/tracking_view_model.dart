@@ -9,6 +9,7 @@ import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
+import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/state/state.dart';
@@ -21,6 +22,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     this._orders,
     this._duty,
     this._session,
+    this._wallet,
   ) {
     _offlineQueuedCount = _duty.queuedOfflineCount;
     _connSub = _connection.statusStream.listen(_onStatus);
@@ -29,6 +31,9 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     _problemSub = _duty.problems.listen(_onProblem);
     _offlineQueueSub = _duty.offlineQueueCount.listen(_onOfflineQueueCount);
     _jobSub = _orders.watchJobs().listen(_onJob);
+    _twoFactorSub = _session.twoFactorEnabledChanges.listen(
+      _onTwoFactorEnabledChanged,
+    );
     _endSub = _connection.sessionEnded.listen(
       (SessionEnd end) => unawaited(_onSessionEnded(end)),
     );
@@ -42,6 +47,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   final OrderRepository _orders;
   final DutyRepository _duty;
   final SessionRepository _session;
+  final WalletRepository _wallet;
 
   StreamSubscription<ConnectionStatus>? _connSub;
   StreamSubscription<TelemetryPing>? _pingSub;
@@ -49,6 +55,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   StreamSubscription<Failure>? _problemSub;
   StreamSubscription<int>? _offlineQueueSub;
   StreamSubscription<JobUpdate>? _jobSub;
+  StreamSubscription<bool>? _twoFactorSub;
   StreamSubscription<SessionEnd>? _endSub;
 
   TrackingState _state = const TrackingConnecting();
@@ -75,6 +82,10 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   bool _loadingAccount = false;
   bool _accountLoadedOnce = false;
   Failure? _accountError;
+  DriverWallet? _driverWallet;
+  bool _loadingWallet = false;
+  bool _walletLoadedOnce = false;
+  Failure? _walletError;
   Order? _recentlyDeliveredOrder;
 
   TrackingState get state => _state;
@@ -91,6 +102,48 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
 
   void openCredential() {
     _router.push(const CredentialRoute());
+  }
+
+  void openTwoFactorSettings() {
+    final CurrentUser? user = _accountUser;
+    if (user == null) {
+      return;
+    }
+
+    _router.push(new TwoFactorSettingsRoute(user: user));
+  }
+
+  Future<void> refreshDutyWorkspace() async {
+    await (refreshDispatches(), refreshWallet()).wait;
+  }
+
+  Future<void> refreshWallet() async {
+    if (_loadingWallet || isDisposed) {
+      return;
+    }
+
+    _loadingWallet = true;
+    _walletError = null;
+    _recompute();
+
+    final Result<DriverWallet> res = await _wallet.balance();
+
+    if (isDisposed) {
+      return;
+    }
+
+    _loadingWallet = false;
+    _walletLoadedOnce = true;
+
+    switch (res) {
+      case Ok<DriverWallet>(:final DriverWallet value):
+        _driverWallet = value;
+        _walletError = null;
+      case Err<DriverWallet>(:final Failure failure):
+        _walletError = failure;
+    }
+
+    _recompute();
   }
 
   void dismissDeliveredBanner() {
@@ -191,6 +244,10 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   }
 
   Future<void> loadAccountProfile({bool force = false}) async {
+    if (force || !_walletLoadedOnce) {
+      unawaited(refreshWallet());
+    }
+
     if (_loadingAccount || (_accountLoadedOnce && !force) || isDisposed) {
       return;
     }
@@ -326,6 +383,20 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     if (s == ConnectionStatus.connected && !_dispatchesLoadedOnce) {
       unawaited(refreshDispatches());
     }
+
+    if (s == ConnectionStatus.connected && !_walletLoadedOnce) {
+      unawaited(refreshWallet());
+    }
+  }
+
+  void _onTwoFactorEnabledChanged(bool enabled) {
+    final CurrentUser? current = _accountUser;
+    if (current == null || current.isTwoFactorEnabled == enabled) {
+      return;
+    }
+
+    _accountUser = current.copyWith(isTwoFactorEnabled: enabled);
+    _recompute();
   }
 
   void _onPing(TelemetryPing p) {
@@ -363,6 +434,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
         if (wasDelivered) {
           _recentlyDeliveredOrder = order;
           unawaited(refreshDispatches());
+          unawaited(refreshWallet());
         }
 
         if (activeOrders.isNotEmpty) {
@@ -450,6 +522,9 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
       driverProfile: _driverProfile,
       loadingAccount: _loadingAccount,
       accountError: _accountError,
+      driverWallet: _driverWallet,
+      loadingWallet: _loadingWallet,
+      walletError: _walletError,
       recentlyDeliveredOrder: _recentlyDeliveredOrder,
     );
     safeNotifyListeners();
@@ -463,6 +538,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     unawaited(_problemSub?.cancel());
     unawaited(_offlineQueueSub?.cancel());
     unawaited(_jobSub?.cancel());
+    unawaited(_twoFactorSub?.cancel());
     unawaited(_endSub?.cancel());
     super.dispose();
   }

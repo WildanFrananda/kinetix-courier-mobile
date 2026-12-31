@@ -11,6 +11,7 @@ import 'package:kinetix_courier/models/common/enums.dart';
 import 'package:kinetix_courier/models/order/order.dart';
 import 'package:kinetix_courier/models/settings/app_preferences.dart';
 import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
+import 'package:kinetix_courier/models/wallet/driver_wallet.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
@@ -24,6 +25,7 @@ import 'package:kinetix_courier/ui/widgets/common/kinetix_pull_to_refresh.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_wallet_balance_card.dart';
 import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:provider/provider.dart';
@@ -43,6 +45,7 @@ part '../../widgets/tracking/recent_dispatches_section.dart';
 part '../../widgets/tracking/shift_metric_cell.dart';
 part '../../widgets/tracking/shift_summary_strip.dart';
 part '../../widgets/tracking/tracking_message_banner.dart';
+part '../../widgets/tracking/wallet_balance_section.dart';
 
 enum _TrackingPhase { connecting, offline, online }
 

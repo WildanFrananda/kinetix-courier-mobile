@@ -1,3 +1,4 @@
+import 'package:kinetix_courier/models/auth/current_user.dart';
 import 'package:kinetix_courier/models/order/order.dart';
 
 sealed class AppRoute {
@@ -43,4 +44,10 @@ class CredentialRoute extends AppRoute {
 
 class PresentRoute extends AppRoute {
   const PresentRoute();
+}
+
+class TwoFactorSettingsRoute extends AppRoute {
+  const TwoFactorSettingsRoute({required this.user});
+
+  final CurrentUser user;
 }

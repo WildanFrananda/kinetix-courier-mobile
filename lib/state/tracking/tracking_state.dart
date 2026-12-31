@@ -6,6 +6,7 @@ import 'package:kinetix_courier/models/auth/driver_profile.dart';
 import 'package:kinetix_courier/models/common/enums.dart';
 import 'package:kinetix_courier/models/order/order.dart';
 import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
+import 'package:kinetix_courier/models/wallet/driver_wallet.dart';
 
 @immutable
 sealed class TrackingState {
@@ -55,6 +56,9 @@ class TrackingOnline extends TrackingState {
     this.driverProfile,
     this.loadingAccount = false,
     this.accountError,
+    this.driverWallet,
+    this.loadingWallet = false,
+    this.walletError,
     this.recentlyDeliveredOrder,
   });
 
@@ -76,6 +80,9 @@ class TrackingOnline extends TrackingState {
   final DriverProfile? driverProfile;
   final bool loadingAccount;
   final Failure? accountError;
+  final DriverWallet? driverWallet;
+  final bool loadingWallet;
+  final Failure? walletError;
   final Order? recentlyDeliveredOrder;
 
   bool get hasMoreDispatches => nextDispatchCursor != null;
@@ -102,11 +109,14 @@ class TrackingOnline extends TrackingState {
             other.driverProfile == driverProfile &&
             other.loadingAccount == loadingAccount &&
             other.accountError == accountError &&
+            other.driverWallet == driverWallet &&
+            other.loadingWallet == loadingWallet &&
+            other.walletError == walletError &&
             other.recentlyDeliveredOrder == recentlyDeliveredOrder);
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll(<Object?>[
     connection,
     onDuty,
     availability,
@@ -125,6 +135,9 @@ class TrackingOnline extends TrackingState {
     driverProfile,
     loadingAccount,
     accountError,
+    driverWallet,
+    loadingWallet,
+    walletError,
     recentlyDeliveredOrder,
-  );
+  ]);
 }

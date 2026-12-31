@@ -3,6 +3,7 @@ export 'package:kinetix_courier/state/auth/login_outcome.dart';
 export 'package:kinetix_courier/state/auth/login_ui_state.dart';
 export 'package:kinetix_courier/state/auth/register_ui_state.dart';
 export 'package:kinetix_courier/state/auth/session_end.dart';
+export 'package:kinetix_courier/state/auth/two_factor_settings_state.dart';
 export 'package:kinetix_courier/state/credential/credential_ui_state.dart';
 export 'package:kinetix_courier/state/credential/present_ui_state.dart';
 export 'package:kinetix_courier/state/order/job_update.dart';

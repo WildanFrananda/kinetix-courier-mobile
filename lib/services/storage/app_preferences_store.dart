@@ -17,6 +17,7 @@ class AppPreferencesStore {
   static const String boxName = 'app_preferences';
   static const String _kTheme = 'theme';
   static const String _kLocale = 'locale';
+  static const String _kHideWalletBalance = 'hide_wallet_balance';
 
   final PreferencesBoxOpener _open;
   Future<Box<String>>? _box;
@@ -32,10 +33,12 @@ class AppPreferencesStore {
       final Box<String> box = await _opened();
       final String? rawTheme = box.get(_kTheme);
       final String? rawLocale = box.get(_kLocale);
+      final String? rawHideWallet = box.get(_kHideWalletBalance);
 
       return new AppPreferences(
         theme: _parseTheme(rawTheme),
         locale: _parseLocale(rawLocale),
+        hideWalletBalance: rawHideWallet == 'true',
       );
     } on Object catch (e) {
       AppLogger.debug('preferences read fell back to defaults: $e');
@@ -49,6 +52,10 @@ class AppPreferencesStore {
       final Box<String> box = await _opened();
       await box.put(_kTheme, preferences.theme.name);
       await box.put(_kLocale, preferences.locale.name);
+      await box.put(
+        _kHideWalletBalance,
+        preferences.hideWalletBalance ? 'true' : 'false',
+      );
     } on Object catch (e) {
       AppLogger.debug('preferences save skipped: $e');
     }

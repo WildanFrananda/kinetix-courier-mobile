@@ -6,18 +6,25 @@ String? formatMoneyMinor(int? minor, {String? currency}) {
     return null;
   }
 
+  return formatMoneyMinorOrZero(minor, currency: currency);
+}
+
+String formatMoneyMinorOrZero(int minor, {String? currency}) {
   final String normalized = (currency ?? 'IDR').trim().toUpperCase();
-  final int major = minor ~/ 100;
-  final int fraction = minor.abs() % 100;
+  final bool negative = minor < 0;
+  final int absMinor = minor.abs();
+  final int major = absMinor ~/ 100;
+  final int fraction = absMinor % 100;
   final String grouped = _groupThousands(major);
+  final String sign = negative ? '-' : '';
 
   if (normalized == 'IDR') {
     return fraction == 0
-        ? 'Rp $grouped'
-        : 'Rp $grouped.${fraction.toString().padLeft(2, '0')}';
+        ? '${sign}Rp $grouped'
+        : '${sign}Rp $grouped.${fraction.toString().padLeft(2, '0')}';
   }
 
-  return '$normalized $grouped.${fraction.toString().padLeft(2, '0')}';
+  return '$sign$normalized $grouped.${fraction.toString().padLeft(2, '0')}';
 }
 
 String _groupThousands(int value) {

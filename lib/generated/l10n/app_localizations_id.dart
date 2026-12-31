@@ -700,7 +700,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get signatureDrawingSemanticsHint =>
-      'Gambar tanda tangan penerima di dalam kotak, atau beralih ke konfirmasi ketik di bawah.';
+      'Gambar tanda tangan penerima di dalam kotak, atau pilih Ketik nama di atas.';
 
   @override
   String get signatureSwitchToDraw => 'Gambar tanda tangan saja';
@@ -1038,6 +1038,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Riwayat pengantaran belum dapat dimuat saat ini. Coba lagi sebentar lagi.';
 
   @override
+  String get errorServiceUnavailableWallet =>
+      'Saldo dompet belum dapat dijangkau saat ini. Coba lagi sebentar lagi.';
+
+  @override
   String get errorServiceUnavailableNoProof =>
       'Perangkat ini belum dapat membuktikan keaslian aplikasi saat ini. Periksa koneksi lalu coba lagi.';
 
@@ -1070,12 +1074,182 @@ class AppLocalizationsId extends AppLocalizations {
       'Layanan armada mengirim daftar pengantaran yang tidak dapat dibaca aplikasi ini.';
 
   @override
+  String get errorUnreadableWallet =>
+      'Layanan pembayaran mengirim data saldo yang tidak dapat dibaca aplikasi ini.';
+
+  @override
   String get errorUnreadableSeal =>
       'Layanan seal mengirim jawaban dalam format yang tidak dapat dibaca aplikasi ini.';
 
   @override
   String get errorValidationEmailAndPasswordRequired =>
       'Email dan kata sandi wajib diisi.';
+
+  @override
+  String get errorValidationPasswordRequired =>
+      'Masukkan kata sandi akun Anda saat ini.';
+
+  @override
+  String get errorRefusedWrongPassword => 'Kata sandi saat ini tidak benar.';
+
+  @override
+  String get errorRefusedTwoFactorCodeReused =>
+      'Kode tersebut sudah pernah digunakan. Tunggu kode 6 digit berikutnya lalu coba lagi.';
+
+  @override
+  String get errorRefusedTwoFactorAlreadyEnabled =>
+      'Autentikasi dua faktor sudah aktif pada akun ini.';
+
+  @override
+  String get errorRefusedTwoFactorNotEnabled =>
+      'Autentikasi dua faktor tidak aktif pada akun ini.';
+
+  @override
+  String get errorRefusedTwoFactorSetupRequired =>
+      'Buat kunci autentikator baru sebelum mengaktifkan autentikasi dua faktor.';
+
+  @override
+  String get walletSectionLabel => 'Dompet kurir';
+
+  @override
+  String get walletAvailableLabel => 'Saldo tersedia';
+
+  @override
+  String get walletPendingLabel => 'Menunggu pencairan';
+
+  @override
+  String get walletHiddenMask => '••••••••';
+
+  @override
+  String get walletHideBalanceTooltip => 'Sembunyikan saldo';
+
+  @override
+  String get walletShowBalanceTooltip => 'Tampilkan saldo';
+
+  @override
+  String get walletBalanceHiddenSemantics => 'Saldo dompet disembunyikan';
+
+  @override
+  String get walletRetryAction => 'Coba lagi';
+
+  @override
+  String get walletLoadingSemantics => 'Memuat saldo dompet';
+
+  @override
+  String get accountManageTwoFactorButton => 'Kelola 2FA';
+
+  @override
+  String get accountLoadingSemantics => 'Memuat detail akun kurir';
+
+  @override
+  String copyFieldTooltip(String field) {
+    return 'Salin $field';
+  }
+
+  @override
+  String get twoFactorSettingsTitle => 'Keamanan dua faktor';
+
+  @override
+  String get twoFactorStatusHeading => 'Aplikasi autentikator';
+
+  @override
+  String get twoFactorStartHeading => 'Verifikasi kata sandi untuk mulai';
+
+  @override
+  String get twoFactorStartHint =>
+      'Konfirmasi kata sandi Anda saat ini untuk membuat kunci pengaturan autentikator baru.';
+
+  @override
+  String get twoFactorKeyReadyAnnouncement =>
+      'Kunci autentikator siap. Pindai kode QR atau salin kunci manual, lalu masukkan kode 6 digit di bawah.';
+
+  @override
+  String get twoFactorEnabledSummary =>
+      'Akun kurir Anda memerlukan kode autentikator 6 digit setiap kali masuk.';
+
+  @override
+  String get twoFactorDisabledSummary =>
+      'Lindungi akun dan dompet Anda dengan kode 6 digit dari aplikasi autentikator.';
+
+  @override
+  String get twoFactorOtherSessionsNotice =>
+      'Mengubah autentikasi dua faktor akan mengeluarkan semua perangkat lain, sementara ponsel ini tetap masuk.';
+
+  @override
+  String get twoFactorCurrentPasswordLabel => 'Kata sandi saat ini';
+
+  @override
+  String get twoFactorCodeInputLabel => 'Kode autentikator 6 digit';
+
+  @override
+  String get twoFactorGenerateKeyButton => 'Buat kunci autentikator';
+
+  @override
+  String get twoFactorGeneratingSemantics => 'Membuat kunci autentikator';
+
+  @override
+  String get twoFactorScanHeading => '1. Pindai dengan aplikasi autentikator';
+
+  @override
+  String get twoFactorScanInstruction =>
+      'Pindai kode QR ini atau salin kunci pengaturan di bawah ke aplikasi autentikator Anda.';
+
+  @override
+  String get twoFactorManualKeyLabel => 'Kunci pengaturan manual';
+
+  @override
+  String get twoFactorQrSemanticsLabel => 'Kode QR autentikasi dua faktor';
+
+  @override
+  String get twoFactorVerifyHeading => '2. Masukkan kode untuk mengaktifkan';
+
+  @override
+  String get twoFactorEnableButton => 'Aktifkan dua faktor';
+
+  @override
+  String get twoFactorEnablingSemantics =>
+      'Mengaktifkan autentikasi dua faktor';
+
+  @override
+  String get twoFactorDisableHeading => 'Nonaktifkan autentikasi dua faktor';
+
+  @override
+  String get twoFactorDisableHint =>
+      'Konfirmasi kata sandi dan kode 6 digit saat ini untuk menonaktifkan perlindungan dua faktor.';
+
+  @override
+  String get twoFactorDisableButton => 'Nonaktifkan dua faktor';
+
+  @override
+  String get twoFactorDisablingSemantics =>
+      'Menonaktifkan autentikasi dua faktor';
+
+  @override
+  String get twoFactorStartOverButton => 'Ulangi';
+
+  @override
+  String get twoFactorEnabledFeedback =>
+      'Autentikasi dua faktor kini aktif. Perangkat lain yang sedang masuk telah dikeluarkan.';
+
+  @override
+  String get twoFactorDisabledFeedback =>
+      'Autentikasi dua faktor telah dinonaktifkan. Perangkat lain yang sedang masuk telah dikeluarkan.';
+
+  @override
+  String get signatureModeDrawLabel => 'Tanda tangan';
+
+  @override
+  String get signatureModeTypeLabel => 'Ketik nama';
+
+  @override
+  String get signatureDrawPrompt => 'Tanda tangan di atas garis ini';
+
+  @override
+  String get signatureRotateHint =>
+      'Putar ponsel mendatar untuk ruang tanda tangan lebih lega';
+
+  @override
+  String get signatureSaveButton => 'Simpan tanda tangan';
 
   @override
   String get errorValidationTwoFactorSixDigits =>

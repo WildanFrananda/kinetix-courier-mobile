@@ -7,6 +7,7 @@ import 'package:kinetix_courier/repositories/tracking/connection_repository.dart
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/state/state.dart';
@@ -20,6 +21,8 @@ class _MockOrders extends Mock implements OrderRepository {}
 class _MockDuty extends Mock implements DutyRepository {}
 
 class _MockSession extends Mock implements SessionRepository {}
+
+class _MockWallet extends Mock implements WalletRepository {}
 
 Order _order(int id) => new Order(
   id: new OrderId(id),
@@ -41,6 +44,7 @@ void main() {
   late _MockOrders orders;
   late _MockDuty duty;
   late _MockSession session;
+  late _MockWallet wallet;
   late AppRouterState router;
   late bool onDuty;
 
@@ -50,6 +54,7 @@ void main() {
   late StreamController<Failure> problemCtrl;
   late StreamController<int> offlineQueueCtrl;
   late StreamController<JobUpdate> orderCtrl;
+  late StreamController<bool> twoFactorCtrl;
   late StreamController<SessionEnd> endCtrl;
 
   setUpAll(() {
@@ -67,6 +72,7 @@ void main() {
     orders = new _MockOrders();
     duty = new _MockDuty();
     session = new _MockSession();
+    wallet = new _MockWallet();
     router = new AppRouterState();
     onDuty = false;
 
@@ -76,6 +82,7 @@ void main() {
     problemCtrl = StreamController<Failure>.broadcast();
     offlineQueueCtrl = StreamController<int>.broadcast();
     orderCtrl = StreamController<JobUpdate>.broadcast();
+    twoFactorCtrl = StreamController<bool>.broadcast();
     endCtrl = StreamController<SessionEnd>.broadcast();
 
     when(() => conn.statusStream).thenAnswer((_) => statusCtrl.stream);
@@ -121,6 +128,23 @@ void main() {
       return const Ok<DriverAvailability>(DriverAvailability.offline);
     });
     when(() => session.logout()).thenAnswer((_) async {});
+    when(
+      () => session.twoFactorEnabledChanges,
+    ).thenAnswer((_) => twoFactorCtrl.stream);
+    when(() => wallet.balance()).thenAnswer(
+      (_) async => const Ok<DriverWallet>(
+        DriverWallet(
+          id: 9,
+          ownerPrincipalId: CourierPrincipalId(
+            '11111111-1111-4111-8111-111111111111',
+          ),
+          exists: true,
+          availableMinor: 12500000,
+          pendingMinor: 1500000,
+          currency: 'IDR',
+        ),
+      ),
+    );
     when(() => session.currentUser()).thenAnswer(
       (_) async => const Ok<CurrentUser>(
         CurrentUser(
@@ -156,11 +180,12 @@ void main() {
     await problemCtrl.close();
     await offlineQueueCtrl.close();
     await orderCtrl.close();
+    await twoFactorCtrl.close();
     await endCtrl.close();
   });
 
   TrackingViewModel build() =>
-      new TrackingViewModel(router, conn, orders, duty, session);
+      new TrackingViewModel(router, conn, orders, duty, session, wallet);
 
   Future<TrackingViewModel> connected() async {
     final TrackingViewModel vm = build();
@@ -460,6 +485,36 @@ void main() {
       );
       await pump();
       expect((vm.state as TrackingOnline).lastProblem, isNull);
+    },
+  );
+
+  test(
+    'loads driver wallet on connect, refreshes workspace, and syncs 2FA status changes',
+    () async {
+      final TrackingViewModel vm = await connected();
+      final TrackingOnline initial = vm.state as TrackingOnline;
+
+      expect(initial.driverWallet?.availableMinor, 12500000);
+      expect(initial.driverWallet?.pendingMinor, 1500000);
+
+      await vm.refreshDutyWorkspace();
+      verify(() => wallet.balance()).called(2);
+
+      await vm.loadAccountProfile();
+      expect(
+        (vm.state as TrackingOnline).accountUser?.isTwoFactorEnabled,
+        isTrue,
+      );
+
+      vm.openTwoFactorSettings();
+      expect(router.stack.last, isA<TwoFactorSettingsRoute>());
+
+      twoFactorCtrl.add(false);
+      await pump();
+      expect(
+        (vm.state as TrackingOnline).accountUser?.isTwoFactorEnabled,
+        isFalse,
+      );
     },
   );
 }

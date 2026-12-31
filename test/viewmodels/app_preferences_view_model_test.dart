@@ -43,6 +43,15 @@ void main() {
       await vm.toggleLanguage(currentLanguageCode: 'en');
       expect(vm.locale, AppLocalePreference.id);
       expect(store.stored.locale, AppLocalePreference.id);
+
+      expect(vm.hideWalletBalance, isFalse);
+      await vm.toggleWalletBalanceVisibility();
+      expect(vm.hideWalletBalance, isTrue);
+      expect(store.stored.hideWalletBalance, isTrue);
+
+      await vm.setHideWalletBalance(hide: false);
+      expect(vm.hideWalletBalance, isFalse);
+      expect(store.stored.hideWalletBalance, isFalse);
     },
   );
 }

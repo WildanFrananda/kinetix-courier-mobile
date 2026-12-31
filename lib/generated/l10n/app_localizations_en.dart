@@ -700,7 +700,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signatureDrawingSemanticsHint =>
-      'Draw the recipient signature inside the box, or switch to typed confirmation below.';
+      'Draw the recipient signature inside the box, or choose Type name above.';
 
   @override
   String get signatureSwitchToDraw => 'Draw signature instead';
@@ -1036,6 +1036,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recent deliveries could not be loaded right now. Try again shortly.';
 
   @override
+  String get errorServiceUnavailableWallet =>
+      'Wallet balance could not be reached right now. Try again shortly.';
+
+  @override
   String get errorServiceUnavailableNoProof =>
       'This phone could not prove the app is genuine just now. Check the connection and try again.';
 
@@ -1068,12 +1072,182 @@ class AppLocalizationsEn extends AppLocalizations {
       'The fleet answered with a delivery list this app cannot read.';
 
   @override
+  String get errorUnreadableWallet =>
+      'Payment answered with a wallet balance this app cannot read.';
+
+  @override
   String get errorUnreadableSeal =>
       'Seal answered in a form this app cannot read.';
 
   @override
   String get errorValidationEmailAndPasswordRequired =>
       'Email and password are required.';
+
+  @override
+  String get errorValidationPasswordRequired =>
+      'Enter your current account password.';
+
+  @override
+  String get errorRefusedWrongPassword =>
+      'Your current password is not correct.';
+
+  @override
+  String get errorRefusedTwoFactorCodeReused =>
+      'That code has already been used. Wait for the next 6-digit code and try again.';
+
+  @override
+  String get errorRefusedTwoFactorAlreadyEnabled =>
+      'Two-factor authentication is already enabled on this account.';
+
+  @override
+  String get errorRefusedTwoFactorNotEnabled =>
+      'Two-factor authentication is not enabled on this account.';
+
+  @override
+  String get errorRefusedTwoFactorSetupRequired =>
+      'Generate a new authenticator key before activating two-factor authentication.';
+
+  @override
+  String get walletSectionLabel => 'Courier wallet';
+
+  @override
+  String get walletAvailableLabel => 'Available balance';
+
+  @override
+  String get walletPendingLabel => 'Pending settlement';
+
+  @override
+  String get walletHiddenMask => '••••••••';
+
+  @override
+  String get walletHideBalanceTooltip => 'Hide balance';
+
+  @override
+  String get walletShowBalanceTooltip => 'Show balance';
+
+  @override
+  String get walletBalanceHiddenSemantics => 'Wallet balance hidden';
+
+  @override
+  String get walletRetryAction => 'Retry';
+
+  @override
+  String get walletLoadingSemantics => 'Loading wallet balance';
+
+  @override
+  String get accountManageTwoFactorButton => 'Manage 2FA';
+
+  @override
+  String get accountLoadingSemantics => 'Loading courier account details';
+
+  @override
+  String copyFieldTooltip(String field) {
+    return 'Copy $field';
+  }
+
+  @override
+  String get twoFactorSettingsTitle => 'Two-factor security';
+
+  @override
+  String get twoFactorStatusHeading => 'Authenticator app';
+
+  @override
+  String get twoFactorStartHeading => 'Verify password to begin';
+
+  @override
+  String get twoFactorStartHint =>
+      'Confirm your current password to generate a new authenticator setup key.';
+
+  @override
+  String get twoFactorKeyReadyAnnouncement =>
+      'Authenticator key ready. Scan the QR code or copy the manual setup key, then enter the 6-digit code below.';
+
+  @override
+  String get twoFactorEnabledSummary =>
+      'Your courier account requires a 6-digit authenticator code whenever you sign in.';
+
+  @override
+  String get twoFactorDisabledSummary =>
+      'Protect your account and wallet with a 6-digit code from an authenticator app.';
+
+  @override
+  String get twoFactorOtherSessionsNotice =>
+      'Changing two-factor authentication signs out all other devices while keeping this phone signed in.';
+
+  @override
+  String get twoFactorCurrentPasswordLabel => 'Current password';
+
+  @override
+  String get twoFactorCodeInputLabel => '6-digit authenticator code';
+
+  @override
+  String get twoFactorGenerateKeyButton => 'Generate authenticator key';
+
+  @override
+  String get twoFactorGeneratingSemantics => 'Generating authenticator key';
+
+  @override
+  String get twoFactorScanHeading => '1. Scan with authenticator app';
+
+  @override
+  String get twoFactorScanInstruction =>
+      'Scan this QR code or copy the setup key below into your authenticator app.';
+
+  @override
+  String get twoFactorManualKeyLabel => 'Manual setup key';
+
+  @override
+  String get twoFactorQrSemanticsLabel => 'Two-factor authentication QR code';
+
+  @override
+  String get twoFactorVerifyHeading => '2. Enter code to activate';
+
+  @override
+  String get twoFactorEnableButton => 'Enable two-factor';
+
+  @override
+  String get twoFactorEnablingSemantics => 'Enabling two-factor authentication';
+
+  @override
+  String get twoFactorDisableHeading => 'Disable two-factor authentication';
+
+  @override
+  String get twoFactorDisableHint =>
+      'Confirm your password and a current 6-digit code to turn off two-factor protection.';
+
+  @override
+  String get twoFactorDisableButton => 'Disable two-factor';
+
+  @override
+  String get twoFactorDisablingSemantics =>
+      'Disabling two-factor authentication';
+
+  @override
+  String get twoFactorStartOverButton => 'Start over';
+
+  @override
+  String get twoFactorEnabledFeedback =>
+      'Two-factor authentication is now enabled. Other signed-in devices have been signed out.';
+
+  @override
+  String get twoFactorDisabledFeedback =>
+      'Two-factor authentication has been disabled. Other signed-in devices have been signed out.';
+
+  @override
+  String get signatureModeDrawLabel => 'Draw';
+
+  @override
+  String get signatureModeTypeLabel => 'Type name';
+
+  @override
+  String get signatureDrawPrompt => 'Sign above this line';
+
+  @override
+  String get signatureRotateHint =>
+      'Rotate phone sideways for more signing space';
+
+  @override
+  String get signatureSaveButton => 'Save signature';
 
   @override
   String get errorValidationTwoFactorSixDigits =>

@@ -620,6 +620,10 @@ void main() {
           'https://storage.test/p',
         ),
       ).called(1);
+      expect(sut.cachedPodPhotoBytes(const OrderId(1)), photo);
+
+      await sut.discardProofDraft(const OrderId(1));
+      expect(sut.cachedPodPhotoBytes(const OrderId(1)), isNull);
     },
   );
 

@@ -1367,7 +1367,7 @@ abstract class AppLocalizations {
   /// No description provided for @signatureDrawingSemanticsHint.
   ///
   /// In en, this message translates to:
-  /// **'Draw the recipient signature inside the box, or switch to typed confirmation below.'**
+  /// **'Draw the recipient signature inside the box, or choose Type name above.'**
   String get signatureDrawingSemanticsHint;
 
   /// No description provided for @signatureSwitchToDraw.
@@ -1916,6 +1916,12 @@ abstract class AppLocalizations {
   /// **'Recent deliveries could not be loaded right now. Try again shortly.'**
   String get errorServiceUnavailableDispatches;
 
+  /// No description provided for @errorServiceUnavailableWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet balance could not be reached right now. Try again shortly.'**
+  String get errorServiceUnavailableWallet;
+
   /// No description provided for @errorServiceUnavailableNoProof.
   ///
   /// In en, this message translates to:
@@ -1964,6 +1970,12 @@ abstract class AppLocalizations {
   /// **'The fleet answered with a delivery list this app cannot read.'**
   String get errorUnreadableDispatches;
 
+  /// No description provided for @errorUnreadableWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment answered with a wallet balance this app cannot read.'**
+  String get errorUnreadableWallet;
+
   /// No description provided for @errorUnreadableSeal.
   ///
   /// In en, this message translates to:
@@ -1975,6 +1987,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email and password are required.'**
   String get errorValidationEmailAndPasswordRequired;
+
+  /// No description provided for @errorValidationPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current account password.'**
+  String get errorValidationPasswordRequired;
+
+  /// No description provided for @errorRefusedWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is not correct.'**
+  String get errorRefusedWrongPassword;
+
+  /// No description provided for @errorRefusedTwoFactorCodeReused.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has already been used. Wait for the next 6-digit code and try again.'**
+  String get errorRefusedTwoFactorCodeReused;
+
+  /// No description provided for @errorRefusedTwoFactorAlreadyEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is already enabled on this account.'**
+  String get errorRefusedTwoFactorAlreadyEnabled;
+
+  /// No description provided for @errorRefusedTwoFactorNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is not enabled on this account.'**
+  String get errorRefusedTwoFactorNotEnabled;
+
+  /// No description provided for @errorRefusedTwoFactorSetupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a new authenticator key before activating two-factor authentication.'**
+  String get errorRefusedTwoFactorSetupRequired;
+
+  /// No description provided for @walletSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier wallet'**
+  String get walletSectionLabel;
+
+  /// No description provided for @walletAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available balance'**
+  String get walletAvailableLabel;
+
+  /// No description provided for @walletPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending settlement'**
+  String get walletPendingLabel;
+
+  /// No description provided for @walletHiddenMask.
+  ///
+  /// In en, this message translates to:
+  /// **'••••••••'**
+  String get walletHiddenMask;
+
+  /// No description provided for @walletHideBalanceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide balance'**
+  String get walletHideBalanceTooltip;
+
+  /// No description provided for @walletShowBalanceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show balance'**
+  String get walletShowBalanceTooltip;
+
+  /// No description provided for @walletBalanceHiddenSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet balance hidden'**
+  String get walletBalanceHiddenSemantics;
+
+  /// No description provided for @walletRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get walletRetryAction;
+
+  /// No description provided for @walletLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading wallet balance'**
+  String get walletLoadingSemantics;
+
+  /// No description provided for @accountManageTwoFactorButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage 2FA'**
+  String get accountManageTwoFactorButton;
+
+  /// No description provided for @accountLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading courier account details'**
+  String get accountLoadingSemantics;
+
+  /// No description provided for @copyFieldTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {field}'**
+  String copyFieldTooltip(String field);
+
+  /// No description provided for @twoFactorSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor security'**
+  String get twoFactorSettingsTitle;
+
+  /// No description provided for @twoFactorStatusHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator app'**
+  String get twoFactorStatusHeading;
+
+  /// No description provided for @twoFactorStartHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify password to begin'**
+  String get twoFactorStartHeading;
+
+  /// No description provided for @twoFactorStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your current password to generate a new authenticator setup key.'**
+  String get twoFactorStartHint;
+
+  /// No description provided for @twoFactorKeyReadyAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator key ready. Scan the QR code or copy the manual setup key, then enter the 6-digit code below.'**
+  String get twoFactorKeyReadyAnnouncement;
+
+  /// No description provided for @twoFactorEnabledSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your courier account requires a 6-digit authenticator code whenever you sign in.'**
+  String get twoFactorEnabledSummary;
+
+  /// No description provided for @twoFactorDisabledSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your account and wallet with a 6-digit code from an authenticator app.'**
+  String get twoFactorDisabledSummary;
+
+  /// No description provided for @twoFactorOtherSessionsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing two-factor authentication signs out all other devices while keeping this phone signed in.'**
+  String get twoFactorOtherSessionsNotice;
+
+  /// No description provided for @twoFactorCurrentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get twoFactorCurrentPasswordLabel;
+
+  /// No description provided for @twoFactorCodeInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit authenticator code'**
+  String get twoFactorCodeInputLabel;
+
+  /// No description provided for @twoFactorGenerateKeyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate authenticator key'**
+  String get twoFactorGenerateKeyButton;
+
+  /// No description provided for @twoFactorGeneratingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating authenticator key'**
+  String get twoFactorGeneratingSemantics;
+
+  /// No description provided for @twoFactorScanHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Scan with authenticator app'**
+  String get twoFactorScanHeading;
+
+  /// No description provided for @twoFactorScanInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this QR code or copy the setup key below into your authenticator app.'**
+  String get twoFactorScanInstruction;
+
+  /// No description provided for @twoFactorManualKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual setup key'**
+  String get twoFactorManualKeyLabel;
+
+  /// No description provided for @twoFactorQrSemanticsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication QR code'**
+  String get twoFactorQrSemanticsLabel;
+
+  /// No description provided for @twoFactorVerifyHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Enter code to activate'**
+  String get twoFactorVerifyHeading;
+
+  /// No description provided for @twoFactorEnableButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable two-factor'**
+  String get twoFactorEnableButton;
+
+  /// No description provided for @twoFactorEnablingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabling two-factor authentication'**
+  String get twoFactorEnablingSemantics;
+
+  /// No description provided for @twoFactorDisableHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable two-factor authentication'**
+  String get twoFactorDisableHeading;
+
+  /// No description provided for @twoFactorDisableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password and a current 6-digit code to turn off two-factor protection.'**
+  String get twoFactorDisableHint;
+
+  /// No description provided for @twoFactorDisableButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable two-factor'**
+  String get twoFactorDisableButton;
+
+  /// No description provided for @twoFactorDisablingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabling two-factor authentication'**
+  String get twoFactorDisablingSemantics;
+
+  /// No description provided for @twoFactorStartOverButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get twoFactorStartOverButton;
+
+  /// No description provided for @twoFactorEnabledFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is now enabled. Other signed-in devices have been signed out.'**
+  String get twoFactorEnabledFeedback;
+
+  /// No description provided for @twoFactorDisabledFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication has been disabled. Other signed-in devices have been signed out.'**
+  String get twoFactorDisabledFeedback;
+
+  /// No description provided for @signatureModeDrawLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get signatureModeDrawLabel;
+
+  /// No description provided for @signatureModeTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type name'**
+  String get signatureModeTypeLabel;
+
+  /// No description provided for @signatureDrawPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign above this line'**
+  String get signatureDrawPrompt;
+
+  /// No description provided for @signatureRotateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate phone sideways for more signing space'**
+  String get signatureRotateHint;
+
+  /// No description provided for @signatureSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save signature'**
+  String get signatureSaveButton;
 
   /// No description provided for @errorValidationTwoFactorSixDigits.
   ///

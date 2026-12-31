@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
@@ -120,10 +121,16 @@ void main() {
   });
 
   test('the uploaded photo is what the delivery names', () async {
+    final Uint8List localJpeg = Uint8List.fromList(<int>[0xFF, 0xD8, 0xFF, 1]);
+    when(
+      () => orders.cachedPodPhotoBytes(const OrderId(5)),
+    ).thenReturn(localJpeg);
     sut.bind(_order(OrderStatus.pickedUp));
 
     await sut.attachPhoto('/tmp/photo.jpg');
+    expect((sut.state as OrderShowing).localPodPhotoBytes, localJpeg);
     await sut.setPodSignature(signature);
+    expect((sut.state as OrderShowing).localPodPhotoBytes, localJpeg);
 
     expect(sut.canDeliver, isTrue);
     await sut.delivered();

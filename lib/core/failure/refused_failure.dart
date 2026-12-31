@@ -2,7 +2,12 @@ part of 'failure.dart';
 
 enum RefusedReason {
   checkCredentials,
+  wrongPassword,
   wrongTwoFactorCode,
+  twoFactorCodeReused,
+  twoFactorAlreadyEnabled,
+  twoFactorNotEnabled,
+  twoFactorSetupRequired,
   invalidTwoFactorCodeFormat,
   checkRegistrationDetails,
   emailAlreadyExists,

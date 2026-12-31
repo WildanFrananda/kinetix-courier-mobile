@@ -5,6 +5,7 @@ import 'package:kinetix_courier/core/config/app_config.dart';
 import 'package:kinetix_courier/core/config/turnstile_config.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/seal/seal_api.dart';
+import 'package:kinetix_courier/services/wallet/wallet_api.dart';
 
 @module
 abstract class RegisterModule {
@@ -36,6 +37,9 @@ abstract class RegisterModule {
 
   @lazySingleton
   SealApi sealApi(Dio dio) => new SealApi(dio);
+
+  @lazySingleton
+  WalletApi walletApi(Dio dio) => new WalletApi(dio);
 
   @lazySingleton
   FlutterSecureStorage get secureStorage => const FlutterSecureStorage();

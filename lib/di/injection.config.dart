@@ -35,6 +35,10 @@ import 'package:kinetix_courier/repositories/tracking/duty_repository.dart'
     as _i567;
 import 'package:kinetix_courier/repositories/tracking/duty_repository_impl.dart'
     as _i808;
+import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart'
+    as _i765;
+import 'package:kinetix_courier/repositories/wallet/wallet_repository_impl.dart'
+    as _i110;
 import 'package:kinetix_courier/routes/app_router_state.dart' as _i662;
 import 'package:kinetix_courier/services/attestation/client_proof.dart'
     as _i654;
@@ -66,11 +70,14 @@ import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart'
     as _i557;
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart'
     as _i199;
+import 'package:kinetix_courier/services/wallet/wallet_api.dart' as _i377;
 import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart' as _i138;
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart'
     as _i294;
 import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart'
     as _i490;
+import 'package:kinetix_courier/viewmodels/auth/two_factor_settings_view_model.dart'
+    as _i543;
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart'
     as _i944;
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart'
@@ -165,6 +172,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i559.SealApi>(
       () => registerModule.sealApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i377.WalletApi>(
+      () => registerModule.walletApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i654.ClientProof>(
       () => _i654.ClientProof(gh<_i327.ClientProofSource>()),
     );
@@ -177,6 +187,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1034.AppPreferencesViewModel>(
       () => _i1034.AppPreferencesViewModel(gh<_i676.AppPreferencesStore>()),
+    );
+    gh.lazySingleton<_i765.WalletRepository>(
+      () => _i110.WalletRepositoryImpl(
+        gh<_i377.WalletApi>(),
+        gh<_i1042.TokenStore>(),
+        gh<_i309.SessionRenewer>(),
+      ),
     );
     gh.lazySingleton<_i431.CredentialRepository>(
       () => _i220.CredentialRepositoryImpl(
@@ -199,6 +216,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i654.ClientProof>(),
         gh<_i841.HolderVault>(),
       ),
+      dispose: (i) => i.dispose(),
     );
     gh.factory<_i944.CredentialViewModel>(
       () => _i944.CredentialViewModel(
@@ -258,6 +276,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i822.SessionRepository>(),
       ),
     );
+    gh.factory<_i543.TwoFactorSettingsViewModel>(
+      () => _i543.TwoFactorSettingsViewModel(
+        gh<_i822.SessionRepository>(),
+        gh<_i662.AppRouterState>(),
+      ),
+    );
     gh.lazySingleton<_i199.ConnectionRepository>(
       () => _i442.ConnectionRepositoryImpl(
         gh<_i224.ChannelClient>(),
@@ -274,6 +298,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i70.OrderRepository>(),
         gh<_i567.DutyRepository>(),
         gh<_i822.SessionRepository>(),
+        gh<_i765.WalletRepository>(),
       ),
     );
     gh.lazySingleton<_i754.AppRootViewModel>(

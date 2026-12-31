@@ -60,6 +60,27 @@ abstract class DriverApi {
   @GET('${AppConfig.authPath}/me')
   Future<dynamic> authMe(@Header('Authorization') String authorization);
 
+  @POST('${AppConfig.authPath}/2fa/setup/{id}')
+  Future<dynamic> setupTwoFactor(
+    @Header('Authorization') String authorization,
+    @Path('id') int userId,
+    @Body() TwoFactorSetupRequest body,
+  );
+
+  @POST('${AppConfig.authPath}/2fa/enable/{id}')
+  Future<dynamic> enableTwoFactor(
+    @Header('Authorization') String authorization,
+    @Path('id') int userId,
+    @Body() TwoFactorEnableRequest body,
+  );
+
+  @POST('${AppConfig.authPath}/2fa/disable/{id}')
+  Future<dynamic> disableTwoFactor(
+    @Header('Authorization') String authorization,
+    @Path('id') int userId,
+    @Body() TwoFactorDisableRequest body,
+  );
+
   @GET('${AppConfig.matchingPath}/driver/me')
   Future<dynamic> me(@Header('Authorization') String authorization);
 

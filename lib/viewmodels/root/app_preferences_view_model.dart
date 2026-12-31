@@ -22,6 +22,8 @@ class AppPreferencesViewModel extends ChangeNotifier with SafeNotifyMixin {
 
   AppLocalePreference get locale => _preferences.locale;
 
+  bool get hideWalletBalance => _preferences.hideWalletBalance;
+
   Future<void> _load() async {
     final AppPreferences loaded = await _store.read();
     if (isDisposed || loaded == _preferences) {
@@ -58,5 +60,19 @@ class AppPreferencesViewModel extends ChangeNotifier with SafeNotifyMixin {
         ? AppLocalePreference.en
         : AppLocalePreference.id;
     await setLocale(next);
+  }
+
+  Future<void> setHideWalletBalance({required bool hide}) async {
+    if (_preferences.hideWalletBalance == hide) {
+      return;
+    }
+
+    _preferences = _preferences.copyWith(hideWalletBalance: hide);
+    safeNotifyListeners();
+    await _store.save(_preferences);
+  }
+
+  Future<void> toggleWalletBalanceVisibility() {
+    return setHideWalletBalance(hide: !_preferences.hideWalletBalance);
   }
 }

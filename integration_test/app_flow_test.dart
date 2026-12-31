@@ -12,6 +12,7 @@ import 'package:kinetix_courier/repositories/tracking/connection_repository.dart
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
 import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
@@ -45,8 +46,14 @@ class FakeSession implements SessionRepository {
   DriverSession? stored;
   bool pendingApproval = false;
   bool secondFactor = false;
+  bool twoFactorEnabled = false;
   final List<Failure> loginRefusals = <Failure>[];
   int codesTried = 0;
+  final StreamController<bool> _twoFactorChanges =
+      new StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get twoFactorEnabledChanges => _twoFactorChanges.stream;
 
   @override
   Future<DriverSession?> currentSession() async => stored;
@@ -57,15 +64,56 @@ class FakeSession implements SessionRepository {
       : const Ok<DriverProfile>(_approved);
 
   @override
-  Future<Result<CurrentUser>> currentUser() async => const Ok<CurrentUser>(
-    CurrentUser(
+  Future<Result<CurrentUser>> currentUser() async => new Ok<CurrentUser>(
+    new CurrentUser(
       principalId: _courierPrincipalId,
       userId: 1,
       email: 'driver@kinetix.test',
       role: 'driver',
-      isTwoFactorEnabled: false,
+      isTwoFactorEnabled: twoFactorEnabled,
     ),
   );
+
+  @override
+  Future<Result<TwoFactorSetup>> setupTwoFactor({
+    required int userId,
+    required String password,
+  }) async {
+    return const Ok<TwoFactorSetup>(
+      TwoFactorSetup(
+        secret: 'JBSWY3DPEHPK3PXP',
+        qrCodeUrl:
+            'otpauth://totp/Kinetix:driver@kinetix.test?secret=JBSWY3DPEHPK3PXP',
+      ),
+    );
+  }
+
+  @override
+  Future<Result<Unit>> enableTwoFactor({
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    twoFactorEnabled = true;
+    _twoFactorChanges.add(true);
+
+    return const Ok<Unit>(Unit.unit);
+  }
+
+  @override
+  Future<Result<Unit>> disableTwoFactor({
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    twoFactorEnabled = false;
+    _twoFactorChanges.add(false);
+
+    return const Ok<Unit>(Unit.unit);
+  }
+
+  @override
+  Future<void> dispose() => _twoFactorChanges.close();
 
   @override
   Future<Result<LoginOutcome>> login({
@@ -244,6 +292,9 @@ class FakeOrders implements OrderRepository {
   );
 
   @override
+  Uint8List? cachedPodPhotoBytes(OrderId orderId) => null;
+
+  @override
   Future<Result<Unit>> delivered(
     OrderId orderId, {
     required String podPhotoUrl,
@@ -331,6 +382,20 @@ class FakeDuty implements DutyRepository {
   }
 }
 
+class FakeWallet implements WalletRepository {
+  DriverWallet current = const DriverWallet(
+    id: 11,
+    ownerPrincipalId: _courierPrincipalId,
+    exists: true,
+    availableMinor: 24500000,
+    pendingMinor: 3000000,
+    currency: 'IDR',
+  );
+
+  @override
+  Future<Result<DriverWallet>> balance() async => new Ok<DriverWallet>(current);
+}
+
 Order _order(OrderStatus status) => new Order(
   id: const OrderId(5),
   status: status,
@@ -347,6 +412,7 @@ void main() {
   late FakeConnection connection;
   late FakeOrders orders;
   late FakeDuty duty;
+  late FakeWallet wallet;
   late FakePreferencesStore preferencesStore;
 
   setUp(() async {
@@ -356,18 +422,21 @@ void main() {
     connection = new FakeConnection();
     orders = new FakeOrders();
     duty = new FakeDuty();
+    wallet = new FakeWallet();
     preferencesStore = new FakePreferencesStore();
     getIt
       ..registerLazySingleton<SessionRepository>(() => session)
       ..registerLazySingleton<ConnectionRepository>(() => connection)
       ..registerLazySingleton<OrderRepository>(() => orders)
       ..registerLazySingleton<DutyRepository>(() => duty)
+      ..registerLazySingleton<WalletRepository>(() => wallet)
       ..registerLazySingleton<AppPreferencesStore>(() => preferencesStore);
   });
 
   tearDown(() async {
     await getIt.reset();
     await connection.dispose();
+    await session.dispose();
     await orders.dispose();
     await duty.dispose();
   });
@@ -423,7 +492,9 @@ void main() {
       await tester.tap(find.text('Add Signature'));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(Signature), const Offset(120, 40));
-      await tester.tap(find.text('Save'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('signature-save-button')),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Signed'), findsOneWidget);
       expect(orders.keptSignature, startsWith('data:image/png;base64,'));

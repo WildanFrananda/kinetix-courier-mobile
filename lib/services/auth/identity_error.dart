@@ -17,11 +17,15 @@ abstract final class IdentityError {
   static const String clientRequired = 'CLIENT_REQUIRED';
   static const String upgradeRequired = 'UPGRADE_REQUIRED';
   static const String signInDelayed = 'SIGN_IN_DELAYED';
+  static const String wrongPasswordError = 'WRONG_PASSWORD';
+  static const String passwordRequiredError = 'PASSWORD_REQUIRED';
   static const String wrongCodeError = 'WRONG_CODE';
   static const String challengeSpentError = 'CHALLENGE_SPENT';
   static const String challengeExhaustedError = 'CHALLENGE_EXHAUSTED';
   static const String challengeInvalidError = 'CHALLENGE_INVALID';
   static const String wrongCodeMessage = 'That code is not valid';
+  static const String codeReusedMessage =
+      'That code has already been used; wait for the next one';
   static const String exhaustedChallengeMessage =
       'This challenge allows no more attempts; sign in again';
 
@@ -226,6 +230,56 @@ abstract final class IdentityError {
     final String? code = codeOf(response);
 
     return code == challengeSpentError || code == challengeInvalidError;
+  }
+
+  static bool wrongPassword(Response<dynamic>? response) {
+    return response?.statusCode == HttpStatus.unauthorized &&
+        codeOf(response) == wrongPasswordError;
+  }
+
+  static bool unprocessableWrongCode(Response<dynamic>? response) {
+    if (response?.statusCode != HttpStatus.unprocessableEntity) {
+      return false;
+    }
+
+    final String? code = codeOf(response);
+    if (code == wrongCodeError) {
+      return true;
+    }
+
+    final String? message = _messageOf(response);
+
+    return message == wrongCodeMessage;
+  }
+
+  static bool unprocessableCodeReused(Response<dynamic>? response) {
+    if (response?.statusCode != HttpStatus.unprocessableEntity) {
+      return false;
+    }
+
+    final String? message = _messageOf(response)?.toLowerCase();
+
+    return message != null && message.contains('already been used');
+  }
+
+  static bool alreadyTwoFactorEnabled(Response<dynamic>? response) {
+    if (response?.statusCode != HttpStatus.conflict) {
+      return false;
+    }
+
+    final String? message = _messageOf(response)?.toLowerCase();
+
+    return message != null && message.contains('already enabled');
+  }
+
+  static bool twoFactorNotEnabled(Response<dynamic>? response) {
+    if (response?.statusCode != HttpStatus.conflict) {
+      return false;
+    }
+
+    final String? message = _messageOf(response)?.toLowerCase();
+
+    return message != null && message.contains('not enabled');
   }
 
   static String? _messageOf(Response<dynamic>? response) {

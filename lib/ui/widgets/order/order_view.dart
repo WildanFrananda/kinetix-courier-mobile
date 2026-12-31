@@ -188,6 +188,7 @@ class _OrderView extends StatelessWidget {
                               showKinetixPhotoPreviewDialog(
                                 context,
                                 photoUrl: showing.podPhotoUrl!,
+                                localPhotoBytes: showing.localPodPhotoBytes,
                                 title: l10n.orderPodPreviewPhotoTitle,
                                 unavailableMessage:
                                     l10n.orderPodPhotoPreviewUnavailable,

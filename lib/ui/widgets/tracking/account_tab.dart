@@ -57,6 +57,7 @@ class _AccountTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            const _WalletBalanceSection(),
             if (error != null) ...<Widget>[
               StatusBanner(
                 message: FailureMessageMapper.resolve(l10n, error),
@@ -73,9 +74,20 @@ class _AccountTab extends StatelessWidget {
               const SizedBox(height: 14),
             ],
             if (loading && user == null && profile == null) ...<Widget>[
-              const KinetixCardSkeleton(lines: 2),
-              const SizedBox(height: 12),
-              const KinetixCardSkeleton(lines: 2),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                excludeSemantics: true,
+                label: l10n.accountLoadingSemantics,
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    KinetixCardSkeleton(lines: 2),
+                    SizedBox(height: 12),
+                    KinetixCardSkeleton(lines: 2),
+                  ],
+                ),
+              ),
             ] else ...<Widget>[
               if (user != null) ...<Widget>[
                 Card(
@@ -95,7 +107,9 @@ class _AccountTab extends StatelessWidget {
                         KinetixCopyableDetailRow(
                           label: l10n.accountFieldEmail,
                           value: user.email,
-                          copyTooltip: l10n.orderCopyTooltip,
+                          copyTooltip: l10n.copyFieldTooltip(
+                            l10n.accountFieldEmail,
+                          ),
                           copiedMessage: l10n.orderCopiedToast,
                           emphasizeValue: true,
                         ),
@@ -158,6 +172,24 @@ class _AccountTab extends StatelessWidget {
                                       ),
                                     ],
                                   ),
+                          ),
+                        ),
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              key: const ValueKey<String>(
+                                'account-manage-two-factor-button',
+                              ),
+                              onPressed: vm.openTwoFactorSettings,
+                              icon: const Icon(
+                                Icons.security_outlined,
+                                size: 18,
+                              ),
+                              label: Text(l10n.accountManageTwoFactorButton),
+                            ),
                           ),
                         ),
                       ],
@@ -271,7 +303,8 @@ class _AccountTab extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      if (scale >= 1.4)
+                      if (scale >= 1.25 ||
+                          MediaQuery.sizeOf(context).width < 360)
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -334,7 +367,8 @@ class _AccountTab extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      if (scale >= 1.4)
+                      if (scale >= 1.25 ||
+                          MediaQuery.sizeOf(context).width < 360)
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,

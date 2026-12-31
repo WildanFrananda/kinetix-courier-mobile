@@ -222,6 +222,16 @@ void main() {
             ),
             kinetixLoadersPreview,
           ),
+          (
+            const KinetixComponentPreview(
+              name: 'Courier Wallet Balance Card',
+              group: 'Courier Operations',
+              size: Size(412, 340),
+              includeIndonesian: true,
+              includeHighContrast: true,
+            ),
+            kinetixWalletBalanceCardPreview,
+          ),
         ];
 
     for (final (KinetixComponentPreview meta, Widget Function() builder)

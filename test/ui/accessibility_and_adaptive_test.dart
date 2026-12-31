@@ -479,14 +479,16 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Type recipient name instead'));
+      await tester.tap(find.text('Type name'));
       await tester.pumpAndSettle();
 
       await tester.enterText(
         find.byKey(const ValueKey<String>('typed-signature-input')),
         'Siti Rahma',
       );
-      await tester.tap(find.text('Save'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('signature-save-button')),
+      );
       await tester.runAsync<void>(() async {
         await Future<void>.delayed(const Duration(milliseconds: 200));
       });

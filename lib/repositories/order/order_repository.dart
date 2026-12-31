@@ -14,6 +14,7 @@ abstract interface class OrderRepository {
   Future<Result<Unit>> pickup(OrderId orderId);
   Future<Result<String?>> capturePodPhoto(OrderId orderId);
   Future<Result<String>> attachPodPhoto(OrderId orderId, String localPath);
+  Uint8List? cachedPodPhotoBytes(OrderId orderId);
   Future<Result<String>> attachPodSignature(
     OrderId orderId,
     Uint8List pngBytes,
