@@ -294,6 +294,7 @@ class _OrderView extends StatelessWidget {
             ),
           ),
         ],
+        _OrderContactSection(vm: vm, showing: showing),
         const SizedBox(height: 16),
         detailsCard,
         if (showing.error != null)

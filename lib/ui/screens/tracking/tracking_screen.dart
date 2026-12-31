@@ -17,6 +17,7 @@ import 'package:kinetix_courier/models/wallet/driver_wallet.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
+import 'package:kinetix_courier/ui/widgets/chat/chat_inbox_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_confirm_dialog.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_copyable_detail_row.dart';
@@ -29,6 +30,7 @@ import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_wallet_balance_card.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_inbox_view_model.dart';
 import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +38,7 @@ import 'package:provider/provider.dart';
 part '../../widgets/tracking/account_tab.dart';
 part '../../widgets/tracking/active_order_card.dart';
 part '../../widgets/tracking/active_orders_section.dart';
+part '../../widgets/tracking/chat_nav_icon.dart';
 part '../../widgets/tracking/connection_status_card.dart';
 part '../../widgets/tracking/dispatch_history_row.dart';
 part '../../widgets/tracking/duty_control_card.dart';
@@ -63,7 +66,7 @@ class TrackingScreen extends StatefulWidget {
 class _TrackingScreenState extends State<TrackingScreen> {
   int _tabIndex = 0;
 
-  void _selectTab(int index, TrackingViewModel vm) {
+  void _selectTab(int index, TrackingViewModel vm, ChatInboxViewModel? chatVm) {
     if (_tabIndex == index) {
       return;
     }
@@ -72,7 +75,9 @@ class _TrackingScreenState extends State<TrackingScreen> {
       _tabIndex = index;
     });
 
-    if (index == 2) {
+    if (index == 1 && chatVm != null) {
+      unawaited(chatVm.ensureLoaded());
+    } else if (index == 3) {
       unawaited(vm.loadAccountProfile());
     }
   }
@@ -106,6 +111,15 @@ class _TrackingScreenState extends State<TrackingScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
+    final ChatInboxViewModel? chatVm = Provider.of<ChatInboxViewModel?>(
+      context,
+      listen: false,
+    );
+    final int unreadChatCount = chatVm == null
+        ? 0
+        : context.select<ChatInboxViewModel, int>(
+            (ChatInboxViewModel model) => model.unreadCount,
+          );
     final (_TrackingPhase phase, int activeCount) = context
         .select<TrackingViewModel, (_TrackingPhase, int)>(
           (TrackingViewModel model) => switch (model.state) {
@@ -120,9 +134,16 @@ class _TrackingScreenState extends State<TrackingScreen> {
 
     final bool useRail =
         MediaQuery.sizeOf(context).width >= LayoutBreakpoints.compact;
+    final double textScale = MediaQuery.textScalerOf(context).scale(1);
+    final double navBarHeight = textScale >= 1.8
+        ? 104
+        : textScale >= 1.4
+        ? 92
+        : 80;
     final String screenTitle = switch (_tabIndex) {
-      1 => l10n.navHistory,
-      2 => l10n.accountTitle,
+      1 => l10n.chatInboxTitle,
+      2 => l10n.navHistory,
+      3 => l10n.accountTitle,
       _ => l10n.trackingTitle,
     };
 
@@ -130,7 +151,8 @@ class _TrackingScreenState extends State<TrackingScreen> {
       index: _tabIndex,
       sizing: StackFit.expand,
       children: <Widget>[
-        _OnlineView(onViewAllHistory: () => _selectTab(1, vm)),
+        _OnlineView(onViewAllHistory: () => _selectTab(2, vm, chatVm)),
+        chatVm != null ? const ChatInboxBody() : const SizedBox.shrink(),
         const _HistoryTab(),
         _AccountTab(
           onRequestSignOut: () =>
@@ -179,36 +201,68 @@ class _TrackingScreenState extends State<TrackingScreen> {
         useRail
             ? Row(
                 children: <Widget>[
-                  NavigationRail(
-                    selectedIndex: _tabIndex,
-                    labelType: NavigationRailLabelType.all,
-                    onDestinationSelected: (int i) => _selectTab(i, vm),
-                    destinations: <NavigationRailDestination>[
-                      NavigationRailDestination(
-                        icon: _DutyNavIcon(
-                          activeCount: activeCount,
-                          selected: false,
-                        ),
-                        selectedIcon: _DutyNavIcon(
-                          activeCount: activeCount,
-                          selected: true,
-                        ),
-                        label: Text(l10n.navDuty),
-                      ),
-                      NavigationRailDestination(
-                        icon: const Icon(Icons.receipt_long_outlined),
-                        selectedIcon: const Icon(Icons.receipt_long),
-                        label: Text(l10n.navHistory),
-                      ),
-                      NavigationRailDestination(
-                        icon: const Icon(Icons.person_outline),
-                        selectedIcon: const Icon(Icons.person),
-                        label: Text(l10n.navAccount),
-                      ),
-                    ],
+                  FocusTraversalGroup(
+                    child: LayoutBuilder(
+                      builder:
+                          (BuildContext context, BoxConstraints constraints) {
+                            return SingleChildScrollView(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: IntrinsicHeight(
+                                  child: NavigationRail(
+                                    selectedIndex: _tabIndex,
+                                    labelType: NavigationRailLabelType.all,
+                                    onDestinationSelected: (int i) =>
+                                        _selectTab(i, vm, chatVm),
+                                    destinations: <NavigationRailDestination>[
+                                      NavigationRailDestination(
+                                        icon: _DutyNavIcon(
+                                          activeCount: activeCount,
+                                          selected: false,
+                                        ),
+                                        selectedIcon: _DutyNavIcon(
+                                          activeCount: activeCount,
+                                          selected: true,
+                                        ),
+                                        label: Text(l10n.navDuty),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: _ChatNavIcon(
+                                          unreadCount: unreadChatCount,
+                                          selected: false,
+                                        ),
+                                        selectedIcon: _ChatNavIcon(
+                                          unreadCount: unreadChatCount,
+                                          selected: true,
+                                        ),
+                                        label: Text(l10n.navChats),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: const Icon(
+                                          Icons.receipt_long_outlined,
+                                        ),
+                                        selectedIcon: const Icon(
+                                          Icons.receipt_long,
+                                        ),
+                                        label: Text(l10n.navHistory),
+                                      ),
+                                      NavigationRailDestination(
+                                        icon: const Icon(Icons.person_outline),
+                                        selectedIcon: const Icon(Icons.person),
+                                        label: Text(l10n.navAccount),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                    ),
                   ),
                   const VerticalDivider(width: 1),
-                  Expanded(child: onlineContent),
+                  Expanded(child: FocusTraversalGroup(child: onlineContent)),
                 ],
               )
             : onlineContent,
@@ -246,11 +300,9 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 ),
               ),
               child: NavigationBar(
-                height: MediaQuery.textScalerOf(context).scale(1) >= 1.4
-                    ? 96
-                    : 80,
+                height: navBarHeight,
                 selectedIndex: _tabIndex,
-                onDestinationSelected: (int i) => _selectTab(i, vm),
+                onDestinationSelected: (int i) => _selectTab(i, vm, chatVm),
                 destinations: <NavigationDestination>[
                   NavigationDestination(
                     icon: _DutyNavIcon(
@@ -262,6 +314,17 @@ class _TrackingScreenState extends State<TrackingScreen> {
                       selected: true,
                     ),
                     label: l10n.navDuty,
+                  ),
+                  NavigationDestination(
+                    icon: _ChatNavIcon(
+                      unreadCount: unreadChatCount,
+                      selected: false,
+                    ),
+                    selectedIcon: _ChatNavIcon(
+                      unreadCount: unreadChatCount,
+                      selected: true,
+                    ),
+                    label: l10n.navChats,
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.receipt_long_outlined),

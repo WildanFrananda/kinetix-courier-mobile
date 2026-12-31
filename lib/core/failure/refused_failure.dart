@@ -16,6 +16,11 @@ enum RefusedReason {
   notificationDeviceRejected,
   notificationVerificationFailed,
   notificationRateLimited,
+  chatConversationNotFound,
+  chatUnknownPrincipal,
+  chatConversationWithSelf,
+  chatRateLimited,
+  chatCommandRefused,
   generic,
 }
 

@@ -13,6 +13,10 @@ enum ValidationReason {
   capacityOutOfRange,
   passwordTooShort,
   passwordTooLongBytes,
+  chatMessageEmpty,
+  chatMessageTooLong,
+  chatMessageInvalidChars,
+  chatConversationInvalid,
 }
 
 @immutable

@@ -17,6 +17,9 @@ abstract final class DevEnv {
   static final String wsBase = _DevEnv.wsBase;
 
   @EnviedField()
+  static final String mqttBase = _DevEnv.mqttBase;
+
+  @EnviedField()
   static final String appCheckProvider = _DevEnv.appCheckProvider;
 
   @EnviedField()

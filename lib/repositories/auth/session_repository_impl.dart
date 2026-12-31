@@ -8,6 +8,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart';
 import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_unavailable_exception.dart';
@@ -30,6 +31,7 @@ class SessionRepositoryImpl implements SessionRepository {
     this._proof,
     this._holderVault,
     this._push,
+    this._chat,
   );
 
   static const Duration _logoutTimeout = Duration(seconds: 5);
@@ -41,6 +43,7 @@ class SessionRepositoryImpl implements SessionRepository {
   final ClientProof _proof;
   final HolderVault _holderVault;
   final PushNotificationRepository _push;
+  final ChatRepository _chat;
   final StreamController<bool> _twoFactorChanges =
       new StreamController<bool>.broadcast();
 
@@ -578,6 +581,7 @@ class SessionRepositoryImpl implements SessionRepository {
   Future<void> logout() async {
     final DriverSession? stored = await _store.read();
 
+    await _chat.disconnectRealtime();
     if (stored != null) {
       await _push.forgetCurrentDevice(stored);
       await _revoke(stored);

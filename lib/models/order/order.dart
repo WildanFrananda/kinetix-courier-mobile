@@ -21,6 +21,8 @@ abstract class Order with _$Order {
     String? pickupAddress,
     String? dropoffAddress,
     String? merchantStoreName,
+    String? merchantPrincipalId,
+    String? customerPrincipalId,
     String? recipientName,
     String? shippingServiceTier,
     int? shippingFeeMinor,

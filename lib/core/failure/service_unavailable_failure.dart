@@ -9,6 +9,7 @@ enum ServiceUnavailableReason {
   dispatches,
   wallet,
   notifications,
+  chat,
   noProof,
   proofUnverifiable,
 }

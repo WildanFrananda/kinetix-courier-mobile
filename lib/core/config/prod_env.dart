@@ -17,6 +17,9 @@ abstract final class ProdEnv {
   static final String wsBase = _ProdEnv.wsBase;
 
   @EnviedField()
+  static final String mqttBase = _ProdEnv.mqttBase;
+
+  @EnviedField()
   static final String appCheckProvider = _ProdEnv.appCheckProvider;
 
   @EnviedField()

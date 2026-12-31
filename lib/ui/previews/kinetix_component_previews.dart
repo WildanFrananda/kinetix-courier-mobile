@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:kinetix_courier/models/chat/chat_outgoing_status.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/previews/kinetix_preview_annotations.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_bottom_action_bar.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_chat_bubble.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_conversation_tile.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_copyable_detail_row.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
@@ -518,6 +521,91 @@ Widget kinetixNotificationBannerPreview() => Builder(
       dismissTooltip: l10n.notificationPromptDismissTooltip,
       onAction: _noop,
       onDismiss: _noop,
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Chat Bubbles',
+  group: 'Messaging',
+  size: Size(412, 320),
+  includeIndonesian: true,
+  includeHighContrast: true,
+)
+Widget kinetixChatBubblesPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const KinetixChatBubble(
+          body: 'Package is sealed at the north loading dock.',
+          timestampLabel: '14:21',
+          isFromCourier: false,
+        ),
+        const SizedBox(height: 10),
+        KinetixChatBubble(
+          body: 'On my way now, arriving in 3 minutes.',
+          timestampLabel: '14:22',
+          isFromCourier: true,
+          outgoingStatus: ChatOutgoingStatus.sent,
+          statusLabel: l10n.chatMessageStatusRead,
+          isReadByCounterpart: true,
+        ),
+        const SizedBox(height: 10),
+        KinetixChatBubble(
+          body: 'Waiting by the lobby gate.',
+          timestampLabel: '14:24',
+          isFromCourier: true,
+          outgoingStatus: ChatOutgoingStatus.failed,
+          statusLabel: l10n.chatMessageStatusFailed,
+          retryTapHint: l10n.chatMessageRetryTapHint,
+          onRetry: _noop,
+        ),
+      ],
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Conversation Tiles',
+  group: 'Messaging',
+  size: Size(412, 260),
+  includeIndonesian: true,
+  includeHighContrast: true,
+)
+Widget kinetixConversationTilesPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Card(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          KinetixConversationTile(
+            counterpartLabel: 'Kinetix Flagship Store',
+            previewText: 'Order is packed and ready at counter 2.',
+            timestampLabel: '14:22',
+            presenceLabel: l10n.chatPresenceOnline,
+            counterpartOnline: true,
+            unreadCount: 2,
+            orderTag: l10n.chatOrderTag('ORD-2026-0891'),
+            onTap: _noop,
+          ),
+          const Divider(height: 1),
+          KinetixConversationTile(
+            counterpartLabel: 'Siti Rahma',
+            previewText: l10n.chatNoMessagesYetPreview,
+            timestampLabel: '13:05',
+            presenceLabel: l10n.chatPresenceOffline,
+            counterpartOnline: false,
+            unreadCount: 0,
+            orderTag: l10n.chatOrderTag('ORD-2026-0884'),
+            onTap: _noop,
+          ),
+        ],
+      ),
     );
   },
 );

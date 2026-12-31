@@ -22,6 +22,7 @@ Future<void> main() async {
       final List<String> problems = AppConfigCheck.problems(
         httpBase: AppConfig.httpBase,
         wsBase: AppConfig.wsBase,
+        mqttBase: AppConfig.mqttBase,
         firebase: AppConfig.firebaseDefines,
         appCheckProvider: AppConfig.appCheckProvider,
         releaseBuild: kReleaseMode,

@@ -13,6 +13,7 @@ class OrderShowing extends OrderUiState {
     this.order, {
     this.submitting = false,
     this.photoUploading = false,
+    this.openingChat = false,
     this.podPhotoUrl,
     this.localPodPhotoBytes,
     this.podSignature,
@@ -22,6 +23,7 @@ class OrderShowing extends OrderUiState {
   final Order order;
   final bool submitting;
   final bool photoUploading;
+  final bool openingChat;
   final String? podPhotoUrl;
   final Uint8List? localPodPhotoBytes;
   final String? podSignature;
@@ -40,6 +42,7 @@ class OrderShowing extends OrderUiState {
             other.order == order &&
             other.submitting == submitting &&
             other.photoUploading == photoUploading &&
+            other.openingChat == openingChat &&
             other.podPhotoUrl == podPhotoUrl &&
             listEquals(other.localPodPhotoBytes, localPodPhotoBytes) &&
             other.podSignature == podSignature &&
@@ -51,6 +54,7 @@ class OrderShowing extends OrderUiState {
     order,
     submitting,
     photoUploading,
+    openingChat,
     podPhotoUrl,
     localPodPhotoBytes == null ? null : Object.hashAll(localPodPhotoBytes!),
     podSignature,

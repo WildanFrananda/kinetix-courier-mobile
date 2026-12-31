@@ -1586,4 +1586,209 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get notificationSignOutFooter =>
       'Keluar akun otomatis melepas tautan perangkat ini agar kurir lain tidak menerima notifikasi Anda.';
+
+  @override
+  String get navChats => 'Pesan';
+
+  @override
+  String get chatInboxTitle => 'Pesan';
+
+  @override
+  String get chatInboxConversationsHeading => 'Percakapan aktif';
+
+  @override
+  String get chatInboxRefreshTooltip => 'Muat ulang percakapan';
+
+  @override
+  String get chatInboxEmptyTitle => 'Belum ada percakapan';
+
+  @override
+  String get chatInboxEmptyBody =>
+      'Mulai obrolan dengan toko atau pembeli dari pesanan aktif untuk koordinasi penjemputan dan pengantaran.';
+
+  @override
+  String get chatInboxRetryAction => 'Coba lagi';
+
+  @override
+  String get chatInboxLoadingSemantics => 'Memuat daftar percakapan';
+
+  @override
+  String chatInboxConversationSemantics(
+    String counterpart,
+    String status,
+    String unreadSummary,
+    String preview,
+  ) {
+    return '$counterpart, $status, $unreadSummary, $preview';
+  }
+
+  @override
+  String chatConnectionStatusSemantics(String status) {
+    return 'Koneksi pesan: $status';
+  }
+
+  @override
+  String get chatSenderYou => 'Anda';
+
+  @override
+  String get chatMessageRetryTapHint => 'coba kirim ulang pesan';
+
+  @override
+  String chatNewMessageAnnouncement(String sender, String body) {
+    return 'Pesan baru dari $sender: $body';
+  }
+
+  @override
+  String chatUnreadCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pesan belum dibaca',
+      one: '1 pesan belum dibaca',
+      zero: 'Tidak ada pesan belum dibaca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatNoMessagesYetPreview =>
+      'Buka percakapan untuk mulai mengobrol';
+
+  @override
+  String chatOrderTag(String orderNumber) {
+    return 'Pesanan $orderNumber';
+  }
+
+  @override
+  String get chatCounterpartDefaultMerchant => 'Toko';
+
+  @override
+  String get chatCounterpartDefaultBuyer => 'Pembeli';
+
+  @override
+  String chatCounterpartFallback(String shortId) {
+    return 'Kontak $shortId';
+  }
+
+  @override
+  String get chatStatusLive => 'Aktif';
+
+  @override
+  String get chatStatusConnecting => 'Menghubungkan';
+
+  @override
+  String get chatStatusReconnecting => 'Menghubungkan ulang';
+
+  @override
+  String get chatStatusOffline => 'Luring';
+
+  @override
+  String get chatPresenceOnline => 'Daring';
+
+  @override
+  String get chatPresenceOffline => 'Luring';
+
+  @override
+  String get chatThreadEmptyTitle => 'Belum ada pesan di percakapan ini';
+
+  @override
+  String get chatThreadEmptyBody =>
+      'Kirim catatan singkat mengenai estimasi tiba, akses gerbang, atau instruksi pengantaran.';
+
+  @override
+  String get chatThreadLoadingSemantics => 'Memuat pesan';
+
+  @override
+  String get chatLoadEarlierAction => 'Muat pesan sebelumnya';
+
+  @override
+  String get chatLoadingEarlierSemantics => 'Memuat pesan sebelumnya';
+
+  @override
+  String get chatComposerHint => 'Tulis pesan…';
+
+  @override
+  String get chatComposerSemantics => 'Kolom tulis pesan';
+
+  @override
+  String get chatSendTooltip => 'Kirim pesan';
+
+  @override
+  String get chatMessageStatusSending => 'Mengirim';
+
+  @override
+  String get chatMessageStatusSent => 'Terkirim';
+
+  @override
+  String get chatMessageStatusRead => 'Dibaca';
+
+  @override
+  String get chatMessageStatusFailed => 'Gagal kirim · Ketuk untuk ulangi';
+
+  @override
+  String get chatMessageRetrySemantics =>
+      'Pesan gagal dikirim. Ketuk untuk mencoba lagi.';
+
+  @override
+  String get chatConnectionNoticeReconnecting =>
+      'Menghubungkan ulang ke server pesan. Pesan akan dilanjutkan otomatis.';
+
+  @override
+  String get chatConnectionNoticeOffline =>
+      'Koneksi pesan sedang luring. Pesan tidak dapat dikirim saat ini.';
+
+  @override
+  String get orderContactHeading => 'Pesan pesanan';
+
+  @override
+  String get orderChatMerchantButton => 'Chat toko';
+
+  @override
+  String get orderChatBuyerButton => 'Chat pembeli';
+
+  @override
+  String get orderOpeningChatSemantics => 'Membuka percakapan';
+
+  @override
+  String get errorRefusedChatConversationNotFound =>
+      'Percakapan tidak ditemukan atau tidak lagi dapat diakses.';
+
+  @override
+  String get errorRefusedChatUnknownPrincipal =>
+      'Akun penerima tidak ditemukan.';
+
+  @override
+  String get errorRefusedChatConversationWithSelf =>
+      'Anda tidak dapat memulai percakapan dengan akun sendiri.';
+
+  @override
+  String get errorRefusedChatRateLimited =>
+      'Pengiriman pesan terlalu cepat. Tunggu sebentar lalu coba lagi.';
+
+  @override
+  String get errorRefusedChatCommandRefused =>
+      'Server pesan tidak dapat memproses tindakan ini. Coba lagi.';
+
+  @override
+  String get errorServiceUnavailableChat =>
+      'Layanan pesan sedang tidak tersedia. Coba lagi beberapa saat lagi.';
+
+  @override
+  String get errorUnreadableChat =>
+      'Menerima respons yang tidak dikenal dari layanan pesan.';
+
+  @override
+  String get errorValidationChatMessageEmpty => 'Tulis pesan sebelum mengirim.';
+
+  @override
+  String get errorValidationChatMessageTooLong =>
+      'Pesan melebihi batas 4.000 byte.';
+
+  @override
+  String get errorValidationChatMessageInvalidChars =>
+      'Pesan mengandung karakter kontrol yang tidak didukung.';
+
+  @override
+  String get errorValidationChatConversationInvalid =>
+      'Detail percakapan tidak valid. Muat ulang lalu coba lagi.';
 }

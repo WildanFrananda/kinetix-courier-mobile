@@ -11,6 +11,16 @@ sealed class PushNotificationTap {
       return new CallWakeupNotificationTap(wakeup: wakeup);
     }
 
+    final String? conversationId = data['conversation_id']?.trim();
+    if (conversationId != null && conversationId.isNotEmpty) {
+      return new ChatNotificationTap(
+        conversationId: conversationId,
+        orderNumber: data['order_number']?.trim().isEmpty == true
+            ? null
+            : data['order_number']?.trim(),
+      );
+    }
+
     final int? orderId = int.tryParse(data['order_id']?.trim() ?? '');
     final String? orderNumber = data['order_number']?.trim();
     if (orderId != null || (orderNumber != null && orderNumber.isNotEmpty)) {
@@ -37,6 +47,14 @@ class CallWakeupNotificationTap extends PushNotificationTap {
   const CallWakeupNotificationTap({required this.wakeup});
 
   final IncomingCallWakeup wakeup;
+}
+
+@immutable
+class ChatNotificationTap extends PushNotificationTap {
+  const ChatNotificationTap({required this.conversationId, this.orderNumber});
+
+  final String conversationId;
+  final String? orderNumber;
 }
 
 @immutable

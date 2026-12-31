@@ -6,18 +6,21 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/services/device/maps_launcher.dart';
 import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
+import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/state/order/job_update.dart';
 import 'package:kinetix_courier/state/order/order_ui_state.dart';
 
 @injectable
 class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
-  OrderViewModel(this._router, this._orders, this._maps);
+  OrderViewModel(this._router, this._orders, this._maps, this._chat);
 
   final AppRouterState _router;
   final OrderRepository _orders;
   final MapsLauncher _maps;
+  final ChatRepository _chat;
 
   StreamSubscription<JobUpdate>? _jobSub;
   bool _bound = false;
@@ -367,6 +370,109 @@ class OrderViewModel extends ChangeNotifier with SafeNotifyMixin {
 
     if (o != null) {
       await _maps.openCoordinates(o.dropoff.latitude, o.dropoff.longitude);
+    }
+  }
+
+  Future<void> openMerchantChat({required String fallbackLabel}) async {
+    final Order? order = _currentOrder;
+    final String? principalId = order?.merchantPrincipalId?.trim();
+    if (order == null || principalId == null || principalId.isEmpty) {
+      return;
+    }
+
+    final String store = order.merchantStoreName?.trim() ?? '';
+    await _openChatWith(
+      counterpartPrincipalId: principalId,
+      counterpartLabel: store.isNotEmpty ? store : fallbackLabel,
+      orderNumber: order.orderNumber,
+    );
+  }
+
+  Future<void> openBuyerChat({required String fallbackLabel}) async {
+    final Order? order = _currentOrder;
+    final String? principalId = order?.customerPrincipalId?.trim();
+    if (order == null || principalId == null || principalId.isEmpty) {
+      return;
+    }
+
+    final String recipient = order.recipientName?.trim() ?? '';
+    await _openChatWith(
+      counterpartPrincipalId: principalId,
+      counterpartLabel: recipient.isNotEmpty ? recipient : fallbackLabel,
+      orderNumber: order.orderNumber,
+    );
+  }
+
+  Future<void> _openChatWith({
+    required String counterpartPrincipalId,
+    required String counterpartLabel,
+    String? orderNumber,
+  }) async {
+    final OrderShowing? showing = _showing;
+    if (showing == null || showing.openingChat || isDisposed) {
+      return;
+    }
+
+    _setState(
+      new OrderShowing(
+        showing.order,
+        submitting: showing.submitting,
+        photoUploading: showing.photoUploading,
+        openingChat: true,
+        podPhotoUrl: showing.podPhotoUrl,
+        localPodPhotoBytes: showing.localPodPhotoBytes,
+        podSignature: showing.podSignature,
+      ),
+    );
+
+    final Result<ChatConversation> result = await _chat.openConversation(
+      counterpartPrincipalId: counterpartPrincipalId,
+      orderNumber: orderNumber,
+    );
+    if (isDisposed) {
+      return;
+    }
+
+    final OrderShowing? after = _showing;
+    if (after == null) {
+      return;
+    }
+
+    switch (result) {
+      case Ok<ChatConversation>(value: final ChatConversation conversation):
+        _setState(
+          new OrderShowing(
+            after.order,
+            submitting: after.submitting,
+            photoUploading: after.photoUploading,
+            openingChat: false,
+            podPhotoUrl: after.podPhotoUrl,
+            localPodPhotoBytes: after.localPodPhotoBytes,
+            podSignature: after.podSignature,
+          ),
+        );
+        _router.push(
+          new ChatThreadRoute(
+            conversationId: conversation.id,
+            counterpartPrincipalId: conversation.counterpart,
+            counterpartLabel: counterpartLabel,
+            orderNumber: conversation.orderNumber ?? orderNumber,
+            counterpartOnline: conversation.counterpartOnline,
+          ),
+        );
+      case Err<ChatConversation>(:final Failure failure):
+        _setState(
+          new OrderShowing(
+            after.order,
+            submitting: after.submitting,
+            photoUploading: after.photoUploading,
+            openingChat: false,
+            podPhotoUrl: after.podPhotoUrl,
+            localPodPhotoBytes: after.localPodPhotoBytes,
+            podSignature: after.podSignature,
+            error: failure,
+          ),
+        );
     }
   }
 

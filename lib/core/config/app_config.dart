@@ -8,6 +8,9 @@ abstract final class AppConfig {
 
   static String get wsBase => kReleaseMode ? ProdEnv.wsBase : DevEnv.wsBase;
 
+  static String get mqttBase =>
+      kReleaseMode ? ProdEnv.mqttBase : DevEnv.mqttBase;
+
   static String get appCheckProvider =>
       kReleaseMode ? ProdEnv.appCheckProvider : DevEnv.appCheckProvider;
 
@@ -64,5 +67,11 @@ abstract final class AppConfig {
 
   static const String notificationsPath = '/api/v1/notifications';
 
+  static const String conversationsPath = '/api/v1/conversations';
+
   static const String driverSocketPath = '/ws/v1/events';
+
+  static const int communicationMqttPort = 8883;
+
+  static const String communicationTopicPrefix = 'kinetix/communication';
 }

@@ -242,6 +242,26 @@ void main() {
             ),
             kinetixNotificationBannerPreview,
           ),
+          (
+            const KinetixComponentPreview(
+              name: 'Chat Bubbles',
+              group: 'Messaging',
+              size: Size(412, 320),
+              includeIndonesian: true,
+              includeHighContrast: true,
+            ),
+            kinetixChatBubblesPreview,
+          ),
+          (
+            const KinetixComponentPreview(
+              name: 'Conversation Tiles',
+              group: 'Messaging',
+              size: Size(412, 260),
+              includeIndonesian: true,
+              includeHighContrast: true,
+            ),
+            kinetixConversationTilesPreview,
+          ),
         ];
 
     for (final (KinetixComponentPreview meta, Widget Function() builder)

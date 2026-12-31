@@ -7,6 +7,8 @@ import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/register_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/two_factor_settings_screen.dart';
+import 'package:kinetix_courier/ui/screens/chat/chat_inbox_screen.dart';
+import 'package:kinetix_courier/ui/screens/chat/chat_thread_screen.dart';
 import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
 import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
 import 'package:kinetix_courier/ui/screens/notification/notification_settings_screen.dart';
@@ -18,6 +20,8 @@ import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/two_factor_settings_view_model.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_inbox_view_model.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_thread_view_model.dart';
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:kinetix_courier/viewmodels/notification/notification_settings_view_model.dart';
@@ -63,7 +67,17 @@ class AppRouteMapper {
         ),
       TrackingRoute() => MaterialPage<void>(
         key: const ValueKey<String>('tracking'),
-        child: _inject<TrackingViewModel>(const TrackingScreen()),
+        child: MultiProvider(
+          providers: <ChangeNotifierProvider<ChangeNotifier>>[
+            ChangeNotifierProvider<TrackingViewModel>(
+              create: (_) => getIt<TrackingViewModel>(),
+            ),
+            ChangeNotifierProvider<ChatInboxViewModel>(
+              create: (_) => getIt<ChatInboxViewModel>(),
+            ),
+          ],
+          child: const TrackingScreen(),
+        ),
       ),
       CredentialRoute() => MaterialPage<void>(
         key: const ValueKey<String>('credential'),
@@ -90,6 +104,31 @@ class AppRouteMapper {
           const NotificationSettingsScreen(),
         ),
       ),
+      ChatInboxRoute() => MaterialPage<void>(
+        key: const ValueKey<String>('chat-inbox'),
+        child: _inject<ChatInboxViewModel>(const ChatInboxScreen()),
+      ),
+      ChatThreadRoute(
+        :final String conversationId,
+        :final String counterpartPrincipalId,
+        :final String counterpartLabel,
+        :final String? orderNumber,
+        :final bool counterpartOnline,
+      ) =>
+        MaterialPage<void>(
+          key: ValueKey<String>('chat-thread-$conversationId'),
+          child: ChangeNotifierProvider<ChatThreadViewModel>(
+            create: (_) => getIt<ChatThreadViewModel>()
+              ..bind(
+                conversationId: conversationId,
+                counterpartPrincipalId: counterpartPrincipalId,
+                counterpartLabel: counterpartLabel,
+                orderNumber: orderNumber,
+                counterpartOnline: counterpartOnline,
+              ),
+            child: const ChatThreadScreen(),
+          ),
+        ),
     };
   }
 

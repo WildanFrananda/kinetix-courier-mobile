@@ -19,6 +19,10 @@ import 'package:kinetix_courier/repositories/auth/session_repository.dart'
     as _i822;
 import 'package:kinetix_courier/repositories/auth/session_repository_impl.dart'
     as _i563;
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart'
+    as _i778;
+import 'package:kinetix_courier/repositories/chat/chat_repository_impl.dart'
+    as _i382;
 import 'package:kinetix_courier/repositories/credential/credential_repository.dart'
     as _i431;
 import 'package:kinetix_courier/repositories/credential/credential_repository_impl.dart'
@@ -55,6 +59,22 @@ import 'package:kinetix_courier/services/auth/fleet_standing.dart' as _i857;
 import 'package:kinetix_courier/services/auth/session_renewer.dart' as _i309;
 import 'package:kinetix_courier/services/auth/token_store.dart' as _i1042;
 import 'package:kinetix_courier/services/channel/channel_client.dart' as _i224;
+import 'package:kinetix_courier/services/chat/chat_input_validator.dart'
+    as _i451;
+import 'package:kinetix_courier/services/chat/chat_mqtt_client.dart' as _i794;
+import 'package:kinetix_courier/services/chat/communication_api.dart' as _i374;
+import 'package:kinetix_courier/services/chat/communication_error_classifier.dart'
+    as _i360;
+import 'package:kinetix_courier/services/chat/communication_proto_codec.dart'
+    as _i698;
+import 'package:kinetix_courier/services/chat/default_chat_mqtt_client.dart'
+    as _i862;
+import 'package:kinetix_courier/services/chat/jwt_expiry_extractor.dart'
+    as _i757;
+import 'package:kinetix_courier/services/chat/mqtt5_packet_codec.dart' as _i917;
+import 'package:kinetix_courier/services/chat/mqtt5_transport.dart' as _i867;
+import 'package:kinetix_courier/services/chat/tls_socket_mqtt5_transport.dart'
+    as _i713;
 import 'package:kinetix_courier/services/device/maps_launcher.dart' as _i854;
 import 'package:kinetix_courier/services/device/screen_wake.dart' as _i61;
 import 'package:kinetix_courier/services/device/share_sheet.dart' as _i59;
@@ -97,6 +117,10 @@ import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart'
     as _i490;
 import 'package:kinetix_courier/viewmodels/auth/two_factor_settings_view_model.dart'
     as _i543;
+import 'package:kinetix_courier/viewmodels/chat/chat_inbox_view_model.dart'
+    as _i301;
+import 'package:kinetix_courier/viewmodels/chat/chat_thread_view_model.dart'
+    as _i84;
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart'
     as _i944;
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart'
@@ -134,6 +158,21 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i224.ChannelClient>(
       () => _i224.ChannelClient(),
       dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i451.ChatInputValidator>(
+      () => const _i451.ChatInputValidator(),
+    );
+    gh.lazySingleton<_i360.CommunicationErrorClassifier>(
+      () => const _i360.CommunicationErrorClassifier(),
+    );
+    gh.lazySingleton<_i698.CommunicationProtoCodec>(
+      () => const _i698.CommunicationProtoCodec(),
+    );
+    gh.lazySingleton<_i757.JwtExpiryExtractor>(
+      () => const _i757.JwtExpiryExtractor(),
+    );
+    gh.lazySingleton<_i917.Mqtt5PacketCodec>(
+      () => const _i917.Mqtt5PacketCodec(),
     );
     gh.lazySingleton<_i854.MapsLauncher>(() => _i854.MapsLauncher());
     gh.lazySingleton<_i61.ScreenWake>(() => _i61.ScreenWake());
@@ -207,9 +246,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i586.NotificationApi>(
       () => registerModule.notificationApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i374.CommunicationApi>(
+      () => registerModule.communicationApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i331.LocalNotificationService>(
       () => _i746.FlutterLocalNotificationService(),
       dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i867.Mqtt5Transport>(
+      () => _i713.TlsSocketMqtt5Transport(gh<_i917.Mqtt5PacketCodec>()),
     );
     gh.lazySingleton<_i654.ClientProof>(
       () => _i654.ClientProof(gh<_i327.ClientProofSource>()),
@@ -240,6 +285,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i485.HolderRuntime>(),
       ),
     );
+    gh.lazySingleton<_i794.ChatMqttClient>(
+      () => _i862.DefaultChatMqttClient(
+        gh<_i867.Mqtt5Transport>(),
+        gh<_i917.Mqtt5PacketCodec>(),
+        gh<_i698.CommunicationProtoCodec>(),
+        gh<_i451.ChatInputValidator>(),
+        gh<_i360.CommunicationErrorClassifier>(),
+        gh<_i757.JwtExpiryExtractor>(),
+        gh<_i1042.TokenStore>(),
+        gh<_i309.SessionRenewer>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i857.FleetStanding>(
       () => _i857.FleetStanding(gh<_i840.DriverApi>()),
     );
@@ -269,6 +327,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i59.ShareSheet>(),
       ),
     );
+    gh.lazySingleton<_i778.ChatRepository>(
+      () => _i382.ChatRepositoryImpl(
+        gh<_i374.CommunicationApi>(),
+        gh<_i794.ChatMqttClient>(),
+        gh<_i1042.TokenStore>(),
+        gh<_i309.SessionRenewer>(),
+        gh<_i360.CommunicationErrorClassifier>(),
+      ),
+    );
     gh.lazySingleton<_i70.OrderRepository>(
       () => _i181.OrderRepositoryImpl(
         gh<_i224.ChannelClient>(),
@@ -278,13 +345,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i840.DriverApi>(),
         gh<_i1042.TokenStore>(),
         gh<_i309.SessionRenewer>(),
-      ),
-    );
-    gh.factory<_i148.OrderViewModel>(
-      () => _i148.OrderViewModel(
-        gh<_i662.AppRouterState>(),
-        gh<_i70.OrderRepository>(),
-        gh<_i854.MapsLauncher>(),
       ),
     );
     gh.lazySingleton<_i199.ConnectionRepository>(
@@ -309,6 +369,27 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i212.PushNotificationRepository>(),
       ),
     );
+    gh.factory<_i84.ChatThreadViewModel>(
+      () => _i84.ChatThreadViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i778.ChatRepository>(),
+        gh<_i451.ChatInputValidator>(),
+      ),
+    );
+    gh.factory<_i301.ChatInboxViewModel>(
+      () => _i301.ChatInboxViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i778.ChatRepository>(),
+      ),
+    );
+    gh.factory<_i148.OrderViewModel>(
+      () => _i148.OrderViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i70.OrderRepository>(),
+        gh<_i854.MapsLauncher>(),
+        gh<_i778.ChatRepository>(),
+      ),
+    );
     gh.lazySingleton<_i822.SessionRepository>(
       () => _i563.SessionRepositoryImpl(
         gh<_i840.DriverApi>(),
@@ -318,22 +399,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i654.ClientProof>(),
         gh<_i841.HolderVault>(),
         gh<_i212.PushNotificationRepository>(),
+        gh<_i778.ChatRepository>(),
       ),
       dispose: (i) => i.dispose(),
-    );
-    gh.factory<_i138.LoginViewModel>(
-      () => _i138.LoginViewModel(
-        gh<_i662.AppRouterState>(),
-        gh<_i822.SessionRepository>(),
-        gh<_i806.TurnstileConfig>(),
-      ),
-    );
-    gh.factory<_i490.RegisterViewModel>(
-      () => _i490.RegisterViewModel(
-        gh<_i662.AppRouterState>(),
-        gh<_i822.SessionRepository>(),
-        gh<_i806.TurnstileConfig>(),
-      ),
     );
     gh.factory<_i294.PendingApprovalViewModel>(
       () => _i294.PendingApprovalViewModel(
@@ -362,6 +430,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i822.SessionRepository>(),
         gh<_i765.WalletRepository>(),
         gh<_i212.PushNotificationRepository>(),
+      ),
+    );
+    gh.factory<_i138.LoginViewModel>(
+      () => _i138.LoginViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i822.SessionRepository>(),
+        gh<_i806.TurnstileConfig>(),
+      ),
+    );
+    gh.factory<_i490.RegisterViewModel>(
+      () => _i490.RegisterViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i822.SessionRepository>(),
+        gh<_i806.TurnstileConfig>(),
       ),
     );
     return this;

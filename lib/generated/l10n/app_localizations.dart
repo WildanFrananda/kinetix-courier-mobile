@@ -2845,6 +2845,341 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signing out automatically unlinks this handset so another courier will not receive your alerts.'**
   String get notificationSignOutFooter;
+
+  /// No description provided for @navChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get navChats;
+
+  /// No description provided for @chatInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get chatInboxTitle;
+
+  /// No description provided for @chatInboxConversationsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Active conversations'**
+  String get chatInboxConversationsHeading;
+
+  /// No description provided for @chatInboxRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh conversations'**
+  String get chatInboxRefreshTooltip;
+
+  /// No description provided for @chatInboxEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet'**
+  String get chatInboxEmptyTitle;
+
+  /// No description provided for @chatInboxEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a chat with a merchant or buyer from an active delivery to coordinate pickup and dropoff.'**
+  String get chatInboxEmptyBody;
+
+  /// No description provided for @chatInboxRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get chatInboxRetryAction;
+
+  /// No description provided for @chatInboxLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading conversations'**
+  String get chatInboxLoadingSemantics;
+
+  /// No description provided for @chatInboxConversationSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{counterpart}, {status}, {unreadSummary}, {preview}'**
+  String chatInboxConversationSemantics(
+    String counterpart,
+    String status,
+    String unreadSummary,
+    String preview,
+  );
+
+  /// No description provided for @chatConnectionStatusSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat connection: {status}'**
+  String chatConnectionStatusSemantics(String status);
+
+  /// No description provided for @chatSenderYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatSenderYou;
+
+  /// No description provided for @chatMessageRetryTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'retry sending message'**
+  String get chatMessageRetryTapHint;
+
+  /// No description provided for @chatNewMessageAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'New message from {sender}: {body}'**
+  String chatNewMessageAnnouncement(String sender, String body);
+
+  /// No description provided for @chatUnreadCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unread messages} =1{1 unread message} other{{count} unread messages}}'**
+  String chatUnreadCountLabel(int count);
+
+  /// No description provided for @chatNoMessagesYetPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Open thread to start chatting'**
+  String get chatNoMessagesYetPreview;
+
+  /// No description provided for @chatOrderTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber}'**
+  String chatOrderTag(String orderNumber);
+
+  /// No description provided for @chatCounterpartDefaultMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant'**
+  String get chatCounterpartDefaultMerchant;
+
+  /// No description provided for @chatCounterpartDefaultBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get chatCounterpartDefaultBuyer;
+
+  /// No description provided for @chatCounterpartFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant {shortId}'**
+  String chatCounterpartFallback(String shortId);
+
+  /// No description provided for @chatStatusLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get chatStatusLive;
+
+  /// No description provided for @chatStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get chatStatusConnecting;
+
+  /// No description provided for @chatStatusReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get chatStatusReconnecting;
+
+  /// No description provided for @chatStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get chatStatusOffline;
+
+  /// No description provided for @chatPresenceOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get chatPresenceOnline;
+
+  /// No description provided for @chatPresenceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get chatPresenceOffline;
+
+  /// No description provided for @chatThreadEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages in this thread'**
+  String get chatThreadEmptyTitle;
+
+  /// No description provided for @chatThreadEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a quick note about arrival time, gate access, or dropoff instructions.'**
+  String get chatThreadEmptyBody;
+
+  /// No description provided for @chatThreadLoadingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading messages'**
+  String get chatThreadLoadingSemantics;
+
+  /// No description provided for @chatLoadEarlierAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Load earlier messages'**
+  String get chatLoadEarlierAction;
+
+  /// No description provided for @chatLoadingEarlierSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading earlier messages'**
+  String get chatLoadingEarlierSemantics;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message…'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatComposerSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Message input'**
+  String get chatComposerSemantics;
+
+  /// No description provided for @chatSendTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get chatSendTooltip;
+
+  /// No description provided for @chatMessageStatusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get chatMessageStatusSending;
+
+  /// No description provided for @chatMessageStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get chatMessageStatusSent;
+
+  /// No description provided for @chatMessageStatusRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get chatMessageStatusRead;
+
+  /// No description provided for @chatMessageStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent · Tap to retry'**
+  String get chatMessageStatusFailed;
+
+  /// No description provided for @chatMessageRetrySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Message failed to send. Tap to retry.'**
+  String get chatMessageRetrySemantics;
+
+  /// No description provided for @chatConnectionNoticeReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to chat server. Messages will resume automatically.'**
+  String get chatConnectionNoticeReconnecting;
+
+  /// No description provided for @chatConnectionNoticeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat connection is offline. Messages cannot be sent right now.'**
+  String get chatConnectionNoticeOffline;
+
+  /// No description provided for @orderContactHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Order messaging'**
+  String get orderContactHeading;
+
+  /// No description provided for @orderChatMerchantButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat merchant'**
+  String get orderChatMerchantButton;
+
+  /// No description provided for @orderChatBuyerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat buyer'**
+  String get orderChatBuyerButton;
+
+  /// No description provided for @orderOpeningChatSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening conversation'**
+  String get orderOpeningChatSemantics;
+
+  /// No description provided for @errorRefusedChatConversationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That conversation could not be found or is no longer accessible.'**
+  String get errorRefusedChatConversationNotFound;
+
+  /// No description provided for @errorRefusedChatUnknownPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'The recipient account could not be found.'**
+  String get errorRefusedChatUnknownPrincipal;
+
+  /// No description provided for @errorRefusedChatConversationWithSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot start a conversation with your own account.'**
+  String get errorRefusedChatConversationWithSelf;
+
+  /// No description provided for @errorRefusedChatRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'You are sending chat messages too fast. Please wait a moment and try again.'**
+  String get errorRefusedChatRateLimited;
+
+  /// No description provided for @errorRefusedChatCommandRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat server could not process that action. Please try again.'**
+  String get errorRefusedChatCommandRefused;
+
+  /// No description provided for @errorServiceUnavailableChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat service is temporarily unavailable. Please try again shortly.'**
+  String get errorServiceUnavailableChat;
+
+  /// No description provided for @errorUnreadableChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Received an unexpected response from the chat service.'**
+  String get errorUnreadableChat;
+
+  /// No description provided for @errorValidationChatMessageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a message before sending.'**
+  String get errorValidationChatMessageEmpty;
+
+  /// No description provided for @errorValidationChatMessageTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Message exceeds the 4,000-byte limit.'**
+  String get errorValidationChatMessageTooLong;
+
+  /// No description provided for @errorValidationChatMessageInvalidChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Message contains unsupported control characters.'**
+  String get errorValidationChatMessageInvalidChars;
+
+  /// No description provided for @errorValidationChatConversationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation details are invalid. Refresh and try again.'**
+  String get errorValidationChatConversationInvalid;
 }
 
 class _AppLocalizationsDelegate

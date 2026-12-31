@@ -55,3 +55,23 @@ class TwoFactorSettingsRoute extends AppRoute {
 class NotificationSettingsRoute extends AppRoute {
   const NotificationSettingsRoute();
 }
+
+class ChatInboxRoute extends AppRoute {
+  const ChatInboxRoute();
+}
+
+class ChatThreadRoute extends AppRoute {
+  const ChatThreadRoute({
+    required this.conversationId,
+    required this.counterpartPrincipalId,
+    required this.counterpartLabel,
+    this.orderNumber,
+    this.counterpartOnline = false,
+  });
+
+  final String conversationId;
+  final String counterpartPrincipalId;
+  final String counterpartLabel;
+  final String? orderNumber;
+  final bool counterpartOnline;
+}

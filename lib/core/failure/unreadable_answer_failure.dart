@@ -9,6 +9,7 @@ enum UnreadableAnswerSource {
   dispatches,
   wallet,
   notifications,
+  chat,
   seal,
 }
 

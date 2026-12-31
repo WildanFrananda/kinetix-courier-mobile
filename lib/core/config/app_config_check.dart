@@ -6,6 +6,7 @@ abstract final class AppConfigCheck {
   static List<String> problems({
     required String httpBase,
     required String wsBase,
+    required String mqttBase,
     required Map<String, String> firebase,
     required String appCheckProvider,
     required bool releaseBuild,
@@ -13,6 +14,7 @@ abstract final class AppConfigCheck {
     return <String>[
       ?_problemWith('HTTP_BASE', httpBase, 'https'),
       ?_problemWith('WS_BASE', wsBase, 'wss'),
+      ?_problemWith('MQTT_BASE', mqttBase, 'mqtts'),
       for (final MapEntry<String, String> define in firebase.entries)
         ?_firebaseProblem(define.key, define.value),
       ?_providerProblem(appCheckProvider, releaseBuild: releaseBuild),

@@ -21,6 +21,7 @@ import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:provider/provider.dart';
 
 part '../../widgets/order/cancelled_view.dart';
+part '../../widgets/order/order_contact_section.dart';
 part '../../widgets/order/order_primary_action_button.dart';
 part '../../widgets/order/order_view.dart';
 part '../../widgets/order/pod_checklist_row.dart';

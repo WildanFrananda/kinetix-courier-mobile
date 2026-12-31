@@ -12,6 +12,7 @@ import 'package:kinetix_courier/repositories/tracking/connection_repository.dart
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart';
 import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
 import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
@@ -478,6 +479,122 @@ class FakePushNotifications implements PushNotificationRepository {
   }
 }
 
+class FakeChat implements ChatRepository {
+  final StreamController<ChatStreamSnapshot> _status =
+      new StreamController<ChatStreamSnapshot>.broadcast();
+  final StreamController<ChatRealtimeEvent> _events =
+      new StreamController<ChatRealtimeEvent>.broadcast();
+
+  final List<ChatConversation> conversations = <ChatConversation>[];
+  final Map<String, List<ChatMessage>> messagesByConv =
+      <String, List<ChatMessage>>{};
+
+  @override
+  ChatStreamSnapshot get currentConnectionStatus =>
+      const ChatStreamSnapshot(connectionStatus: ChatConnectionStatus.live);
+
+  @override
+  Stream<ChatStreamSnapshot> get connectionStatus => _status.stream;
+
+  @override
+  Stream<ChatRealtimeEvent> get realtimeEvents => _events.stream;
+
+  @override
+  Stream<ChatStreamSnapshot> acquireRealtimeConnection() =>
+      Stream<ChatStreamSnapshot>.value(currentConnectionStatus);
+
+  @override
+  Future<String?> currentPrincipalId() async => _courierPrincipalId.value;
+
+  @override
+  Future<Result<ChatConversation>> openConversation({
+    required String counterpartPrincipalId,
+    String? orderNumber,
+  }) async {
+    final ChatConversation created = new ChatConversation(
+      id: 'conv-$counterpartPrincipalId',
+      counterpart: counterpartPrincipalId,
+      orderNumber: orderNumber,
+      startedAtEpochMillis: 1735600000000,
+      unreadCount: 0,
+      counterpartOnline: true,
+    );
+    if (!conversations.any((ChatConversation c) => c.id == created.id)) {
+      conversations.add(created);
+    }
+
+    return new Ok<ChatConversation>(created);
+  }
+
+  @override
+  Future<Result<List<ChatConversation>>> listConversations({
+    int limit = 50,
+  }) async => new Ok<List<ChatConversation>>(
+    List<ChatConversation>.unmodifiable(conversations),
+  );
+
+  @override
+  Future<Result<ChatMessagePage>> listMessages({
+    required String conversationId,
+    String? before,
+    int limit = 50,
+  }) async => new Ok<ChatMessagePage>(
+    new ChatMessagePage(
+      messages: List<ChatMessage>.unmodifiable(
+        messagesByConv[conversationId] ?? const <ChatMessage>[],
+      ),
+    ),
+  );
+
+  @override
+  Future<Result<ChatSendMessageReply>> sendMessage({
+    required String conversationId,
+    required String body,
+    required String clientMsgId,
+  }) async {
+    final ChatMessage msg = new ChatMessage(
+      id: 'msg-${(messagesByConv[conversationId]?.length ?? 0) + 1}',
+      conversationId: conversationId,
+      sender: _courierPrincipalId.value,
+      body: body,
+      sentAtEpochMillis: 1735600100000,
+      clientMsgId: clientMsgId,
+    );
+    messagesByConv.putIfAbsent(conversationId, () => <ChatMessage>[]).add(msg);
+
+    return new Ok<ChatSendMessageReply>(
+      new ChatSendMessageReply(
+        correlationId: clientMsgId,
+        status: ChatCommandStatus.accepted,
+        message: msg,
+        deliveredLive: true,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<ChatMarkReadReply>> markRead({
+    required String conversationId,
+    required String lastReadMessageId,
+    required String clientReqId,
+  }) async => new Ok<ChatMarkReadReply>(
+    new ChatMarkReadReply(
+      correlationId: clientReqId,
+      status: ChatCommandStatus.accepted,
+      unreadCount: 0,
+      advanced: true,
+    ),
+  );
+
+  @override
+  Future<void> disconnectRealtime() async {}
+
+  Future<void> dispose() async {
+    await _status.close();
+    await _events.close();
+  }
+}
+
 Order _order(OrderStatus status) => new Order(
   id: const OrderId(5),
   status: status,
@@ -485,6 +602,11 @@ Order _order(OrderStatus status) => new Order(
   pickup: const LatLng(latitude: 1, longitude: 2),
   dropoff: const LatLng(latitude: 3, longitude: 4),
   assignedAt: DateTime.utc(2026),
+  orderNumber: 'ORD-5',
+  merchantStoreName: 'Kinetix Flagship',
+  merchantPrincipalId: 'merchant-principal-1',
+  customerPrincipalId: 'buyer-principal-1',
+  recipientName: 'Siti Rahma',
 );
 
 void main() {
@@ -496,6 +618,7 @@ void main() {
   late FakeDuty duty;
   late FakeWallet wallet;
   late FakePushNotifications push;
+  late FakeChat chat;
   late FakePreferencesStore preferencesStore;
 
   setUp(() async {
@@ -507,6 +630,7 @@ void main() {
     duty = new FakeDuty();
     wallet = new FakeWallet();
     push = new FakePushNotifications();
+    chat = new FakeChat();
     preferencesStore = new FakePreferencesStore();
     getIt
       ..registerLazySingleton<SessionRepository>(() => session)
@@ -515,6 +639,7 @@ void main() {
       ..registerLazySingleton<DutyRepository>(() => duty)
       ..registerLazySingleton<WalletRepository>(() => wallet)
       ..registerLazySingleton<PushNotificationRepository>(() => push)
+      ..registerLazySingleton<ChatRepository>(() => chat)
       ..registerLazySingleton<AppPreferencesStore>(() => preferencesStore);
   });
 
@@ -525,6 +650,7 @@ void main() {
     await orders.dispose();
     await duty.dispose();
     await push.dispose();
+    await chat.dispose();
   });
 
   Future<void> start(WidgetTester tester) async {
@@ -849,4 +975,33 @@ void main() {
     expect(push.syncCalls, beforeSync + 1);
     expect(find.text('Push device registration synced.'), findsOneWidget);
   });
+
+  testWidgets(
+    'order screen opens merchant chat and sends a message end-to-end',
+    (WidgetTester tester) async {
+      session.stored = _session;
+      await start(tester);
+
+      orders.assign(_order(OrderStatus.assigned));
+      await tester.pumpAndSettle();
+
+      final Finder chatMerchant = find.text('Chat merchant');
+      await tester.scrollUntilVisible(
+        chatMerchant,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(chatMerchant);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kinetix Flagship'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Arriving at counter 2');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send message'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Arriving at counter 2'), findsOneWidget);
+      expect(find.text('Sent'), findsOneWidget);
+    },
+  );
 }

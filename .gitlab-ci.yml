@@ -24,6 +24,7 @@ analyze_and_test:
       cat <<'EOF' > .env.dev
       HTTP_BASE=https://api.kinetix.invalid
       WS_BASE=wss://api.kinetix.invalid
+      MQTT_BASE=mqtts://api.kinetix.invalid:8883
       APP_CHECK_PROVIDER=debug
       FIREBASE_PROJECT_ID=kinetix-ci
       FIREBASE_MESSAGING_SENDER_ID=123456789012

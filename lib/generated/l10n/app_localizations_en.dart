@@ -1582,4 +1582,209 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationSignOutFooter =>
       'Signing out automatically unlinks this handset so another courier will not receive your alerts.';
+
+  @override
+  String get navChats => 'Chats';
+
+  @override
+  String get chatInboxTitle => 'Messages';
+
+  @override
+  String get chatInboxConversationsHeading => 'Active conversations';
+
+  @override
+  String get chatInboxRefreshTooltip => 'Refresh conversations';
+
+  @override
+  String get chatInboxEmptyTitle => 'No conversations yet';
+
+  @override
+  String get chatInboxEmptyBody =>
+      'Start a chat with a merchant or buyer from an active delivery to coordinate pickup and dropoff.';
+
+  @override
+  String get chatInboxRetryAction => 'Retry';
+
+  @override
+  String get chatInboxLoadingSemantics => 'Loading conversations';
+
+  @override
+  String chatInboxConversationSemantics(
+    String counterpart,
+    String status,
+    String unreadSummary,
+    String preview,
+  ) {
+    return '$counterpart, $status, $unreadSummary, $preview';
+  }
+
+  @override
+  String chatConnectionStatusSemantics(String status) {
+    return 'Chat connection: $status';
+  }
+
+  @override
+  String get chatSenderYou => 'You';
+
+  @override
+  String get chatMessageRetryTapHint => 'retry sending message';
+
+  @override
+  String chatNewMessageAnnouncement(String sender, String body) {
+    return 'New message from $sender: $body';
+  }
+
+  @override
+  String chatUnreadCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+      zero: 'No unread messages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatNoMessagesYetPreview => 'Open thread to start chatting';
+
+  @override
+  String chatOrderTag(String orderNumber) {
+    return 'Order $orderNumber';
+  }
+
+  @override
+  String get chatCounterpartDefaultMerchant => 'Merchant';
+
+  @override
+  String get chatCounterpartDefaultBuyer => 'Buyer';
+
+  @override
+  String chatCounterpartFallback(String shortId) {
+    return 'Participant $shortId';
+  }
+
+  @override
+  String get chatStatusLive => 'Live';
+
+  @override
+  String get chatStatusConnecting => 'Connecting';
+
+  @override
+  String get chatStatusReconnecting => 'Reconnecting';
+
+  @override
+  String get chatStatusOffline => 'Offline';
+
+  @override
+  String get chatPresenceOnline => 'Online';
+
+  @override
+  String get chatPresenceOffline => 'Offline';
+
+  @override
+  String get chatThreadEmptyTitle => 'No messages in this thread';
+
+  @override
+  String get chatThreadEmptyBody =>
+      'Send a quick note about arrival time, gate access, or dropoff instructions.';
+
+  @override
+  String get chatThreadLoadingSemantics => 'Loading messages';
+
+  @override
+  String get chatLoadEarlierAction => 'Load earlier messages';
+
+  @override
+  String get chatLoadingEarlierSemantics => 'Loading earlier messages';
+
+  @override
+  String get chatComposerHint => 'Write a message…';
+
+  @override
+  String get chatComposerSemantics => 'Message input';
+
+  @override
+  String get chatSendTooltip => 'Send message';
+
+  @override
+  String get chatMessageStatusSending => 'Sending';
+
+  @override
+  String get chatMessageStatusSent => 'Sent';
+
+  @override
+  String get chatMessageStatusRead => 'Read';
+
+  @override
+  String get chatMessageStatusFailed => 'Not sent · Tap to retry';
+
+  @override
+  String get chatMessageRetrySemantics =>
+      'Message failed to send. Tap to retry.';
+
+  @override
+  String get chatConnectionNoticeReconnecting =>
+      'Reconnecting to chat server. Messages will resume automatically.';
+
+  @override
+  String get chatConnectionNoticeOffline =>
+      'Chat connection is offline. Messages cannot be sent right now.';
+
+  @override
+  String get orderContactHeading => 'Order messaging';
+
+  @override
+  String get orderChatMerchantButton => 'Chat merchant';
+
+  @override
+  String get orderChatBuyerButton => 'Chat buyer';
+
+  @override
+  String get orderOpeningChatSemantics => 'Opening conversation';
+
+  @override
+  String get errorRefusedChatConversationNotFound =>
+      'That conversation could not be found or is no longer accessible.';
+
+  @override
+  String get errorRefusedChatUnknownPrincipal =>
+      'The recipient account could not be found.';
+
+  @override
+  String get errorRefusedChatConversationWithSelf =>
+      'You cannot start a conversation with your own account.';
+
+  @override
+  String get errorRefusedChatRateLimited =>
+      'You are sending chat messages too fast. Please wait a moment and try again.';
+
+  @override
+  String get errorRefusedChatCommandRefused =>
+      'The chat server could not process that action. Please try again.';
+
+  @override
+  String get errorServiceUnavailableChat =>
+      'Chat service is temporarily unavailable. Please try again shortly.';
+
+  @override
+  String get errorUnreadableChat =>
+      'Received an unexpected response from the chat service.';
+
+  @override
+  String get errorValidationChatMessageEmpty =>
+      'Enter a message before sending.';
+
+  @override
+  String get errorValidationChatMessageTooLong =>
+      'Message exceeds the 4,000-byte limit.';
+
+  @override
+  String get errorValidationChatMessageInvalidChars =>
+      'Message contains unsupported control characters.';
+
+  @override
+  String get errorValidationChatConversationInvalid =>
+      'Conversation details are invalid. Refresh and try again.';
 }

@@ -62,6 +62,14 @@ abstract final class FailureMessageMapper {
           l10n.errorRefusedNotificationVerificationFailed,
         RefusedReason.notificationRateLimited =>
           l10n.errorRefusedNotificationRateLimited,
+        RefusedReason.chatConversationNotFound =>
+          l10n.errorRefusedChatConversationNotFound,
+        RefusedReason.chatUnknownPrincipal =>
+          l10n.errorRefusedChatUnknownPrincipal,
+        RefusedReason.chatConversationWithSelf =>
+          l10n.errorRefusedChatConversationWithSelf,
+        RefusedReason.chatRateLimited => l10n.errorRefusedChatRateLimited,
+        RefusedReason.chatCommandRefused => l10n.errorRefusedChatCommandRefused,
         RefusedReason.generic => l10n.errorRefusedGeneric,
       },
       ServiceUnavailableFailure(:final ServiceUnavailableReason reason) =>
@@ -79,6 +87,7 @@ abstract final class FailureMessageMapper {
           ServiceUnavailableReason.wallet => l10n.errorServiceUnavailableWallet,
           ServiceUnavailableReason.notifications =>
             l10n.errorServiceUnavailableNotifications,
+          ServiceUnavailableReason.chat => l10n.errorServiceUnavailableChat,
           ServiceUnavailableReason.noProof =>
             l10n.errorServiceUnavailableNoProof,
           ServiceUnavailableReason.proofUnverifiable =>
@@ -97,6 +106,7 @@ abstract final class FailureMessageMapper {
           UnreadableAnswerSource.wallet => l10n.errorUnreadableWallet,
           UnreadableAnswerSource.notifications =>
             l10n.errorUnreadableNotifications,
+          UnreadableAnswerSource.chat => l10n.errorUnreadableChat,
           UnreadableAnswerSource.seal => l10n.errorUnreadableSeal,
         },
       UntrustedClientFailure() => l10n.errorUntrustedClient,
@@ -145,6 +155,14 @@ abstract final class FailureMessageMapper {
           l10n.errorValidationPasswordTooShort,
         ValidationReason.passwordTooLongBytes =>
           l10n.errorValidationPasswordTooLongBytes,
+        ValidationReason.chatMessageEmpty =>
+          l10n.errorValidationChatMessageEmpty,
+        ValidationReason.chatMessageTooLong =>
+          l10n.errorValidationChatMessageTooLong,
+        ValidationReason.chatMessageInvalidChars =>
+          l10n.errorValidationChatMessageInvalidChars,
+        ValidationReason.chatConversationInvalid =>
+          l10n.errorValidationChatConversationInvalid,
       },
     };
   }

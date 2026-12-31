@@ -474,6 +474,12 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
       return;
     }
 
+    if (tap case ChatNotificationTap()) {
+      _router.push(const ChatInboxRoute());
+
+      return;
+    }
+
     if (tap case DispatchNotificationTap(
       :final int? orderId,
       :final String? orderNumber,

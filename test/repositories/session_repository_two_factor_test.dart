@@ -4,6 +4,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository_impl.dart';
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart';
 import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
@@ -26,6 +27,8 @@ class _MockProof extends Mock implements ClientProof {}
 class _MockVault extends Mock implements HolderVault {}
 
 class _MockPush extends Mock implements PushNotificationRepository {}
+
+class _MockChat extends Mock implements ChatRepository {}
 
 const DriverSession _session = DriverSession(
   courierPrincipalId: CourierPrincipalId(
@@ -65,6 +68,7 @@ void main() {
   late _MockProof proof;
   late _MockVault vault;
   late _MockPush push;
+  late _MockChat chat;
   late SessionRepositoryImpl repo;
 
   setUpAll(() {
@@ -85,6 +89,7 @@ void main() {
     proof = new _MockProof();
     vault = new _MockVault();
     push = new _MockPush();
+    chat = new _MockChat();
     repo = new SessionRepositoryImpl(
       api,
       store,
@@ -93,7 +98,9 @@ void main() {
       proof,
       vault,
       push,
+      chat,
     );
+    when(() => chat.disconnectRealtime()).thenAnswer((_) async {});
 
     when(() => store.read()).thenAnswer((_) async => _session);
     when(() => store.accessExpired()).thenAnswer((_) async => false);

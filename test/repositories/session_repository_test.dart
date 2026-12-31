@@ -5,6 +5,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository_impl.dart';
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart';
 import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_source.dart';
@@ -27,6 +28,8 @@ class _MockFleet extends Mock implements FleetStanding {}
 class _MockHolderVault extends Mock implements HolderVault {}
 
 class _MockPush extends Mock implements PushNotificationRepository {}
+
+class _MockChat extends Mock implements ChatRepository {}
 
 class _Proofs implements ClientProofSource {
   int fresh = 0;
@@ -57,6 +60,7 @@ void main() {
   late _MockFleet fleet;
   late _MockHolderVault holderVault;
   late _MockPush push;
+  late _MockChat chat;
   late _Proofs proofs;
   late SessionRepositoryImpl sut;
 
@@ -153,6 +157,7 @@ void main() {
     fleet = new _MockFleet();
     holderVault = new _MockHolderVault();
     push = new _MockPush();
+    chat = new _MockChat();
     proofs = new _Proofs();
     sut = new SessionRepositoryImpl(
       api,
@@ -162,7 +167,9 @@ void main() {
       new ClientProof(proofs),
       holderVault,
       push,
+      chat,
     );
+    when(() => chat.disconnectRealtime()).thenAnswer((_) async {});
     when(() => store.save(any(), any())).thenAnswer((_) async {});
     when(() => store.clear()).thenAnswer((_) async {});
     when(() => store.rebind(any())).thenAnswer((_) async {});

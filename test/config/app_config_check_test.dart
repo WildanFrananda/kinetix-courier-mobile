@@ -35,36 +35,47 @@ void main() {
   List<String> check(
     String httpBase,
     String wsBase, {
+    String mqttBase = 'mqtts://edge.example:8883',
     Map<String, String> firebaseDefines = firebase,
     String provider = 'attestation',
     bool releaseBuild = true,
   }) => AppConfigCheck.problems(
     httpBase: httpBase,
     wsBase: wsBase,
+    mqttBase: mqttBase,
     firebase: firebaseDefines,
     appCheckProvider: provider,
     releaseBuild: releaseBuild,
   );
 
   test('an app built without the edge address refuses to start', () {
-    final List<String> problems = check('', '');
+    final List<String> problems = check('', '', mqttBase: '');
 
-    expect(problems, hasLength(2));
+    expect(problems, hasLength(3));
     expect(problems[0], contains('HTTP_BASE is not set'));
     expect(problems[1], contains('WS_BASE is not set'));
+    expect(problems[2], contains('MQTT_BASE is not set'));
   });
 
   test('the edge over TLS passes', () {
-    expect(check('https://edge.example', 'wss://edge.example:8443'), isEmpty);
+    expect(
+      check(
+        'https://edge.example',
+        'wss://edge.example:8443',
+        mqttBase: 'mqtts://edge.example:8883',
+      ),
+      isEmpty,
+    );
   });
 
-  test('cleartext is refused for both bases', () {
+  test('cleartext is refused for all bases', () {
     final List<String> problems = check(
       'http://10.0.2.2:8000',
       'ws://10.0.2.2:4000',
+      mqttBase: 'mqtt://10.0.2.2:1883',
     );
 
-    expect(problems, hasLength(2));
+    expect(problems, hasLength(3));
     expect(problems, everyElement(contains('no cleartext')));
   });
 
@@ -165,6 +176,7 @@ void main() {
         final List<String> problems = check(
           values['HTTP_BASE'] ?? '',
           values['WS_BASE'] ?? '',
+          mqttBase: values['MQTT_BASE'] ?? '',
           firebaseDefines: firebaseValues,
           provider: values['APP_CHECK_PROVIDER'] ?? '',
           releaseBuild: template.value,
@@ -187,6 +199,7 @@ void main() {
     () {
       expect(AppConfig.httpBase, startsWith('https://'));
       expect(AppConfig.wsBase, startsWith('wss://'));
+      expect(AppConfig.mqttBase, startsWith('mqtts://'));
       expect(DevEnv.appCheckProvider, 'debug');
       expect(ProdEnv.appCheckProvider, 'attestation');
 
@@ -199,6 +212,8 @@ void main() {
         expect(generated, contains('_envieddata'));
         expect(generated, isNot(contains(DevEnv.httpBase)));
         expect(generated, isNot(contains(ProdEnv.httpBase)));
+        expect(generated, isNot(contains(DevEnv.mqttBase)));
+        expect(generated, isNot(contains(ProdEnv.mqttBase)));
         if (DevEnv.firebaseApiKeyAndroid.isNotEmpty) {
           expect(generated, isNot(contains(DevEnv.firebaseApiKeyAndroid)));
         }

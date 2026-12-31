@@ -14,8 +14,10 @@ import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
-import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
+import 'package:kinetix_courier/ui/screens/chat/chat_inbox_screen.dart';
+import 'package:kinetix_courier/ui/screens/chat/chat_thread_screen.dart';
+import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
 import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
 import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
@@ -30,6 +32,8 @@ import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_inbox_view_model.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_thread_view_model.dart';
 import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
 import 'package:kinetix_courier/viewmodels/root/update_required_view_model.dart';
 import 'package:mocktail/mocktail.dart';
@@ -89,6 +93,24 @@ class _MockOrderVm extends Mock implements OrderViewModel {
   bool get hasListeners => false;
 }
 
+class _MockChatInboxVm extends Mock implements ChatInboxViewModel {
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
+  @override
+  bool get hasListeners => false;
+}
+
+class _MockChatThreadVm extends Mock implements ChatThreadViewModel {
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
+  @override
+  bool get hasListeners => false;
+}
+
 class _MockCredentialVm extends Mock implements CredentialViewModel {
   @override
   void addListener(VoidCallback listener) {}
@@ -132,6 +154,8 @@ Order _richOrder(OrderStatus status) => new Order(
   pickupAddress: 'Jl. Merdeka Utara No. 10, Jakarta Pusat',
   dropoffAddress: 'Jl. Sudirman Kav. 52, Jakarta Selatan',
   merchantStoreName: 'Kinetix Official Store',
+  merchantPrincipalId: 'merchant-principal-42',
+  customerPrincipalId: 'buyer-principal-42',
   recipientName: 'Siti Rahma',
   shippingServiceTier: 'instant',
   shippingFeeMinor: 1500000,
@@ -311,8 +335,22 @@ void main() {
         ),
       );
 
-      final Widget widget = ChangeNotifierProvider<TrackingViewModel>.value(
-        value: vm,
+      final _MockChatInboxVm chatVm = new _MockChatInboxVm();
+      when(() => chatVm.unreadCount).thenReturn(3);
+      when(chatVm.refresh).thenAnswer((_) async {});
+      when(chatVm.ensureLoaded).thenAnswer((_) async {});
+      when(() => chatVm.state).thenReturn(
+        const ChatInboxLoaded(
+          conversations: <ChatConversation>[],
+          connectionStatus: ChatConnectionStatus.live,
+        ),
+      );
+
+      final Widget widget = MultiProvider(
+        providers: <ChangeNotifierProvider<ChangeNotifier>>[
+          ChangeNotifierProvider<TrackingViewModel>.value(value: vm),
+          ChangeNotifierProvider<ChatInboxViewModel>.value(value: chatVm),
+        ],
         child: const TrackingScreen(),
       );
 
@@ -323,6 +361,14 @@ void main() {
       expect(find.text('Active deliveries'), findsOneWidget);
       expect(find.text('Recent deliveries'), findsOneWidget);
       await _assertA11yGuidelines(tester);
+
+      await _pumpAdaptive(
+        tester,
+        widget,
+        size: const Size(844, 390),
+        textScale: 2.0,
+      );
+      expect(tester.takeException(), isNull);
 
       await _pumpAdaptive(
         tester,
@@ -349,6 +395,166 @@ void main() {
       expect(tester.takeException(), isNull);
       await _assertA11yGuidelines(tester);
     });
+
+    testWidgets(
+      'ChatInboxScreen meets WCAG guidelines across all themes, 2.0x, ID, and landscape',
+      (WidgetTester tester) async {
+        final _MockChatInboxVm vm = new _MockChatInboxVm();
+        when(() => vm.unreadCount).thenReturn(2);
+        when(vm.refresh).thenAnswer((_) async {});
+        when(() => vm.state).thenReturn(
+          const ChatInboxLoaded(
+            conversations: <ChatConversation>[
+              ChatConversation(
+                id: 'conv-1',
+                counterpart: 'merchant-123456789',
+                orderNumber: 'ORD-2026-0042',
+                startedAtEpochMillis: 1735600000000,
+                unreadCount: 2,
+                counterpartOnline: true,
+                lastMessagePreview: 'Package sealed at loading dock 2',
+                lastMessageAtEpochMillis: 1735600100000,
+              ),
+            ],
+            connectionStatus: ChatConnectionStatus.reconnecting,
+          ),
+        );
+
+        final Widget widget = ChangeNotifierProvider<ChatInboxViewModel>.value(
+          value: vm,
+          child: const ChatInboxScreen(),
+        );
+
+        for (final ThemeData theme in <ThemeData>[
+          KinetixTheme.light(),
+          KinetixTheme.dark(),
+          KinetixTheme.highContrastLight(),
+          KinetixTheme.highContrastDark(),
+        ]) {
+          await _pumpAdaptive(tester, widget, theme: theme);
+          expect(tester.takeException(), isNull);
+          await _assertA11yGuidelines(tester);
+        }
+
+        await _pumpAdaptive(
+          tester,
+          widget,
+          theme: KinetixTheme.dark(),
+          size: const Size(360, 780),
+          textScale: 2.0,
+          locale: const Locale('id'),
+        );
+        expect(tester.takeException(), isNull);
+
+        await _pumpAdaptive(
+          tester,
+          widget,
+          size: const Size(844, 390),
+          textScale: 2.0,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'ChatThreadScreen meets WCAG guidelines across all themes, 2.0x, ID, empty, and landscape',
+      (WidgetTester tester) async {
+        final _MockChatThreadVm vm = new _MockChatThreadVm();
+        when(vm.refresh).thenAnswer((_) async {});
+        when(vm.loadOlderMessages).thenAnswer((_) async {});
+        when(vm.sendDraft).thenAnswer((_) async {});
+        when(() => vm.retryMessage(any())).thenAnswer((_) async {});
+        when(() => vm.state).thenReturn(
+          const ChatThreadLoaded(
+            conversationId: 'conv-1',
+            counterpartPrincipalId: 'buyer-1',
+            counterpartLabel: 'Siti Rahma',
+            orderNumber: 'ORD-2026-0042',
+            counterpartOnline: true,
+            connectionStatus: ChatConnectionStatus.reconnecting,
+            nextBefore: 'm-1',
+            draftMessage: 'On my way',
+            items: <ChatTimelineItem>[
+              ChatTimelineItem(
+                localKey: 'msg:m-1',
+                messageId: 'm-1',
+                body: 'Leave it at security desk please.',
+                sentAtEpochMillis: 1735600000000,
+                isFromCourier: false,
+              ),
+              ChatTimelineItem(
+                localKey: 'msg:m-2',
+                messageId: 'm-2',
+                body: 'Arriving in 2 minutes.',
+                sentAtEpochMillis: 1735600060000,
+                isFromCourier: true,
+                outgoingStatus: ChatOutgoingStatus.sent,
+                isReadByCounterpart: true,
+              ),
+              ChatTimelineItem(
+                localKey: 'local:c-3',
+                clientMsgId: 'c-3',
+                body: 'Photo uploaded.',
+                sentAtEpochMillis: 1735600120000,
+                isFromCourier: true,
+                outgoingStatus: ChatOutgoingStatus.failed,
+                failure: NetworkFailure(),
+              ),
+            ],
+          ),
+        );
+
+        final Widget widget = ChangeNotifierProvider<ChatThreadViewModel>.value(
+          value: vm,
+          child: const ChatThreadScreen(),
+        );
+
+        for (final ThemeData theme in <ThemeData>[
+          KinetixTheme.light(),
+          KinetixTheme.dark(),
+          KinetixTheme.highContrastLight(),
+          KinetixTheme.highContrastDark(),
+        ]) {
+          await _pumpAdaptive(tester, widget, theme: theme);
+          expect(tester.takeException(), isNull);
+          await _assertA11yGuidelines(tester);
+        }
+
+        await _pumpAdaptive(
+          tester,
+          widget,
+          theme: KinetixTheme.dark(),
+          size: const Size(360, 780),
+          textScale: 2.0,
+          locale: const Locale('id'),
+        );
+        expect(tester.takeException(), isNull);
+
+        final _MockChatThreadVm emptyVm = new _MockChatThreadVm();
+        when(emptyVm.refresh).thenAnswer((_) async {});
+        when(() => emptyVm.state).thenReturn(
+          const ChatThreadLoaded(
+            conversationId: 'conv-1',
+            counterpartPrincipalId: 'buyer-1',
+            counterpartLabel: 'Siti Rahma',
+            orderNumber: 'ORD-2026-0042',
+            counterpartOnline: false,
+            connectionStatus: ChatConnectionStatus.live,
+            items: <ChatTimelineItem>[],
+          ),
+        );
+        await _pumpAdaptive(
+          tester,
+          ChangeNotifierProvider<ChatThreadViewModel>.value(
+            value: emptyVm,
+            child: const ChatThreadScreen(),
+          ),
+          size: const Size(844, 390),
+          textScale: 2.0,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
       'PendingApprovalScreen, UpdateRequiredScreen, CredentialScreen, and PresentScreen meet a11y guidelines',

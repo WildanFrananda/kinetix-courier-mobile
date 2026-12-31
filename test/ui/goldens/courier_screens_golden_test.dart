@@ -7,6 +7,8 @@ import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/screens/auth/login_screen.dart';
 import 'package:kinetix_courier/ui/screens/auth/pending_approval_screen.dart';
+import 'package:kinetix_courier/ui/screens/chat/chat_inbox_screen.dart';
+import 'package:kinetix_courier/ui/screens/chat/chat_thread_screen.dart';
 import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
 import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
 import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
@@ -14,6 +16,8 @@ import 'package:kinetix_courier/ui/screens/tracking/tracking_screen.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_inbox_view_model.dart';
+import 'package:kinetix_courier/viewmodels/chat/chat_thread_view_model.dart';
 import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
@@ -47,6 +51,24 @@ class _MockTrackingVm extends Mock implements TrackingViewModel {
 }
 
 class _MockOrderVm extends Mock implements OrderViewModel {
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
+  @override
+  bool get hasListeners => false;
+}
+
+class _MockChatInboxVm extends Mock implements ChatInboxViewModel {
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
+  @override
+  bool get hasListeners => false;
+}
+
+class _MockChatThreadVm extends Mock implements ChatThreadViewModel {
   @override
   void addListener(VoidCallback listener) {}
   @override
@@ -646,6 +668,102 @@ void main() {
       await expectLater(
         find.byType(PendingApprovalScreen),
         matchesGoldenFile('goldens/pending_approval_light.png'),
+      );
+    });
+  });
+
+  group('Chat screens goldens', () {
+    testWidgets('chat inbox dark', (WidgetTester tester) async {
+      final _MockChatInboxVm vm = new _MockChatInboxVm();
+      when(() => vm.unreadCount).thenReturn(2);
+      when(vm.refresh).thenAnswer((_) async {});
+      when(() => vm.state).thenReturn(
+        const ChatInboxLoaded(
+          conversations: <ChatConversation>[
+            ChatConversation(
+              id: 'conv-1',
+              counterpart: 'merchant-42a1b2c3',
+              orderNumber: 'ORD-2026-0042',
+              startedAtEpochMillis: 1735600000000,
+              unreadCount: 2,
+              counterpartOnline: true,
+              lastMessagePreview: 'Package sealed at counter 2.',
+              lastMessageAtEpochMillis: 1735600120000,
+            ),
+            ChatConversation(
+              id: 'conv-2',
+              counterpart: 'buyer-99f0e1d2',
+              orderNumber: 'ORD-2026-0039',
+              startedAtEpochMillis: 1735595000000,
+              unreadCount: 0,
+              counterpartOnline: false,
+              lastMessagePreview: 'Thank you for the fast delivery!',
+              lastMessageAtEpochMillis: 1735596000000,
+            ),
+          ],
+          connectionStatus: ChatConnectionStatus.live,
+        ),
+      );
+      await pumpGoldenScreen(
+        tester,
+        theme: KinetixTheme.dark(),
+        screen: ChangeNotifierProvider<ChatInboxViewModel>.value(
+          value: vm,
+          child: const ChatInboxScreen(),
+        ),
+      );
+      await expectLater(
+        find.byType(ChatInboxScreen),
+        matchesGoldenFile('goldens/chat_inbox_dark.png'),
+      );
+    });
+
+    testWidgets('chat thread dark', (WidgetTester tester) async {
+      final _MockChatThreadVm vm = new _MockChatThreadVm();
+      when(vm.refresh).thenAnswer((_) async {});
+      when(vm.loadOlderMessages).thenAnswer((_) async {});
+      when(vm.sendDraft).thenAnswer((_) async {});
+      when(() => vm.retryMessage(any())).thenAnswer((_) async {});
+      when(() => vm.state).thenReturn(
+        const ChatThreadLoaded(
+          conversationId: 'conv-1',
+          counterpartPrincipalId: 'merchant-42',
+          counterpartLabel: 'Kinetix Flagship Store',
+          orderNumber: 'ORD-2026-0042',
+          counterpartOnline: true,
+          connectionStatus: ChatConnectionStatus.live,
+          nextBefore: 'm-1',
+          items: <ChatTimelineItem>[
+            ChatTimelineItem(
+              localKey: 'msg:m-1',
+              messageId: 'm-1',
+              body: 'Order is sealed and waiting at the north loading dock.',
+              sentAtEpochMillis: 1735600000000,
+              isFromCourier: false,
+            ),
+            ChatTimelineItem(
+              localKey: 'msg:m-2',
+              messageId: 'm-2',
+              body: 'Copy that, pulling up in 3 minutes.',
+              sentAtEpochMillis: 1735600060000,
+              isFromCourier: true,
+              outgoingStatus: ChatOutgoingStatus.sent,
+              isReadByCounterpart: true,
+            ),
+          ],
+        ),
+      );
+      await pumpGoldenScreen(
+        tester,
+        theme: KinetixTheme.dark(),
+        screen: ChangeNotifierProvider<ChatThreadViewModel>.value(
+          value: vm,
+          child: const ChatThreadScreen(),
+        ),
+      );
+      await expectLater(
+        find.byType(ChatThreadScreen),
+        matchesGoldenFile('goldens/chat_thread_dark.png'),
       );
     });
   });
