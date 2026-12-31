@@ -51,3 +51,7 @@ class TwoFactorSettingsRoute extends AppRoute {
 
   final CurrentUser user;
 }
+
+class NotificationSettingsRoute extends AppRoute {
+  const NotificationSettingsRoute();
+}

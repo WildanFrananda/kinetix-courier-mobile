@@ -6,7 +6,7 @@ import 'package:retrofit/retrofit.dart';
 part '../../generated/services/auth/driver_api.g.dart';
 
 @RestApi()
-abstract class DriverApi {
+abstract interface class DriverApi {
   factory DriverApi(Dio dio, {String baseUrl}) = _DriverApi;
 
   @POST('${AppConfig.couriersPath}/register')

@@ -232,6 +232,16 @@ void main() {
             ),
             kinetixWalletBalanceCardPreview,
           ),
+          (
+            const KinetixComponentPreview(
+              name: 'Notification Permission Banner',
+              group: 'Courier Operations',
+              size: Size(412, 220),
+              includeIndonesian: true,
+              includeHighContrast: true,
+            ),
+            kinetixNotificationBannerPreview,
+          ),
         ];
 
     for (final (KinetixComponentPreview meta, Widget Function() builder)

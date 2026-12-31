@@ -2515,6 +2515,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credential error ({reason}).'**
   String errorCredentialUnknown(String reason);
+
+  /// No description provided for @errorRefusedNotificationDeviceRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This device could not be linked for push alerts. Try syncing again later.'**
+  String get errorRefusedNotificationDeviceRejected;
+
+  /// No description provided for @errorRefusedNotificationVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Device ownership verification did not match. Sync again to request a new check.'**
+  String get errorRefusedNotificationVerificationFailed;
+
+  /// No description provided for @errorRefusedNotificationRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Push verification was requested recently. Wait a moment before syncing again.'**
+  String get errorRefusedNotificationRateLimited;
+
+  /// No description provided for @errorServiceUnavailableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification service is temporarily unreachable. Try again shortly.'**
+  String get errorServiceUnavailableNotifications;
+
+  /// No description provided for @errorUnreadableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected response from notification service. Try again.'**
+  String get errorUnreadableNotifications;
+
+  /// No description provided for @accountNotificationsTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get accountNotificationsTileTitle;
+
+  /// No description provided for @accountNotificationsTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch alerts, call wake-ups, and device status'**
+  String get accountNotificationsTileSubtitle;
+
+  /// No description provided for @accountNotificationsBadgeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get accountNotificationsBadgeOn;
+
+  /// No description provided for @accountNotificationsBadgeVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get accountNotificationsBadgeVerifying;
+
+  /// No description provided for @accountNotificationsBadgeNeedsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs sync'**
+  String get accountNotificationsBadgeNeedsSync;
+
+  /// No description provided for @accountNotificationsBadgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get accountNotificationsBadgeOff;
+
+  /// No description provided for @notificationPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable dispatch & call alerts'**
+  String get notificationPromptTitle;
+
+  /// No description provided for @notificationPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications so new delivery jobs and voice calls wake this phone while the app is in the background.'**
+  String get notificationPromptBody;
+
+  /// No description provided for @notificationPromptEnableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable alerts'**
+  String get notificationPromptEnableAction;
+
+  /// No description provided for @notificationPromptSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notificationPromptSettingsAction;
+
+  /// No description provided for @notificationPromptDismissTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss notification reminder'**
+  String get notificationPromptDismissTooltip;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @notificationPermissionCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert permission'**
+  String get notificationPermissionCardTitle;
+
+  /// No description provided for @notificationPermissionBadgeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get notificationPermissionBadgeOn;
+
+  /// No description provided for @notificationPermissionBadgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get notificationPermissionBadgeOff;
+
+  /// No description provided for @notificationPermissionBadgeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get notificationPermissionBadgeBlocked;
+
+  /// No description provided for @notificationPermissionGrantedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can deliver dispatch assignments and incoming voice calls while Kinetix Courier runs in the background.'**
+  String get notificationPermissionGrantedBody;
+
+  /// No description provided for @notificationPermissionPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications to receive urgent delivery assignments and incoming buyer or merchant calls.'**
+  String get notificationPermissionPromptBody;
+
+  /// No description provided for @notificationPermissionDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are currently disabled. Enable them so you do not miss assigned deliveries.'**
+  String get notificationPermissionDeniedBody;
+
+  /// No description provided for @notificationPermissionBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is blocked in system settings. Open system settings to allow Kinetix Courier alerts.'**
+  String get notificationPermissionBlockedBody;
+
+  /// No description provided for @notificationAllowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationAllowAction;
+
+  /// No description provided for @notificationRequestingPermissionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting notification permission'**
+  String get notificationRequestingPermissionSemantics;
+
+  /// No description provided for @notificationOpenSystemSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get notificationOpenSystemSettingsAction;
+
+  /// No description provided for @notificationDeviceCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device registration'**
+  String get notificationDeviceCardTitle;
+
+  /// No description provided for @notificationDeviceBadgeRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get notificationDeviceBadgeRegistered;
+
+  /// No description provided for @notificationDeviceBadgeVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get notificationDeviceBadgeVerifying;
+
+  /// No description provided for @notificationDeviceBadgeRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooling down'**
+  String get notificationDeviceBadgeRateLimited;
+
+  /// No description provided for @notificationDeviceBadgeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get notificationDeviceBadgeRejected;
+
+  /// No description provided for @notificationDeviceBadgeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get notificationDeviceBadgeUnavailable;
+
+  /// No description provided for @notificationDeviceBadgeUnregistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not registered'**
+  String get notificationDeviceBadgeUnregistered;
+
+  /// No description provided for @notificationMetaPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get notificationMetaPlatform;
+
+  /// No description provided for @notificationMetaToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Device token'**
+  String get notificationMetaToken;
+
+  /// No description provided for @notificationMetaOwnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership'**
+  String get notificationMetaOwnership;
+
+  /// No description provided for @notificationTokenUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not issued yet'**
+  String get notificationTokenUnavailable;
+
+  /// No description provided for @notificationOwnershipVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified for this courier'**
+  String get notificationOwnershipVerified;
+
+  /// No description provided for @notificationOwnershipPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for silent check'**
+  String get notificationOwnershipPending;
+
+  /// No description provided for @notificationOwnershipRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for retry window'**
+  String get notificationOwnershipRateLimited;
+
+  /// No description provided for @notificationOwnershipRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by push service'**
+  String get notificationOwnershipRejected;
+
+  /// No description provided for @notificationOwnershipUnregistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked yet'**
+  String get notificationOwnershipUnregistered;
+
+  /// No description provided for @notificationSyncDeviceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync push device'**
+  String get notificationSyncDeviceAction;
+
+  /// No description provided for @notificationSyncingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing push device registration'**
+  String get notificationSyncingSemantics;
+
+  /// No description provided for @notificationSyncSucceededNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Push device registration synced.'**
+  String get notificationSyncSucceededNotice;
+
+  /// No description provided for @notificationChannelsCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert channels'**
+  String get notificationChannelsCardTitle;
+
+  /// No description provided for @notificationChannelDispatchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch & order alerts'**
+  String get notificationChannelDispatchName;
+
+  /// No description provided for @notificationChannelDispatchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'High-priority alerts for new delivery assignments and route updates.'**
+  String get notificationChannelDispatchDesc;
+
+  /// No description provided for @notificationChannelCallsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice calls'**
+  String get notificationChannelCallsName;
+
+  /// No description provided for @notificationChannelCallsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent wake-up alerts when a buyer or merchant calls on an active order.'**
+  String get notificationChannelCallsDesc;
+
+  /// No description provided for @notificationChannelGeneralName.
+  ///
+  /// In en, this message translates to:
+  /// **'General updates'**
+  String get notificationChannelGeneralName;
+
+  /// No description provided for @notificationChannelGeneralDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Account, verification, and operational status notices.'**
+  String get notificationChannelGeneralDesc;
+
+  /// No description provided for @notificationSignOutFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out automatically unlinks this handset so another courier will not receive your alerts.'**
+  String get notificationSignOutFooter;
 }
 
 class _AppLocalizationsDelegate

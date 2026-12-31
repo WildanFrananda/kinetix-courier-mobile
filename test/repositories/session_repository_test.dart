@@ -5,6 +5,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository_impl.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_source.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
@@ -24,6 +25,8 @@ class _MockRenewer extends Mock implements SessionRenewer {}
 class _MockFleet extends Mock implements FleetStanding {}
 
 class _MockHolderVault extends Mock implements HolderVault {}
+
+class _MockPush extends Mock implements PushNotificationRepository {}
 
 class _Proofs implements ClientProofSource {
   int fresh = 0;
@@ -53,6 +56,7 @@ void main() {
   late _MockRenewer renewer;
   late _MockFleet fleet;
   late _MockHolderVault holderVault;
+  late _MockPush push;
   late _Proofs proofs;
   late SessionRepositoryImpl sut;
 
@@ -148,6 +152,7 @@ void main() {
     renewer = new _MockRenewer();
     fleet = new _MockFleet();
     holderVault = new _MockHolderVault();
+    push = new _MockPush();
     proofs = new _Proofs();
     sut = new SessionRepositoryImpl(
       api,
@@ -156,11 +161,18 @@ void main() {
       fleet,
       new ClientProof(proofs),
       holderVault,
+      push,
     );
     when(() => store.save(any(), any())).thenAnswer((_) async {});
     when(() => store.clear()).thenAnswer((_) async {});
     when(() => store.rebind(any())).thenAnswer((_) async {});
     when(() => holderVault.forget()).thenAnswer((_) async {});
+    when(
+      () => push.registerDeviceIfNeeded(force: any(named: 'force')),
+    ).thenAnswer(
+      (_) async => const Ok<PushDeviceSnapshot>(PushDeviceSnapshot()),
+    );
+    when(() => push.forgetCurrentDevice(any())).thenAnswer((_) async {});
     when(
       () => fleet.check(any()),
     ).thenAnswer((_) async => const Ok<DriverProfile>(profile));

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kinetix_courier/core/config/app_check_mode.dart';
@@ -8,6 +9,7 @@ import 'package:kinetix_courier/core/config/app_config_check.dart';
 import 'package:kinetix_courier/core/logging/app_logger.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/services/attestation/app_check_activation.dart';
+import 'package:kinetix_courier/services/notification/push_background_handler.dart';
 import 'package:kinetix_courier/ui/app.dart';
 import 'package:kinetix_courier/ui/config_error_app.dart';
 
@@ -41,6 +43,10 @@ Future<void> main() async {
 
         return;
       }
+
+      FirebaseMessaging.onBackgroundMessage(
+        kinetixFirebaseMessagingBackgroundHandler,
+      );
 
       await configureDependencies();
       runApp(const KinetixCourierApp());

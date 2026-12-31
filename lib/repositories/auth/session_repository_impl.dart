@@ -8,6 +8,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_unavailable_exception.dart';
 import 'package:kinetix_courier/services/auth/answer_parser.dart';
@@ -28,6 +29,7 @@ class SessionRepositoryImpl implements SessionRepository {
     this._fleet,
     this._proof,
     this._holderVault,
+    this._push,
   );
 
   static const Duration _logoutTimeout = Duration(seconds: 5);
@@ -38,6 +40,7 @@ class SessionRepositoryImpl implements SessionRepository {
   final FleetStanding _fleet;
   final ClientProof _proof;
   final HolderVault _holderVault;
+  final PushNotificationRepository _push;
   final StreamController<bool> _twoFactorChanges =
       new StreamController<bool>.broadcast();
 
@@ -576,6 +579,7 @@ class SessionRepositoryImpl implements SessionRepository {
     final DriverSession? stored = await _store.read();
 
     if (stored != null) {
+      await _push.forgetCurrentDevice(stored);
       await _revoke(stored);
     }
 
@@ -686,6 +690,9 @@ class SessionRepositoryImpl implements SessionRepository {
       session,
       clock.now().toUtc().add(new Duration(seconds: expiresIn)),
     );
+    if (session.courierPrincipalId != null) {
+      unawaited(_push.registerDeviceIfNeeded());
+    }
 
     return new Ok<DriverSession>(session);
   }

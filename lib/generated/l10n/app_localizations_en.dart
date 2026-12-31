@@ -1399,4 +1399,187 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorCredentialUnknown(String reason) {
     return 'Credential error ($reason).';
   }
+
+  @override
+  String get errorRefusedNotificationDeviceRejected =>
+      'This device could not be linked for push alerts. Try syncing again later.';
+
+  @override
+  String get errorRefusedNotificationVerificationFailed =>
+      'Device ownership verification did not match. Sync again to request a new check.';
+
+  @override
+  String get errorRefusedNotificationRateLimited =>
+      'Push verification was requested recently. Wait a moment before syncing again.';
+
+  @override
+  String get errorServiceUnavailableNotifications =>
+      'Notification service is temporarily unreachable. Try again shortly.';
+
+  @override
+  String get errorUnreadableNotifications =>
+      'Unexpected response from notification service. Try again.';
+
+  @override
+  String get accountNotificationsTileTitle => 'Push notifications';
+
+  @override
+  String get accountNotificationsTileSubtitle =>
+      'Dispatch alerts, call wake-ups, and device status';
+
+  @override
+  String get accountNotificationsBadgeOn => 'Active';
+
+  @override
+  String get accountNotificationsBadgeVerifying => 'Verifying';
+
+  @override
+  String get accountNotificationsBadgeNeedsSync => 'Needs sync';
+
+  @override
+  String get accountNotificationsBadgeOff => 'Off';
+
+  @override
+  String get notificationPromptTitle => 'Enable dispatch & call alerts';
+
+  @override
+  String get notificationPromptBody =>
+      'Allow notifications so new delivery jobs and voice calls wake this phone while the app is in the background.';
+
+  @override
+  String get notificationPromptEnableAction => 'Enable alerts';
+
+  @override
+  String get notificationPromptSettingsAction => 'Open settings';
+
+  @override
+  String get notificationPromptDismissTooltip =>
+      'Dismiss notification reminder';
+
+  @override
+  String get notificationSettingsTitle => 'Push notifications';
+
+  @override
+  String get notificationPermissionCardTitle => 'Alert permission';
+
+  @override
+  String get notificationPermissionBadgeOn => 'Allowed';
+
+  @override
+  String get notificationPermissionBadgeOff => 'Off';
+
+  @override
+  String get notificationPermissionBadgeBlocked => 'Blocked';
+
+  @override
+  String get notificationPermissionGrantedBody =>
+      'This phone can deliver dispatch assignments and incoming voice calls while Kinetix Courier runs in the background.';
+
+  @override
+  String get notificationPermissionPromptBody =>
+      'Turn on notifications to receive urgent delivery assignments and incoming buyer or merchant calls.';
+
+  @override
+  String get notificationPermissionDeniedBody =>
+      'Notifications are currently disabled. Enable them so you do not miss assigned deliveries.';
+
+  @override
+  String get notificationPermissionBlockedBody =>
+      'Notification permission is blocked in system settings. Open system settings to allow Kinetix Courier alerts.';
+
+  @override
+  String get notificationAllowAction => 'Enable notifications';
+
+  @override
+  String get notificationRequestingPermissionSemantics =>
+      'Requesting notification permission';
+
+  @override
+  String get notificationOpenSystemSettingsAction => 'Open system settings';
+
+  @override
+  String get notificationDeviceCardTitle => 'Device registration';
+
+  @override
+  String get notificationDeviceBadgeRegistered => 'Verified';
+
+  @override
+  String get notificationDeviceBadgeVerifying => 'Verifying';
+
+  @override
+  String get notificationDeviceBadgeRateLimited => 'Cooling down';
+
+  @override
+  String get notificationDeviceBadgeRejected => 'Rejected';
+
+  @override
+  String get notificationDeviceBadgeUnavailable => 'Unavailable';
+
+  @override
+  String get notificationDeviceBadgeUnregistered => 'Not registered';
+
+  @override
+  String get notificationMetaPlatform => 'Platform';
+
+  @override
+  String get notificationMetaToken => 'Device token';
+
+  @override
+  String get notificationMetaOwnership => 'Ownership';
+
+  @override
+  String get notificationTokenUnavailable => 'Not issued yet';
+
+  @override
+  String get notificationOwnershipVerified => 'Verified for this courier';
+
+  @override
+  String get notificationOwnershipPending => 'Waiting for silent check';
+
+  @override
+  String get notificationOwnershipRateLimited => 'Waiting for retry window';
+
+  @override
+  String get notificationOwnershipRejected => 'Rejected by push service';
+
+  @override
+  String get notificationOwnershipUnregistered => 'Not linked yet';
+
+  @override
+  String get notificationSyncDeviceAction => 'Sync push device';
+
+  @override
+  String get notificationSyncingSemantics => 'Syncing push device registration';
+
+  @override
+  String get notificationSyncSucceededNotice =>
+      'Push device registration synced.';
+
+  @override
+  String get notificationChannelsCardTitle => 'Alert channels';
+
+  @override
+  String get notificationChannelDispatchName => 'Dispatch & order alerts';
+
+  @override
+  String get notificationChannelDispatchDesc =>
+      'High-priority alerts for new delivery assignments and route updates.';
+
+  @override
+  String get notificationChannelCallsName => 'Incoming voice calls';
+
+  @override
+  String get notificationChannelCallsDesc =>
+      'Urgent wake-up alerts when a buyer or merchant calls on an active order.';
+
+  @override
+  String get notificationChannelGeneralName => 'General updates';
+
+  @override
+  String get notificationChannelGeneralDesc =>
+      'Account, verification, and operational status notices.';
+
+  @override
+  String get notificationSignOutFooter =>
+      'Signing out automatically unlinks this handset so another courier will not receive your alerts.';
 }

@@ -56,6 +56,12 @@ abstract final class FailureMessageMapper {
         RefusedReason.invalidDispatchFilter =>
           l10n.errorRefusedInvalidDispatchFilter,
         RefusedReason.tooManyAttempts => l10n.errorRefusedTooManyAttempts,
+        RefusedReason.notificationDeviceRejected =>
+          l10n.errorRefusedNotificationDeviceRejected,
+        RefusedReason.notificationVerificationFailed =>
+          l10n.errorRefusedNotificationVerificationFailed,
+        RefusedReason.notificationRateLimited =>
+          l10n.errorRefusedNotificationRateLimited,
         RefusedReason.generic => l10n.errorRefusedGeneric,
       },
       ServiceUnavailableFailure(:final ServiceUnavailableReason reason) =>
@@ -71,6 +77,8 @@ abstract final class FailureMessageMapper {
           ServiceUnavailableReason.dispatches =>
             l10n.errorServiceUnavailableDispatches,
           ServiceUnavailableReason.wallet => l10n.errorServiceUnavailableWallet,
+          ServiceUnavailableReason.notifications =>
+            l10n.errorServiceUnavailableNotifications,
           ServiceUnavailableReason.noProof =>
             l10n.errorServiceUnavailableNoProof,
           ServiceUnavailableReason.proofUnverifiable =>
@@ -87,6 +95,8 @@ abstract final class FailureMessageMapper {
           UnreadableAnswerSource.fleet => l10n.errorUnreadableFleet,
           UnreadableAnswerSource.dispatches => l10n.errorUnreadableDispatches,
           UnreadableAnswerSource.wallet => l10n.errorUnreadableWallet,
+          UnreadableAnswerSource.notifications =>
+            l10n.errorUnreadableNotifications,
           UnreadableAnswerSource.seal => l10n.errorUnreadableSeal,
         },
       UntrustedClientFailure() => l10n.errorUntrustedClient,

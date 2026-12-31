@@ -5,7 +5,7 @@ import 'package:retrofit/retrofit.dart';
 part '../../generated/services/seal/seal_api.g.dart';
 
 @RestApi()
-abstract class SealApi {
+abstract interface class SealApi {
   factory SealApi(Dio dio, {String baseUrl}) = _SealApi;
 
   @POST('${AppConfig.sealPath}/courier-credentials')

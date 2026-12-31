@@ -23,6 +23,10 @@ import 'package:kinetix_courier/repositories/credential/credential_repository.da
     as _i431;
 import 'package:kinetix_courier/repositories/credential/credential_repository_impl.dart'
     as _i220;
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart'
+    as _i212;
+import 'package:kinetix_courier/repositories/notification/push_notification_repository_impl.dart'
+    as _i872;
 import 'package:kinetix_courier/repositories/order/order_repository.dart'
     as _i70;
 import 'package:kinetix_courier/repositories/order/order_repository_impl.dart'
@@ -57,6 +61,21 @@ import 'package:kinetix_courier/services/device/share_sheet.dart' as _i59;
 import 'package:kinetix_courier/services/device/store_launcher.dart' as _i33;
 import 'package:kinetix_courier/services/location/location_service.dart'
     as _i1004;
+import 'package:kinetix_courier/services/notification/device_notification_permission_service.dart'
+    as _i779;
+import 'package:kinetix_courier/services/notification/fcm_client.dart' as _i62;
+import 'package:kinetix_courier/services/notification/firebase_fcm_client.dart'
+    as _i976;
+import 'package:kinetix_courier/services/notification/flutter_local_notification_service.dart'
+    as _i746;
+import 'package:kinetix_courier/services/notification/local_notification_service.dart'
+    as _i331;
+import 'package:kinetix_courier/services/notification/notification_api.dart'
+    as _i586;
+import 'package:kinetix_courier/services/notification/notification_permission_service.dart'
+    as _i611;
+import 'package:kinetix_courier/services/notification/push_token_store.dart'
+    as _i615;
 import 'package:kinetix_courier/services/offline/offline_position_store.dart'
     as _i157;
 import 'package:kinetix_courier/services/seal/holder_runtime.dart' as _i485;
@@ -82,6 +101,8 @@ import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart
     as _i944;
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart'
     as _i90;
+import 'package:kinetix_courier/viewmodels/notification/notification_settings_view_model.dart'
+    as _i774;
 import 'package:kinetix_courier/viewmodels/order/order_view_model.dart'
     as _i148;
 import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart'
@@ -119,6 +140,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i59.ShareSheet>(() => _i59.ShareSheet());
     gh.lazySingleton<_i33.StoreLauncher>(() => _i33.StoreLauncher());
     gh.lazySingleton<_i1004.LocationService>(() => _i1004.LocationService());
+    gh.lazySingleton<_i615.PushTokenStore>(
+      () => _i615.PushTokenStore(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i157.OfflinePositionStore>(
       () => _i157.OfflinePositionStore(),
       dispose: (i) => i.dispose(),
@@ -151,6 +176,7 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       dispose: (i) => i.dispose(),
     );
+    gh.lazySingleton<_i62.FcmClient>(() => _i976.FirebaseFcmClient());
     gh.factory<_i634.UpdateRequiredViewModel>(
       () => _i634.UpdateRequiredViewModel(
         gh<_i662.AppRouterState>(),
@@ -166,6 +192,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i557.PodPhotoUploader>(
       () => _i557.PodPhotoUploader(gh<_i361.Dio>(instanceName: 'storage')),
     );
+    gh.lazySingleton<_i611.NotificationPermissionService>(
+      () => _i779.DeviceNotificationPermissionService(),
+    );
     gh.lazySingleton<_i840.DriverApi>(
       () => registerModule.driverApi(gh<_i361.Dio>()),
     );
@@ -174,6 +203,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i377.WalletApi>(
       () => registerModule.walletApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i586.NotificationApi>(
+      () => registerModule.notificationApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i331.LocalNotificationService>(
+      () => _i746.FlutterLocalNotificationService(),
+      dispose: (i) => i.dispose(),
     );
     gh.lazySingleton<_i654.ClientProof>(
       () => _i654.ClientProof(gh<_i327.ClientProofSource>()),
@@ -207,14 +243,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i857.FleetStanding>(
       () => _i857.FleetStanding(gh<_i840.DriverApi>()),
     );
-    gh.lazySingleton<_i822.SessionRepository>(
-      () => _i563.SessionRepositoryImpl(
-        gh<_i840.DriverApi>(),
+    gh.lazySingleton<_i212.PushNotificationRepository>(
+      () => _i872.PushNotificationRepositoryImpl(
+        gh<_i586.NotificationApi>(),
         gh<_i1042.TokenStore>(),
         gh<_i309.SessionRenewer>(),
-        gh<_i857.FleetStanding>(),
-        gh<_i654.ClientProof>(),
-        gh<_i841.HolderVault>(),
+        gh<_i615.PushTokenStore>(),
+        gh<_i62.FcmClient>(),
+        gh<_i331.LocalNotificationService>(),
+        gh<_i611.NotificationPermissionService>(),
       ),
       dispose: (i) => i.dispose(),
     );
@@ -222,20 +259,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i944.CredentialViewModel(
         gh<_i662.AppRouterState>(),
         gh<_i431.CredentialRepository>(),
-      ),
-    );
-    gh.factory<_i138.LoginViewModel>(
-      () => _i138.LoginViewModel(
-        gh<_i662.AppRouterState>(),
-        gh<_i822.SessionRepository>(),
-        gh<_i806.TurnstileConfig>(),
-      ),
-    );
-    gh.factory<_i490.RegisterViewModel>(
-      () => _i490.RegisterViewModel(
-        gh<_i662.AppRouterState>(),
-        gh<_i822.SessionRepository>(),
-        gh<_i806.TurnstileConfig>(),
       ),
     );
     gh.factory<_i90.PresentViewModel>(
@@ -264,6 +287,54 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i854.MapsLauncher>(),
       ),
     );
+    gh.lazySingleton<_i199.ConnectionRepository>(
+      () => _i442.ConnectionRepositoryImpl(
+        gh<_i224.ChannelClient>(),
+        gh<_i309.SessionRenewer>(),
+        gh<_i857.FleetStanding>(),
+        gh<_i1042.TokenStore>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
+    gh.factory<_i774.NotificationSettingsViewModel>(
+      () => _i774.NotificationSettingsViewModel(
+        gh<_i212.PushNotificationRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i754.AppRootViewModel>(
+      () => _i754.AppRootViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i199.ConnectionRepository>(),
+        gh<_i485.HolderRuntime>(),
+        gh<_i212.PushNotificationRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i822.SessionRepository>(
+      () => _i563.SessionRepositoryImpl(
+        gh<_i840.DriverApi>(),
+        gh<_i1042.TokenStore>(),
+        gh<_i309.SessionRenewer>(),
+        gh<_i857.FleetStanding>(),
+        gh<_i654.ClientProof>(),
+        gh<_i841.HolderVault>(),
+        gh<_i212.PushNotificationRepository>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
+    gh.factory<_i138.LoginViewModel>(
+      () => _i138.LoginViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i822.SessionRepository>(),
+        gh<_i806.TurnstileConfig>(),
+      ),
+    );
+    gh.factory<_i490.RegisterViewModel>(
+      () => _i490.RegisterViewModel(
+        gh<_i662.AppRouterState>(),
+        gh<_i822.SessionRepository>(),
+        gh<_i806.TurnstileConfig>(),
+      ),
+    );
     gh.factory<_i294.PendingApprovalViewModel>(
       () => _i294.PendingApprovalViewModel(
         gh<_i662.AppRouterState>(),
@@ -282,15 +353,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i662.AppRouterState>(),
       ),
     );
-    gh.lazySingleton<_i199.ConnectionRepository>(
-      () => _i442.ConnectionRepositoryImpl(
-        gh<_i224.ChannelClient>(),
-        gh<_i309.SessionRenewer>(),
-        gh<_i857.FleetStanding>(),
-        gh<_i1042.TokenStore>(),
-      ),
-      dispose: (i) => i.dispose(),
-    );
     gh.factory<_i971.TrackingViewModel>(
       () => _i971.TrackingViewModel(
         gh<_i662.AppRouterState>(),
@@ -299,13 +361,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i567.DutyRepository>(),
         gh<_i822.SessionRepository>(),
         gh<_i765.WalletRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i754.AppRootViewModel>(
-      () => _i754.AppRootViewModel(
-        gh<_i662.AppRouterState>(),
-        gh<_i199.ConnectionRepository>(),
-        gh<_i485.HolderRuntime>(),
+        gh<_i212.PushNotificationRepository>(),
       ),
     );
     return this;

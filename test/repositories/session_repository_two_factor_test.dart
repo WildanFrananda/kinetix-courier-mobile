@@ -4,6 +4,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository_impl.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 import 'package:kinetix_courier/services/auth/fleet_standing.dart';
@@ -23,6 +24,8 @@ class _MockFleet extends Mock implements FleetStanding {}
 class _MockProof extends Mock implements ClientProof {}
 
 class _MockVault extends Mock implements HolderVault {}
+
+class _MockPush extends Mock implements PushNotificationRepository {}
 
 const DriverSession _session = DriverSession(
   courierPrincipalId: CourierPrincipalId(
@@ -61,6 +64,7 @@ void main() {
   late _MockFleet fleet;
   late _MockProof proof;
   late _MockVault vault;
+  late _MockPush push;
   late SessionRepositoryImpl repo;
 
   setUpAll(() {
@@ -80,7 +84,16 @@ void main() {
     fleet = new _MockFleet();
     proof = new _MockProof();
     vault = new _MockVault();
-    repo = new SessionRepositoryImpl(api, store, renewer, fleet, proof, vault);
+    push = new _MockPush();
+    repo = new SessionRepositoryImpl(
+      api,
+      store,
+      renewer,
+      fleet,
+      proof,
+      vault,
+      push,
+    );
 
     when(() => store.read()).thenAnswer((_) async => _session);
     when(() => store.accessExpired()).thenAnswer((_) async => false);

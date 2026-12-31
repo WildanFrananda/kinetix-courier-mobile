@@ -25,10 +25,19 @@ class _AccountTab extends StatelessWidget {
       DriverProfile? profile,
       bool loading,
       Failure? error,
+      NotificationPermissionStatus notificationPermission,
+      PushRegistrationStatus pushStatus,
     ) = context
         .select<
           TrackingViewModel,
-          (CurrentUser?, DriverProfile?, bool, Failure?)
+          (
+            CurrentUser?,
+            DriverProfile?,
+            bool,
+            Failure?,
+            NotificationPermissionStatus,
+            PushRegistrationStatus,
+          )
         >(
           (TrackingViewModel model) => switch (model.state) {
             TrackingOnline(
@@ -36,11 +45,58 @@ class _AccountTab extends StatelessWidget {
               :final DriverProfile? driverProfile,
               :final bool loadingAccount,
               :final Failure? accountError,
+              :final NotificationPermissionStatus notificationPermissionStatus,
+              :final PushRegistrationStatus pushRegistrationStatus,
             ) =>
-              (accountUser, driverProfile, loadingAccount, accountError),
-            _ => (null, null, false, null),
+              (
+                accountUser,
+                driverProfile,
+                loadingAccount,
+                accountError,
+                notificationPermissionStatus,
+                pushRegistrationStatus,
+              ),
+            _ => (
+              null,
+              null,
+              false,
+              null,
+              NotificationPermissionStatus.granted,
+              PushRegistrationStatus.unregistered,
+            ),
           },
         );
+
+    final (
+      String notifBadgeLabel,
+      KinetixTone notifBadgeTone,
+      IconData notifBadgeIcon,
+    ) = switch (true) {
+      true
+          when notificationPermission != NotificationPermissionStatus.granted =>
+        (
+          l10n.accountNotificationsBadgeOff,
+          KinetixTone.warning,
+          Icons.notifications_off_outlined,
+        ),
+      true when pushStatus == PushRegistrationStatus.verificationPending => (
+        l10n.accountNotificationsBadgeVerifying,
+        KinetixTone.warning,
+        Icons.hourglass_top,
+      ),
+      true when pushStatus == PushRegistrationStatus.registered => (
+        l10n.accountNotificationsBadgeOn,
+        KinetixTone.success,
+        Icons.check,
+      ),
+      _ => (
+        l10n.accountNotificationsBadgeNeedsSync,
+        KinetixTone.neutral,
+        Icons.sync_outlined,
+      ),
+    };
+    final bool stackNotifBadge =
+        scale >= 1.4 || MediaQuery.sizeOf(context).width < 360;
 
     return KinetixPullToRefresh(
       onRefresh: () => vm.loadAccountProfile(force: true),
@@ -451,6 +507,49 @@ class _AccountTab extends StatelessWidget {
                       child: Icon(Icons.chevron_right),
                     ),
                     onTap: vm.openCredential,
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    key: const ValueKey<String>('account-notifications-tile'),
+                    leading: const ExcludeSemantics(
+                      child: Icon(Icons.notifications_outlined),
+                    ),
+                    title: Text(l10n.accountNotificationsTileTitle),
+                    subtitle: stackNotifBadge
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(l10n.accountNotificationsTileSubtitle),
+                              const SizedBox(height: 6),
+                              KinetixStatusPill(
+                                label: notifBadgeLabel,
+                                tone: notifBadgeTone,
+                                icon: notifBadgeIcon,
+                                compact: true,
+                              ),
+                            ],
+                          )
+                        : Text(l10n.accountNotificationsTileSubtitle),
+                    trailing: stackNotifBadge
+                        ? const ExcludeSemantics(
+                            child: Icon(Icons.chevron_right),
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              KinetixStatusPill(
+                                label: notifBadgeLabel,
+                                tone: notifBadgeTone,
+                                icon: notifBadgeIcon,
+                                compact: true,
+                              ),
+                              const SizedBox(width: 4),
+                              const ExcludeSemantics(
+                                child: Icon(Icons.chevron_right),
+                              ),
+                            ],
+                          ),
+                    onTap: vm.openNotificationSettings,
                   ),
                   const Divider(height: 1),
                   ListTile(

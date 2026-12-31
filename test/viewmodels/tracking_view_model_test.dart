@@ -7,6 +7,7 @@ import 'package:kinetix_courier/repositories/tracking/connection_repository.dart
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
@@ -23,6 +24,8 @@ class _MockDuty extends Mock implements DutyRepository {}
 class _MockSession extends Mock implements SessionRepository {}
 
 class _MockWallet extends Mock implements WalletRepository {}
+
+class _MockPush extends Mock implements PushNotificationRepository {}
 
 Order _order(int id) => new Order(
   id: new OrderId(id),
@@ -45,6 +48,7 @@ void main() {
   late _MockDuty duty;
   late _MockSession session;
   late _MockWallet wallet;
+  late _MockPush push;
   late AppRouterState router;
   late bool onDuty;
 
@@ -55,6 +59,8 @@ void main() {
   late StreamController<int> offlineQueueCtrl;
   late StreamController<JobUpdate> orderCtrl;
   late StreamController<bool> twoFactorCtrl;
+  late StreamController<PushDeviceSnapshot> pushSnapshotCtrl;
+  late StreamController<PushNotificationTap> pushTapCtrl;
   late StreamController<SessionEnd> endCtrl;
 
   setUpAll(() {
@@ -73,6 +79,7 @@ void main() {
     duty = new _MockDuty();
     session = new _MockSession();
     wallet = new _MockWallet();
+    push = new _MockPush();
     router = new AppRouterState();
     onDuty = false;
 
@@ -83,6 +90,8 @@ void main() {
     offlineQueueCtrl = StreamController<int>.broadcast();
     orderCtrl = StreamController<JobUpdate>.broadcast();
     twoFactorCtrl = StreamController<bool>.broadcast();
+    pushSnapshotCtrl = StreamController<PushDeviceSnapshot>.broadcast();
+    pushTapCtrl = StreamController<PushNotificationTap>.broadcast();
     endCtrl = StreamController<SessionEnd>.broadcast();
 
     when(() => conn.statusStream).thenAnswer((_) => statusCtrl.stream);
@@ -171,6 +180,20 @@ void main() {
         ),
       ),
     );
+    when(() => push.currentSnapshot).thenReturn(const PushDeviceSnapshot());
+    when(() => push.snapshots).thenAnswer((_) => pushSnapshotCtrl.stream);
+    when(() => push.taps).thenAnswer((_) => pushTapCtrl.stream);
+    when(
+      () => push.checkPermission(),
+    ).thenAnswer((_) async => NotificationPermissionStatus.granted);
+    when(
+      () => push.refreshLocalSnapshot(),
+    ).thenAnswer((_) async => const PushDeviceSnapshot());
+    when(
+      () => push.registerDeviceIfNeeded(force: any(named: 'force')),
+    ).thenAnswer(
+      (_) async => const Ok<PushDeviceSnapshot>(PushDeviceSnapshot()),
+    );
   });
 
   tearDown(() async {
@@ -181,11 +204,13 @@ void main() {
     await offlineQueueCtrl.close();
     await orderCtrl.close();
     await twoFactorCtrl.close();
+    await pushSnapshotCtrl.close();
+    await pushTapCtrl.close();
     await endCtrl.close();
   });
 
   TrackingViewModel build() =>
-      new TrackingViewModel(router, conn, orders, duty, session, wallet);
+      new TrackingViewModel(router, conn, orders, duty, session, wallet, push);
 
   Future<TrackingViewModel> connected() async {
     final TrackingViewModel vm = build();

@@ -3,4 +3,5 @@
     <color name="kinetix_brand_canvas">#131210</color>
     <color name="kinetix_splash_bg_light">#F7F5F0</color>
     <color name="kinetix_splash_bg_dark">#131210</color>
+    <color name="kinetix_notification_accent">#C2410C</color>
 </resources>

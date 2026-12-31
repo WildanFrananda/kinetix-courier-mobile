@@ -4,6 +4,8 @@ import 'package:kinetix_courier/models/auth/current_user.dart';
 import 'package:kinetix_courier/models/auth/driver_availability.dart';
 import 'package:kinetix_courier/models/auth/driver_profile.dart';
 import 'package:kinetix_courier/models/common/enums.dart';
+import 'package:kinetix_courier/models/notification/notification_permission_status.dart';
+import 'package:kinetix_courier/models/notification/push_registration_status.dart';
 import 'package:kinetix_courier/models/order/order.dart';
 import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
 import 'package:kinetix_courier/models/wallet/driver_wallet.dart';
@@ -60,6 +62,9 @@ class TrackingOnline extends TrackingState {
     this.loadingWallet = false,
     this.walletError,
     this.recentlyDeliveredOrder,
+    this.notificationPermissionStatus = NotificationPermissionStatus.granted,
+    this.pushRegistrationStatus = PushRegistrationStatus.unregistered,
+    this.notificationPromptDismissed = false,
   });
 
   final ConnectionStatus connection;
@@ -84,6 +89,9 @@ class TrackingOnline extends TrackingState {
   final bool loadingWallet;
   final Failure? walletError;
   final Order? recentlyDeliveredOrder;
+  final NotificationPermissionStatus notificationPermissionStatus;
+  final PushRegistrationStatus pushRegistrationStatus;
+  final bool notificationPromptDismissed;
 
   bool get hasMoreDispatches => nextDispatchCursor != null;
 
@@ -112,7 +120,11 @@ class TrackingOnline extends TrackingState {
             other.driverWallet == driverWallet &&
             other.loadingWallet == loadingWallet &&
             other.walletError == walletError &&
-            other.recentlyDeliveredOrder == recentlyDeliveredOrder);
+            other.recentlyDeliveredOrder == recentlyDeliveredOrder &&
+            other.notificationPermissionStatus ==
+                notificationPermissionStatus &&
+            other.pushRegistrationStatus == pushRegistrationStatus &&
+            other.notificationPromptDismissed == notificationPromptDismissed);
   }
 
   @override
@@ -139,5 +151,8 @@ class TrackingOnline extends TrackingState {
     loadingWallet,
     walletError,
     recentlyDeliveredOrder,
+    notificationPermissionStatus,
+    pushRegistrationStatus,
+    notificationPromptDismissed,
   ]);
 }

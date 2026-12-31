@@ -8,7 +8,7 @@ final RegExp _packageImportPattern = new RegExp(
 );
 final RegExp _stringLiteralPattern = new RegExp(r'''(['"])([^'"\n]*)\1''');
 final RegExp _classDeclPattern = new RegExp(
-  r'^(?:abstract\s+|sealed\s+|final\s+|base\s+|interface\s+|mixin\s+)?class\s+(_?\w+)\b([^\n{]*)',
+  r'^(?:abstract\s+|sealed\s+|final\s+|base\s+|interface\s+|mixin\s+)?class\s+(_?\w+)\b([^{]*)',
   multiLine: true,
 );
 final RegExp _disallowedFilenameTokenPattern = new RegExp(
@@ -488,6 +488,110 @@ class _GoodPartState extends State<_GoodPart> {}
 
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
+
+  test(
+    'enforces abstract interface class for all implemented abstract contracts in lib/',
+    () {
+      final RegExp bareAbstractPattern = new RegExp(
+        r'^abstract\s+class\s+(\w+)\b([^{]*)',
+        multiLine: true,
+      );
+      final RegExp implementsClausePattern = new RegExp(
+        r'\bimplements\s+([^{;]+)',
+      );
+      final RegExp identifierPattern = new RegExp(r'\b([A-Z]\w*)\b');
+
+      final Set<String> implementedTypes = <String>{};
+      final Map<String, String> bareAbstractContracts = <String, String>{};
+
+      for (final File file in _dartFiles(libDir)) {
+        final String rel = _relativeToLib(libDir, file);
+        final String source = file.readAsStringSync();
+
+        for (final RegExpMatch match in implementsClausePattern.allMatches(
+          source,
+        )) {
+          final String clause = match.group(1) ?? '';
+          for (final RegExpMatch idMatch in identifierPattern.allMatches(
+            clause,
+          )) {
+            implementedTypes.add(idMatch.group(1)!);
+          }
+        }
+
+        if (rel.startsWith('generated/')) {
+          continue;
+        }
+
+        for (final RegExpMatch match in bareAbstractPattern.allMatches(
+          source,
+        )) {
+          final String name = match.group(1)!;
+          final String header = match.group(2) ?? '';
+          if (header.contains('with _\$')) {
+            continue;
+          }
+          bareAbstractContracts[name] = rel;
+        }
+      }
+
+      final List<String> violations = <String>[
+        for (final MapEntry<String, String> entry
+            in bareAbstractContracts.entries)
+          if (implementedTypes.contains(entry.key))
+            '${entry.value} declares bare "abstract class ${entry.key}" even though it is implemented; use "abstract interface class ${entry.key}"',
+      ];
+
+      expect(violations, isEmpty, reason: violations.join('\n'));
+    },
+  );
+
+  test(
+    'enforces separate files for abstract interface contracts and their implementers in lib/',
+    () {
+      final RegExp interfacePattern = new RegExp(
+        r'^abstract\s+interface\s+class\s+(\w+)\b',
+        multiLine: true,
+      );
+      final RegExp classImplementsPattern = new RegExp(
+        r'^(?:abstract\s+|final\s+|base\s+|sealed\s+)?class\s+(\w+)[^{]*\bimplements\s+([^{;]+)',
+        multiLine: true,
+      );
+
+      final List<String> violations = <String>[];
+      for (final File file in _dartFiles(libDir)) {
+        final String rel = _relativeToLib(libDir, file);
+        if (rel.startsWith('generated/')) {
+          continue;
+        }
+
+        final String source = file.readAsStringSync();
+        final List<String> interfaces = <String>[
+          for (final RegExpMatch match in interfacePattern.allMatches(source))
+            match.group(1)!,
+        ];
+        if (interfaces.isEmpty) {
+          continue;
+        }
+
+        for (final RegExpMatch implMatch in classImplementsPattern.allMatches(
+          source,
+        )) {
+          final String implName = implMatch.group(1)!;
+          final String clause = implMatch.group(2) ?? '';
+          for (final String iface in interfaces) {
+            if (new RegExp(r'\b' + iface + r'\b').hasMatch(clause)) {
+              violations.add(
+                '$rel defines interface $iface and implementer $implName in the same file; split them into separate files',
+              );
+            }
+          }
+        }
+      }
+
+      expect(violations, isEmpty, reason: violations.join('\n'));
+    },
+  );
 
   test(
     'forbids fromEnvironment in lib/ and keeps appVersion synced with pubspec.yaml',

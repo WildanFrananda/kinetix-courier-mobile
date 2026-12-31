@@ -13,6 +13,9 @@ enum RefusedReason {
   emailAlreadyExists,
   invalidDispatchFilter,
   tooManyAttempts,
+  notificationDeviceRejected,
+  notificationVerificationFailed,
+  notificationRateLimited,
   generic,
 }
 

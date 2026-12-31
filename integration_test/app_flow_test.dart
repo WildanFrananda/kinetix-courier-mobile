@@ -12,6 +12,7 @@ import 'package:kinetix_courier/repositories/tracking/connection_repository.dart
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
 import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/state.dart';
@@ -396,6 +397,87 @@ class FakeWallet implements WalletRepository {
   Future<Result<DriverWallet>> balance() async => new Ok<DriverWallet>(current);
 }
 
+class FakePushNotifications implements PushNotificationRepository {
+  final StreamController<PushDeviceSnapshot> _snapshots =
+      new StreamController<PushDeviceSnapshot>.broadcast();
+  final StreamController<PushNotificationTap> _taps =
+      new StreamController<PushNotificationTap>.broadcast();
+  final StreamController<IncomingCallWakeup> _incomingCalls =
+      new StreamController<IncomingCallWakeup>.broadcast();
+
+  PushDeviceSnapshot snapshot = const PushDeviceSnapshot(
+    status: PushRegistrationStatus.registered,
+    currentToken: 'fcm-token-1234567890-abcdef',
+    registeredPrincipalId: '11111111-1111-4111-8111-111111111111',
+  );
+  NotificationPermissionStatus permission =
+      NotificationPermissionStatus.granted;
+  int syncCalls = 0;
+
+  @override
+  PushDeviceSnapshot get currentSnapshot => snapshot;
+
+  @override
+  Stream<PushDeviceSnapshot> get snapshots => _snapshots.stream;
+
+  @override
+  Stream<PushNotificationTap> get taps => _taps.stream;
+
+  @override
+  Stream<IncomingCallWakeup> get incomingCalls => _incomingCalls.stream;
+
+  @override
+  String get platformWireName => 'ANDROID';
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<void> onAppResumed() async {}
+
+  @override
+  Future<PushDeviceSnapshot> refreshLocalSnapshot() async => snapshot;
+
+  @override
+  Future<Result<PushDeviceSnapshot>> registerDeviceIfNeeded({
+    bool force = false,
+  }) async {
+    syncCalls++;
+    if (!_snapshots.isClosed) {
+      _snapshots.add(snapshot);
+    }
+
+    return new Ok<PushDeviceSnapshot>(snapshot);
+  }
+
+  @override
+  Future<Result<PushDeviceSnapshot>> handleVerificationChallenge({
+    required String nonce,
+    required String expiresAtIso,
+  }) async => new Ok<PushDeviceSnapshot>(snapshot);
+
+  @override
+  Future<void> forgetCurrentDevice(DriverSession session) async {}
+
+  @override
+  Future<NotificationPermissionStatus> checkPermission() async => permission;
+
+  @override
+  Future<NotificationPermissionStatus> requestPermission() async {
+    return permission = NotificationPermissionStatus.granted;
+  }
+
+  @override
+  Future<bool> openSystemNotificationSettings() async => true;
+
+  @override
+  Future<void> dispose() async {
+    await _snapshots.close();
+    await _taps.close();
+    await _incomingCalls.close();
+  }
+}
+
 Order _order(OrderStatus status) => new Order(
   id: const OrderId(5),
   status: status,
@@ -413,6 +495,7 @@ void main() {
   late FakeOrders orders;
   late FakeDuty duty;
   late FakeWallet wallet;
+  late FakePushNotifications push;
   late FakePreferencesStore preferencesStore;
 
   setUp(() async {
@@ -423,6 +506,7 @@ void main() {
     orders = new FakeOrders();
     duty = new FakeDuty();
     wallet = new FakeWallet();
+    push = new FakePushNotifications();
     preferencesStore = new FakePreferencesStore();
     getIt
       ..registerLazySingleton<SessionRepository>(() => session)
@@ -430,6 +514,7 @@ void main() {
       ..registerLazySingleton<OrderRepository>(() => orders)
       ..registerLazySingleton<DutyRepository>(() => duty)
       ..registerLazySingleton<WalletRepository>(() => wallet)
+      ..registerLazySingleton<PushNotificationRepository>(() => push)
       ..registerLazySingleton<AppPreferencesStore>(() => preferencesStore);
   });
 
@@ -439,6 +524,7 @@ void main() {
     await session.dispose();
     await orders.dispose();
     await duty.dispose();
+    await push.dispose();
   });
 
   Future<void> start(WidgetTester tester) async {
@@ -724,4 +810,43 @@ void main() {
       expect(find.text('On duty'), findsOneWidget);
     },
   );
+
+  testWidgets('account tab opens push notification settings and syncs device', (
+    WidgetTester tester,
+  ) async {
+    session.stored = _session;
+    await start(tester);
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    final Finder tile = find.byKey(
+      const ValueKey<String>('account-notifications-tile'),
+    );
+    await tester.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Device registration'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
+
+    final int beforeSync = push.syncCalls;
+    final Finder syncBtn = find.byKey(
+      const ValueKey<String>('notification-sync-device-button'),
+    );
+    await tester.scrollUntilVisible(
+      syncBtn,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(syncBtn);
+    await tester.pumpAndSettle();
+
+    expect(push.syncCalls, beforeSync + 1);
+    expect(find.text('Push device registration synced.'), findsOneWidget);
+  });
 }

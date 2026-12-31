@@ -6,6 +6,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
@@ -109,6 +110,8 @@ class _MockPresentVm extends Mock implements PresentViewModel {
 class _MockConnRepo extends Mock implements ConnectionRepository {}
 
 class _MockSessionRepo extends Mock implements SessionRepository {}
+
+class _MockPushRepo extends Mock implements PushNotificationRepository {}
 
 class _FakePreferencesStore extends Mock implements AppPreferencesStore {
   @override
@@ -509,11 +512,15 @@ void main() {
 
       final _MockConnRepo conn = new _MockConnRepo();
       final _MockSessionRepo session = new _MockSessionRepo();
+      final _MockPushRepo push = new _MockPushRepo();
       final _FakePreferencesStore prefsStore = new _FakePreferencesStore();
       when(session.currentSession).thenAnswer((_) async => null);
+      when(push.start).thenAnswer((_) async {});
+      when(push.onAppResumed).thenAnswer((_) async {});
       getIt
         ..registerLazySingleton<ConnectionRepository>(() => conn)
         ..registerLazySingleton<SessionRepository>(() => session)
+        ..registerLazySingleton<PushNotificationRepository>(() => push)
         ..registerLazySingleton<AppPreferencesStore>(() => prefsStore);
 
       final AppRouterState router = getIt<AppRouterState>()

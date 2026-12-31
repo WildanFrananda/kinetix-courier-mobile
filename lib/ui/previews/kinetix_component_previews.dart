@@ -8,6 +8,7 @@ import 'package:kinetix_courier/ui/widgets/common/kinetix_copyable_detail_row.da
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_notification_banner.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_pod_preview.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
@@ -495,6 +496,28 @@ Widget kinetixWalletBalanceCardPreview() => Builder(
           onToggleVisibility: _noop,
         ),
       ],
+    );
+  },
+);
+
+@KinetixComponentPreview(
+  name: 'Notification Permission Banner',
+  group: 'Courier Operations',
+  size: Size(412, 220),
+  includeIndonesian: true,
+  includeHighContrast: true,
+)
+Widget kinetixNotificationBannerPreview() => Builder(
+  builder: (BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
+    return KinetixNotificationBanner(
+      title: l10n.notificationPromptTitle,
+      body: l10n.notificationPromptBody,
+      actionLabel: l10n.notificationPromptEnableAction,
+      dismissTooltip: l10n.notificationPromptDismissTooltip,
+      onAction: _noop,
+      onDismiss: _noop,
     );
   },
 );

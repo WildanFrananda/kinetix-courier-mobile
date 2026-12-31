@@ -1403,4 +1403,187 @@ class AppLocalizationsId extends AppLocalizations {
   String errorCredentialUnknown(String reason) {
     return 'Kesalahan kredensial ($reason).';
   }
+
+  @override
+  String get errorRefusedNotificationDeviceRejected =>
+      'Perangkat ini belum dapat ditautkan untuk notifikasi push. Coba sinkronkan lagi nanti.';
+
+  @override
+  String get errorRefusedNotificationVerificationFailed =>
+      'Verifikasi kepemilikan perangkat tidak cocok. Sinkronkan ulang untuk meminta pemeriksaan baru.';
+
+  @override
+  String get errorRefusedNotificationRateLimited =>
+      'Verifikasi push baru saja diminta. Tunggu sebentar sebelum menyinkronkan lagi.';
+
+  @override
+  String get errorServiceUnavailableNotifications =>
+      'Layanan notifikasi sedang tidak dapat dijangkau. Coba lagi sebentar lagi.';
+
+  @override
+  String get errorUnreadableNotifications =>
+      'Respons tidak terduga dari layanan notifikasi. Coba lagi.';
+
+  @override
+  String get accountNotificationsTileTitle => 'Notifikasi push';
+
+  @override
+  String get accountNotificationsTileSubtitle =>
+      'Peringatan tugas, panggilan masuk, dan status perangkat';
+
+  @override
+  String get accountNotificationsBadgeOn => 'Aktif';
+
+  @override
+  String get accountNotificationsBadgeVerifying => 'Verifikasi';
+
+  @override
+  String get accountNotificationsBadgeNeedsSync => 'Perlu sinkron';
+
+  @override
+  String get accountNotificationsBadgeOff => 'Nonaktif';
+
+  @override
+  String get notificationPromptTitle => 'Aktifkan peringatan tugas & panggilan';
+
+  @override
+  String get notificationPromptBody =>
+      'Izinkan notifikasi agar penugasan pengantaran baru dan panggilan suara tetap masuk saat aplikasi di latar belakang.';
+
+  @override
+  String get notificationPromptEnableAction => 'Aktifkan';
+
+  @override
+  String get notificationPromptSettingsAction => 'Buka pengaturan';
+
+  @override
+  String get notificationPromptDismissTooltip => 'Tutup pengingat notifikasi';
+
+  @override
+  String get notificationSettingsTitle => 'Notifikasi push';
+
+  @override
+  String get notificationPermissionCardTitle => 'Izin notifikasi';
+
+  @override
+  String get notificationPermissionBadgeOn => 'Diizinkan';
+
+  @override
+  String get notificationPermissionBadgeOff => 'Nonaktif';
+
+  @override
+  String get notificationPermissionBadgeBlocked => 'Diblokir';
+
+  @override
+  String get notificationPermissionGrantedBody =>
+      'Perangkat ini dapat menerima penugasan pengantaran dan panggilan suara masuk saat Kinetix Courier berjalan di latar belakang.';
+
+  @override
+  String get notificationPermissionPromptBody =>
+      'Aktifkan notifikasi untuk menerima penugasan pengantaran mendesak dan panggilan suara dari pembeli atau toko.';
+
+  @override
+  String get notificationPermissionDeniedBody =>
+      'Notifikasi saat ini dinonaktifkan. Aktifkan agar Anda tidak melewatkan pengantaran yang ditugaskan.';
+
+  @override
+  String get notificationPermissionBlockedBody =>
+      'Izin notifikasi diblokir di pengaturan sistem. Buka pengaturan sistem untuk mengizinkan notifikasi Kinetix Courier.';
+
+  @override
+  String get notificationAllowAction => 'Aktifkan notifikasi';
+
+  @override
+  String get notificationRequestingPermissionSemantics =>
+      'Meminta izin notifikasi';
+
+  @override
+  String get notificationOpenSystemSettingsAction => 'Buka pengaturan sistem';
+
+  @override
+  String get notificationDeviceCardTitle => 'Registrasi perangkat';
+
+  @override
+  String get notificationDeviceBadgeRegistered => 'Terverifikasi';
+
+  @override
+  String get notificationDeviceBadgeVerifying => 'Verifikasi';
+
+  @override
+  String get notificationDeviceBadgeRateLimited => 'Menunggu';
+
+  @override
+  String get notificationDeviceBadgeRejected => 'Ditolak';
+
+  @override
+  String get notificationDeviceBadgeUnavailable => 'Tidak tersedia';
+
+  @override
+  String get notificationDeviceBadgeUnregistered => 'Belum terdaftar';
+
+  @override
+  String get notificationMetaPlatform => 'Platform';
+
+  @override
+  String get notificationMetaToken => 'Token perangkat';
+
+  @override
+  String get notificationMetaOwnership => 'Kepemilikan';
+
+  @override
+  String get notificationTokenUnavailable => 'Belum diterbitkan';
+
+  @override
+  String get notificationOwnershipVerified => 'Terverifikasi untuk kurir ini';
+
+  @override
+  String get notificationOwnershipPending => 'Menunggu verifikasi senyap';
+
+  @override
+  String get notificationOwnershipRateLimited => 'Menunggu jeda coba ulang';
+
+  @override
+  String get notificationOwnershipRejected => 'Ditolak layanan push';
+
+  @override
+  String get notificationOwnershipUnregistered => 'Belum ditautkan';
+
+  @override
+  String get notificationSyncDeviceAction => 'Sinkronkan perangkat push';
+
+  @override
+  String get notificationSyncingSemantics =>
+      'Menyinkronkan registrasi perangkat push';
+
+  @override
+  String get notificationSyncSucceededNotice =>
+      'Registrasi perangkat push tersinkron.';
+
+  @override
+  String get notificationChannelsCardTitle => 'Saluran peringatan';
+
+  @override
+  String get notificationChannelDispatchName => 'Tugas & pembaruan pesanan';
+
+  @override
+  String get notificationChannelDispatchDesc =>
+      'Peringatan prioritas tinggi untuk penugasan pengantaran baru dan perubahan rute.';
+
+  @override
+  String get notificationChannelCallsName => 'Panggilan suara masuk';
+
+  @override
+  String get notificationChannelCallsDesc =>
+      'Peringatan mendesak saat pembeli atau toko menelepon pada pesanan aktif.';
+
+  @override
+  String get notificationChannelGeneralName => 'Pembaruan umum';
+
+  @override
+  String get notificationChannelGeneralDesc =>
+      'Pemberitahuan akun, verifikasi, dan status operasional.';
+
+  @override
+  String get notificationSignOutFooter =>
+      'Keluar akun otomatis melepas tautan perangkat ini agar kurir lain tidak menerima notifikasi Anda.';
 }

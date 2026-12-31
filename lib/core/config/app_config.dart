@@ -62,5 +62,7 @@ abstract final class AppConfig {
 
   static const String paymentPath = '/api/v1/payment';
 
+  static const String notificationsPath = '/api/v1/notifications';
+
   static const String driverSocketPath = '/ws/v1/events';
 }

@@ -6,6 +6,7 @@ export 'package:kinetix_courier/state/auth/session_end.dart';
 export 'package:kinetix_courier/state/auth/two_factor_settings_state.dart';
 export 'package:kinetix_courier/state/credential/credential_ui_state.dart';
 export 'package:kinetix_courier/state/credential/present_ui_state.dart';
+export 'package:kinetix_courier/state/notification/notification_settings_state.dart';
 export 'package:kinetix_courier/state/order/job_update.dart';
 export 'package:kinetix_courier/state/order/order_ui_state.dart';
 export 'package:kinetix_courier/state/tracking/tracking_state.dart';

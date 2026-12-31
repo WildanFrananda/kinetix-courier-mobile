@@ -6,6 +6,7 @@ import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/mixins/safe_notify_mixin.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
 import 'package:kinetix_courier/repositories/order/order_repository.dart';
 import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
 import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
@@ -23,8 +24,10 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     this._duty,
     this._session,
     this._wallet,
+    this._push,
   ) {
     _offlineQueuedCount = _duty.queuedOfflineCount;
+    _pushRegistrationStatus = _push.currentSnapshot.status;
     _connSub = _connection.statusStream.listen(_onStatus);
     _pingSub = _duty.sent.listen(_onPing);
     _availabilitySub = _duty.availability.listen(_onAvailability);
@@ -34,6 +37,8 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     _twoFactorSub = _session.twoFactorEnabledChanges.listen(
       _onTwoFactorEnabledChanged,
     );
+    _pushSnapshotSub = _push.snapshots.listen(_onPushSnapshot);
+    _pushTapSub = _push.taps.listen(_onPushTap);
     _endSub = _connection.sessionEnded.listen(
       (SessionEnd end) => unawaited(_onSessionEnded(end)),
     );
@@ -48,6 +53,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   final DutyRepository _duty;
   final SessionRepository _session;
   final WalletRepository _wallet;
+  final PushNotificationRepository _push;
 
   StreamSubscription<ConnectionStatus>? _connSub;
   StreamSubscription<TelemetryPing>? _pingSub;
@@ -56,6 +62,8 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   StreamSubscription<int>? _offlineQueueSub;
   StreamSubscription<JobUpdate>? _jobSub;
   StreamSubscription<bool>? _twoFactorSub;
+  StreamSubscription<PushDeviceSnapshot>? _pushSnapshotSub;
+  StreamSubscription<PushNotificationTap>? _pushTapSub;
   StreamSubscription<SessionEnd>? _endSub;
 
   TrackingState _state = const TrackingConnecting();
@@ -87,10 +95,60 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
   bool _walletLoadedOnce = false;
   Failure? _walletError;
   Order? _recentlyDeliveredOrder;
+  NotificationPermissionStatus _notificationPermissionStatus =
+      NotificationPermissionStatus.granted;
+  PushRegistrationStatus _pushRegistrationStatus =
+      PushRegistrationStatus.unregistered;
+  bool _notificationPromptDismissed = false;
 
   TrackingState get state => _state;
 
   Future<void> openSettings() => _duty.openAppSettings();
+
+  void openNotificationSettings() {
+    _router.push(const NotificationSettingsRoute());
+  }
+
+  Future<void> refreshNotificationStatus() async {
+    final (
+      NotificationPermissionStatus permission,
+      PushDeviceSnapshot snapshot,
+    ) = await (
+      _push.checkPermission(),
+      _push.refreshLocalSnapshot(),
+    ).wait;
+    if (isDisposed) {
+      return;
+    }
+
+    _notificationPermissionStatus = permission;
+    _pushRegistrationStatus = snapshot.status;
+    _recompute();
+  }
+
+  Future<void> requestNotificationPermission() async {
+    final NotificationPermissionStatus permission = await _push
+        .requestPermission();
+    if (isDisposed) {
+      return;
+    }
+
+    _notificationPermissionStatus = permission;
+    _recompute();
+  }
+
+  Future<void> openSystemNotificationSettings() async {
+    await _push.openSystemNotificationSettings();
+  }
+
+  void dismissNotificationPrompt() {
+    if (_notificationPromptDismissed) {
+      return;
+    }
+
+    _notificationPromptDismissed = true;
+    _recompute();
+  }
 
   void openOrder(Order order) {
     if (_isActiveOrder(order)) {
@@ -247,6 +305,7 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     if (force || !_walletLoadedOnce) {
       unawaited(refreshWallet());
     }
+    unawaited(refreshNotificationStatus());
 
     if (_loadingAccount || (_accountLoadedOnce && !force) || isDisposed) {
       return;
@@ -302,6 +361,8 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     }
 
     await _connection.connect(s);
+    unawaited(refreshNotificationStatus());
+    unawaited(_push.registerDeviceIfNeeded());
   }
 
   Future<void> toggleDuty() async {
@@ -397,6 +458,39 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
 
     _accountUser = current.copyWith(isTwoFactorEnabled: enabled);
     _recompute();
+  }
+
+  void _onPushSnapshot(PushDeviceSnapshot snapshot) {
+    if (_pushRegistrationStatus == snapshot.status || isDisposed) {
+      return;
+    }
+
+    _pushRegistrationStatus = snapshot.status;
+    _recompute();
+  }
+
+  void _onPushTap(PushNotificationTap tap) {
+    if (isDisposed) {
+      return;
+    }
+
+    if (tap case DispatchNotificationTap(
+      :final int? orderId,
+      :final String? orderNumber,
+    )) {
+      for (final Order active in _activeOrders) {
+        final bool idMatches = orderId != null && active.id.value == orderId;
+        final bool numberMatches =
+            orderNumber != null && active.orderNumber == orderNumber;
+        if (idMatches || numberMatches) {
+          openOrder(active);
+
+          return;
+        }
+      }
+
+      unawaited(refreshDispatches());
+    }
   }
 
   void _onPing(TelemetryPing p) {
@@ -526,6 +620,9 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
       loadingWallet: _loadingWallet,
       walletError: _walletError,
       recentlyDeliveredOrder: _recentlyDeliveredOrder,
+      notificationPermissionStatus: _notificationPermissionStatus,
+      pushRegistrationStatus: _pushRegistrationStatus,
+      notificationPromptDismissed: _notificationPromptDismissed,
     );
     safeNotifyListeners();
   }
@@ -539,6 +636,8 @@ class TrackingViewModel extends ChangeNotifier with SafeNotifyMixin {
     unawaited(_offlineQueueSub?.cancel());
     unawaited(_jobSub?.cancel());
     unawaited(_twoFactorSub?.cancel());
+    unawaited(_pushSnapshotSub?.cancel());
+    unawaited(_pushTapSub?.cancel());
     unawaited(_endSub?.cancel());
     super.dispose();
   }

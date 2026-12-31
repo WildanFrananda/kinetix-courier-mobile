@@ -8,6 +8,7 @@ enum UnreadableAnswerSource {
   fleet,
   dispatches,
   wallet,
+  notifications,
   seal,
 }
 

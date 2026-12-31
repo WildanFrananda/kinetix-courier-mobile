@@ -68,6 +68,7 @@ class _OnlineView extends StatelessWidget {
             ),
             const _TrackingMessageBanner(),
             const SizedBox(height: 14),
+            const _NotificationPromptSection(),
             const _WalletBalanceSection(),
             const _ShiftSummaryStrip(),
             const _ActiveOrdersSection(),

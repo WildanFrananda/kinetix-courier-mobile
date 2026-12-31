@@ -5,7 +5,7 @@ import 'package:retrofit/retrofit.dart';
 part '../../generated/services/wallet/wallet_api.g.dart';
 
 @RestApi()
-abstract class WalletApi {
+abstract interface class WalletApi {
   factory WalletApi(Dio dio, {String baseUrl}) = _WalletApi;
 
   @GET('${AppConfig.paymentPath}/wallet/driver/balance')
