@@ -1,9 +1,12 @@
+import 'dart:collection';
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kinetix_courier/core/app_logger.dart';
-import 'package:kinetix_courier/models/ids.dart';
-import 'package:kinetix_courier/models/telemetry_ping.dart';
+import 'package:kinetix_courier/core/logging/app_logger.dart';
+import 'package:kinetix_courier/models/common/ids.dart';
+import 'package:kinetix_courier/models/tracking/telemetry_ping.dart';
+import 'package:kinetix_courier/services/storage/hive_init.dart';
 
 typedef PositionBoxOpener = Future<LazyBox<Map<dynamic, dynamic>>> Function();
 
@@ -31,10 +34,12 @@ class OfflinePositionStore {
   final PositionBoxOpener _open;
   final int capacity;
 
+  final SplayTreeSet<String> _index = new SplayTreeSet<String>(_compareKeys);
+
   Future<LazyBox<Map<dynamic, dynamic>>>? _box;
 
   static Future<LazyBox<Map<dynamic, dynamic>>> _openOnDevice() async {
-    await Hive.initFlutter();
+    await HiveInit.ensureInitialized();
 
     return Hive.openLazyBox<Map<dynamic, dynamic>>(boxName);
   }
@@ -45,30 +50,72 @@ class OfflinePositionStore {
     return box.length;
   }
 
-  Future<void> add(DriverId owner, TelemetryPing ping) async {
+  Future<int> countForOwner(CourierPrincipalId owner) async {
     final LazyBox<Map<dynamic, dynamic>> box = await _opened();
+    _syncIndex(box);
 
-    await box.put(_keyOf(owner, ping.recordedAt), _encode(ping));
+    final String prefix = '${owner.value}$_ownerSeparator';
+    int total = 0;
+
+    for (final String key in _index) {
+      if (key.startsWith(prefix)) {
+        total++;
+      }
+    }
+
+    return total;
+  }
+
+  Future<void> add(CourierPrincipalId owner, TelemetryPing ping) async {
+    final LazyBox<Map<dynamic, dynamic>> box = await _opened();
+    final String key = _keyOf(owner, ping.recordedAt);
+
+    await box.put(key, _encode(ping));
+    _syncIndex(box);
+    _index.add(key);
 
     final int excess = box.length - capacity;
 
     if (excess > 0) {
-      await box.deleteAll(
-        _oldestFirst(box.keys.whereType<String>()).take(excess),
-      );
+      final List<String> evicted = <String>[];
+
+      for (int i = 0; i < excess && _index.isNotEmpty; i++) {
+        final String oldestKey = _index.first;
+        _index.remove(oldestKey);
+        evicted.add(oldestKey);
+      }
+
+      if (evicted.isNotEmpty) {
+        await box.deleteAll(evicted);
+      }
     }
   }
 
-  Future<List<TelemetryPing>> oldest(DriverId owner, int limit) async {
+  Future<List<TelemetryPing>> oldest(
+    CourierPrincipalId owner,
+    int limit,
+  ) async {
     final LazyBox<Map<dynamic, dynamic>> box = await _opened();
-    final List<TelemetryPing> pings = <TelemetryPing>[];
+    _syncIndex(box);
 
-    for (final String key in _keysOf(box, owner).take(limit)) {
+    final String prefix = '${owner.value}$_ownerSeparator';
+    final List<TelemetryPing> pings = <TelemetryPing>[];
+    final List<String> candidates = <String>[
+      for (final String key in _index)
+        if (key.startsWith(prefix)) key,
+    ];
+
+    for (final String key in candidates) {
+      if (pings.length >= limit) {
+        break;
+      }
+
       final Map<dynamic, dynamic>? raw = await box.get(key);
       final TelemetryPing? ping = raw == null ? null : _decode(raw);
 
       if (ping == null) {
         await box.delete(key);
+        _index.remove(key);
       } else {
         pings.add(ping);
       }
@@ -77,25 +124,58 @@ class OfflinePositionStore {
     return pings;
   }
 
-  Future<void> remove(DriverId owner, Iterable<TelemetryPing> pings) async {
+  Future<void> remove(
+    CourierPrincipalId owner,
+    Iterable<TelemetryPing> pings,
+  ) async {
     final LazyBox<Map<dynamic, dynamic>> box = await _opened();
-
-    await box.deleteAll(<String>[
+    final List<String> keys = <String>[
       for (final TelemetryPing ping in pings) _keyOf(owner, ping.recordedAt),
-    ]);
+    ];
+
+    await box.deleteAll(keys);
+    _index.removeAll(keys);
   }
 
   Future<int> discardRecordedBefore(DateTime cutoff) async {
     final LazyBox<Map<dynamic, dynamic>> box = await _opened();
-    final String limit = _moment(cutoff);
-    final List<String> stale = <String>[
-      for (final String key in box.keys.whereType<String>())
-        if ((_momentOf(key) ?? '').compareTo(limit) < 0) key,
-    ];
+    _syncIndex(box);
 
-    await box.deleteAll(stale);
+    final String limit = _moment(cutoff);
+    final List<String> stale = <String>[];
+
+    while (_index.isNotEmpty &&
+        (_momentOf(_index.first) ?? '').compareTo(limit) < 0) {
+      final String key = _index.first;
+      _index.remove(key);
+      stale.add(key);
+    }
+
+    if (stale.isNotEmpty) {
+      await box.deleteAll(stale);
+    }
 
     return stale.length;
+  }
+
+  @disposeMethod
+  Future<void> dispose() async {
+    final Future<LazyBox<Map<dynamic, dynamic>>>? opening = _box;
+    _box = null;
+    _index.clear();
+
+    if (opening == null) {
+      return;
+    }
+
+    try {
+      final LazyBox<Map<dynamic, dynamic>> box = await opening;
+      if (box.isOpen) {
+        await box.close();
+      }
+    } on Object catch (e) {
+      AppLogger.debug('offline position box close skipped: $e');
+    }
   }
 
   Future<LazyBox<Map<dynamic, dynamic>>> _opened() async {
@@ -134,27 +214,37 @@ class OfflinePositionStore {
       await box.deleteAll(orphans);
     }
 
+    _index
+      ..clear()
+      ..addAll(box.keys.whereType<String>());
+
     return box;
   }
 
-  List<String> _keysOf(LazyBox<Map<dynamic, dynamic>> box, DriverId owner) {
-    final String prefix = '${owner.value}$_ownerSeparator';
+  void _syncIndex(LazyBox<Map<dynamic, dynamic>> box) {
+    if (_index.length == box.length) {
+      return;
+    }
 
-    return box.keys
-        .whereType<String>()
-        .where((String key) => key.startsWith(prefix))
-        .toList()
-      ..sort();
+    _index
+      ..clear()
+      ..addAll(
+        box.keys.whereType<String>().where(
+          (String key) => _momentOf(key) != null,
+        ),
+      );
   }
 
-  List<String> _oldestFirst(Iterable<String> keys) {
-    return keys.toList()..sort(
-      (String a, String b) =>
-          (_momentOf(a) ?? '').compareTo(_momentOf(b) ?? ''),
-    );
+  static int _compareKeys(String a, String b) {
+    final int momentDiff = (_momentOf(a) ?? '').compareTo(_momentOf(b) ?? '');
+    if (momentDiff != 0) {
+      return momentDiff;
+    }
+
+    return a.compareTo(b);
   }
 
-  String _keyOf(DriverId owner, DateTime at) {
+  String _keyOf(CourierPrincipalId owner, DateTime at) {
     return '${owner.value}$_ownerSeparator${_moment(at)}';
   }
 
@@ -165,10 +255,15 @@ class OfflinePositionStore {
     );
   }
 
-  String? _momentOf(String key) {
+  static String? _momentOf(String key) {
     final int separator = key.indexOf(_ownerSeparator);
 
-    if (separator <= 0 || int.tryParse(key.substring(0, separator)) == null) {
+    if (separator <= 0) {
+      return null;
+    }
+
+    final String owner = key.substring(0, separator);
+    if (owner.isEmpty || owner.contains(_ownerSeparator)) {
       return null;
     }
 

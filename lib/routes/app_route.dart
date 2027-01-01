@@ -1,4 +1,5 @@
-import 'package:kinetix_courier/models/order.dart';
+import 'package:kinetix_courier/models/auth/current_user.dart';
+import 'package:kinetix_courier/models/order/order.dart';
 
 sealed class AppRoute {
   const AppRoute();
@@ -21,7 +22,10 @@ class PendingApprovalRoute extends AppRoute {
 }
 
 class UpdateRequiredRoute extends AppRoute {
-  const UpdateRequiredRoute();
+  const UpdateRequiredRoute({this.minimumVersion, this.storeUrl});
+
+  final String? minimumVersion;
+  final String? storeUrl;
 }
 
 class TrackingRoute extends AppRoute {
@@ -40,4 +44,34 @@ class CredentialRoute extends AppRoute {
 
 class PresentRoute extends AppRoute {
   const PresentRoute();
+}
+
+class TwoFactorSettingsRoute extends AppRoute {
+  const TwoFactorSettingsRoute({required this.user});
+
+  final CurrentUser user;
+}
+
+class NotificationSettingsRoute extends AppRoute {
+  const NotificationSettingsRoute();
+}
+
+class ChatInboxRoute extends AppRoute {
+  const ChatInboxRoute();
+}
+
+class ChatThreadRoute extends AppRoute {
+  const ChatThreadRoute({
+    required this.conversationId,
+    required this.counterpartPrincipalId,
+    required this.counterpartLabel,
+    this.orderNumber,
+    this.counterpartOnline = false,
+  });
+
+  final String conversationId;
+  final String counterpartPrincipalId;
+  final String counterpartLabel;
+  final String? orderNumber;
+  final bool counterpartOnline;
 }

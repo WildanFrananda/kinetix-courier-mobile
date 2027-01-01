@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_unavailable_exception.dart';
@@ -15,13 +16,6 @@ import 'package:kinetix_courier/services/auth/token_store.dart';
 @lazySingleton
 class SessionRenewer {
   SessionRenewer(this._api, this._store, this._proof);
-
-  static const String _lost =
-      'The connection dropped while the session was being renewed, so it '
-      'cannot be renewed safely. Sign in again.';
-  static const String _otherClient =
-      'This session was started by another app, so this one cannot renew it. '
-      'Sign in again.';
 
   final DriverApi _api;
   final TokenStore _store;
@@ -74,7 +68,7 @@ class SessionRenewer {
     }
 
     final DriverSession renewed = new DriverSession(
-      driverId: stored.driverId,
+      courierPrincipalId: stored.courierPrincipalId,
       token: auth.accessToken,
       refreshToken: auth.refreshToken,
     );
@@ -112,7 +106,7 @@ class SessionRenewer {
         'updated app',
       );
 
-      return const Err<DriverSession>(AppUpdateRequiredFailure());
+      return new Err<DriverSession>(IdentityError.updateFailureOf(response));
     }
 
     final int status = response?.statusCode ?? 0;
@@ -140,11 +134,11 @@ class SessionRenewer {
 
   AuthFailure _refusal(Response<dynamic>? response) {
     if (IdentityError.mismatchedClient(response)) {
-      return const AuthFailure(_otherClient);
+      return const AuthFailure(reason: AuthFailureReason.otherClient);
     }
 
     if (IdentityError.refusesProof(response)) {
-      return new AuthFailure(const UntrustedClientFailure().message);
+      return const AuthFailure(reason: AuthFailureReason.untrustedClient);
     }
 
     return const AuthFailure();
@@ -157,6 +151,8 @@ class SessionRenewer {
     );
     await _store.clear();
 
-    return const Err<DriverSession>(AuthFailure(_lost));
+    return const Err<DriverSession>(
+      AuthFailure(reason: AuthFailureReason.renewalLost),
+    );
   }
 }

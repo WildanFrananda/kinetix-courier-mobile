@@ -12,6 +12,7 @@ analyzer:
     strict-raw-types: true   # no raw List/Map/Future without type args
 
   exclude:
+    - "lib/generated/**"
     - "**/*.g.dart"          # json_serializable
     - "**/*.freezed.dart"    # freezed
     - "**/*.config.dart"     # injectable

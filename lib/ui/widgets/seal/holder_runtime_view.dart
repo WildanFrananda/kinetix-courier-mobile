@@ -8,10 +8,16 @@ class HolderRuntimeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 1,
-      height: 1,
-      child: IgnorePointer(child: WebViewWidget(controller: controller)),
+    return ExcludeSemantics(
+      child: ExcludeFocus(
+        child: IgnorePointer(
+          child: SizedBox(
+            width: 1,
+            height: 1,
+            child: WebViewWidget(controller: controller),
+          ),
+        ),
+      ),
     );
   }
 }

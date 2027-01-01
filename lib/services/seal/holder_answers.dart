@@ -32,7 +32,13 @@ class HolderAnswers {
   }
 
   void received(String message) {
-    final Object? decoded = jsonDecode(message);
+    final Object? decoded;
+
+    try {
+      decoded = jsonDecode(message);
+    } on FormatException {
+      return;
+    }
 
     if (decoded is! Map<String, dynamic>) {
       return;
@@ -65,5 +71,17 @@ class HolderAnswers {
         new HolderRuntimeException(answer['error'] ?? 'the holder failed'),
       );
     }
+  }
+
+  void cancelAll() {
+    for (final Completer<Map<String, String>> pending in _pending.values) {
+      if (!pending.isCompleted) {
+        pending.completeError(
+          const HolderRuntimeException('the holder runtime was closed'),
+        );
+      }
+    }
+
+    _pending.clear();
   }
 }

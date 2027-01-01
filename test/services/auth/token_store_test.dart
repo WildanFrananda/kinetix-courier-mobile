@@ -14,8 +14,15 @@ void main() {
   late TokenStore sut;
   final DateTime fixedNow = DateTime.utc(2026, 1, 1);
 
+  const CourierPrincipalId courierOne = CourierPrincipalId(
+    '11111111-1111-4111-8111-111111111111',
+  );
+  const CourierPrincipalId courierNine = CourierPrincipalId(
+    '99999999-9999-4999-8999-999999999999',
+  );
+
   const DriverSession session = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: courierOne,
     token: 'abc',
     refreshToken: 'refresh',
   );
@@ -42,7 +49,7 @@ void main() {
       <String, Object?>{
         'token': 'abc',
         'refresh_token': 'refresh',
-        'driver_id': 1,
+        'courier_principal_id': courierOne.value,
         'expires_at': expiresAt.toIso8601String(),
       };
 
@@ -62,7 +69,7 @@ void main() {
       expect(jsonDecode(written), <String, Object?>{
         'token': 'abc',
         'refresh_token': 'refresh',
-        'driver_id': 1,
+        'courier_principal_id': courierOne.value,
         'expires_at': '2026-01-01T00:00:00.000Z',
       });
       verifyNoMoreInteractions(storage);
@@ -155,29 +162,29 @@ void main() {
     }
   });
   test(
-    'a session the fleet has not approved is kept without a driver',
+    'a session the fleet has not approved is kept without a courier principal',
     () async {
-      stubRecord(recordExpiringAt(fixedNow)..['driver_id'] = null);
+      stubRecord(recordExpiringAt(fixedNow)..['courier_principal_id'] = null);
 
       final DriverSession? read = await sut.read();
 
-      expect(read!.driverId, isNull);
+      expect(read!.courierPrincipalId, isNull);
       expect(read.refreshToken, 'refresh');
     },
   );
 
-  test('a driver id that is not a number is not a session', () async {
-    stubRecord(recordExpiringAt(fixedNow)..['driver_id'] = 'one');
+  test('a courier principal that is not a string is not a session', () async {
+    stubRecord(recordExpiringAt(fixedNow)..['courier_principal_id'] = 123);
 
     expect(await sut.read(), isNull);
   });
 
   test(
-    'rebind writes the fleet driver over the stored one, keeping tokens and expiry',
+    'rebind writes the fleet courier principal over the stored one, keeping tokens and expiry',
     () async {
-      stubRecord(recordExpiringAt(fixedNow)..['driver_id'] = null);
+      stubRecord(recordExpiringAt(fixedNow)..['courier_principal_id'] = null);
 
-      await sut.rebind(const DriverId(9));
+      await sut.rebind(courierNine);
 
       final String written =
           verify(
@@ -190,7 +197,7 @@ void main() {
       expect(jsonDecode(written), <String, Object?>{
         'token': 'abc',
         'refresh_token': 'refresh',
-        'driver_id': 9,
+        'courier_principal_id': courierNine.value,
         'expires_at': '2026-01-01T00:00:00.000Z',
       });
     },
@@ -199,7 +206,7 @@ void main() {
   test('rebind with nothing stored writes nothing', () async {
     stubRecord(null);
 
-    await sut.rebind(const DriverId(9));
+    await sut.rebind(courierNine);
 
     verifyNever(
       () => storage.write(

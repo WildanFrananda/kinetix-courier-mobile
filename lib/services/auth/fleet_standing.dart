@@ -3,6 +3,7 @@ import 'dart:io' show HttpStatus;
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/services/auth/answer_parser.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
@@ -12,8 +13,6 @@ class FleetStanding {
   FleetStanding(this._api);
 
   static const String _pendingApproval = 'pending_approval';
-  static const String _unreadable =
-      'The fleet answered in a way this app cannot read. Try again shortly.';
 
   final DriverApi _api;
 
@@ -35,7 +34,9 @@ class FleetStanding {
     );
 
     return envelope == null
-        ? const Err<DriverProfile>(UnreadableAnswerFailure(_unreadable))
+        ? const Err<DriverProfile>(
+            UnreadableAnswerFailure(source: UnreadableAnswerSource.fleet),
+          )
         : new Ok<DriverProfile>(envelope.data);
   }
 
@@ -51,10 +52,10 @@ class FleetStanding {
         const PendingApprovalFailure(),
       HttpStatus.notFound => const RegistrationIncompleteFailure(),
       HttpStatus.unauthorized || HttpStatus.forbidden => const AuthFailure(
-        'The fleet refused this session. Sign in again.',
+        reason: AuthFailureReason.fleetRefused,
       ),
       _ => const ServiceUnavailableFailure(
-        'The fleet could not be reached. Try again shortly.',
+        reason: ServiceUnavailableReason.fleet,
       ),
     };
   }

@@ -13,7 +13,9 @@ void main() {
   late FleetStanding sut;
 
   const DriverProfile profile = DriverProfile(
-    id: DriverId(9),
+    courierPrincipalId: CourierPrincipalId(
+      '99999999-9999-4999-8999-999999999999',
+    ),
     vehiclePlate: 'B 1 ABC',
     capacityKg: 100,
     status: 'offline',
@@ -44,7 +46,7 @@ void main() {
     when(() => api.me(any())).thenAnswer(
       (_) async => <String, dynamic>{
         'data': <String, dynamic>{
-          'id': 9,
+          'courier_principal_id': '99999999-9999-4999-8999-999999999999',
           'vehicle_plate': 'B 1 ABC',
           'capacity_kg': 100,
           'status': 'offline',
@@ -91,8 +93,10 @@ void main() {
 
       final Failure failure = failureOf(await sut.check('tok'));
 
-      expect(failure, isA<AuthFailure>());
-      expect(failure.message, isNot(contains('password')));
+      expect(
+        failure,
+        const AuthFailure(reason: AuthFailureReason.fleetRefused),
+      );
     },
   );
 
@@ -120,7 +124,9 @@ void main() {
 
     final Failure failure = failureOf(await sut.check('tok'));
 
-    expect(failure, isNot(isA<NetworkFailure>()));
-    expect(failure.message, contains('cannot read'));
+    expect(
+      failure,
+      const UnreadableAnswerFailure(source: UnreadableAnswerSource.fleet),
+    );
   });
 }

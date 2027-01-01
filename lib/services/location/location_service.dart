@@ -38,14 +38,21 @@ class LocationService {
     }
 
     if (background) {
-      await ph.Permission.locationAlways.request();
+      final ph.PermissionStatus bgStatus =
+          await ph.Permission.locationAlways.status;
+      if (bgStatus.isDenied) {
+        await ph.Permission.locationAlways.request();
+      }
     }
 
     return LocationPermissionStatus.granted;
   }
 
   Future<void> requestNotificationPermission() async {
-    await ph.Permission.notification.request();
+    final ph.PermissionStatus status = await ph.Permission.notification.status;
+    if (status.isDenied) {
+      await ph.Permission.notification.request();
+    }
   }
 
   Stream<Position> positions() {

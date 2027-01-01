@@ -6,6 +6,7 @@
 
 # Ephemeral Dart, Pub, and Flutter tool caches and logs
 .dart_tool/
+.widget_preview/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
@@ -29,6 +30,7 @@
 # Keystore files containing signing secrets
 *.keystore
 *.jks
+android/key.properties
 
 # -------------------------------------------------------------------------
 # iOS/macOS Specifics
@@ -66,6 +68,7 @@
 .env
 .env.*
 !*.example
+lib/generated/core/config/*_env.g.dart
 
 # FVM Version Cache
 .fvm/

@@ -19,7 +19,7 @@ class TokenStore {
 
   static const String _fToken = 'token';
   static const String _fRefreshToken = 'refresh_token';
-  static const String _fDriverId = 'driver_id';
+  static const String _fCourierPrincipalId = 'courier_principal_id';
   static const String _fExpiresAt = 'expires_at';
 
   final FlutterSecureStorage _storage;
@@ -30,7 +30,7 @@ class TokenStore {
       value: jsonEncode(<String, Object?>{
         _fToken: session.token,
         _fRefreshToken: session.refreshToken,
-        _fDriverId: session.driverId?.value,
+        _fCourierPrincipalId: session.courierPrincipalId?.value,
         _fExpiresAt: expiresAt.toUtc().toIso8601String(),
       }),
     );
@@ -42,7 +42,7 @@ class TokenStore {
     return record == null ? null : _sessionOf(record);
   }
 
-  Future<void> rebind(DriverId driverId) async {
+  Future<void> rebind(CourierPrincipalId courierPrincipalId) async {
     final Map<String, Object?>? record = await _record();
     final DriverSession? session = record == null ? null : _sessionOf(record);
     final DateTime? expiresAt = record == null ? null : _expiresAt(record);
@@ -51,7 +51,10 @@ class TokenStore {
       return;
     }
 
-    await save(session.copyWith(driverId: driverId), expiresAt);
+    await save(
+      session.copyWith(courierPrincipalId: courierPrincipalId),
+      expiresAt,
+    );
   }
 
   Future<bool> accessExpired() async {
@@ -72,17 +75,19 @@ class TokenStore {
   DriverSession? _sessionOf(Map<String, Object?> record) {
     final Object? token = record[_fToken];
     final Object? refreshToken = record[_fRefreshToken];
-    final Object? driverId = record[_fDriverId];
+    final Object? principal = record[_fCourierPrincipalId];
 
     if (token is! String ||
         refreshToken is! String ||
-        (driverId != null && driverId is! int) ||
+        (principal != null && (principal is! String || principal.isEmpty)) ||
         _expiresAt(record) == null) {
       return null;
     }
 
     return new DriverSession(
-      driverId: driverId is int ? new DriverId(driverId) : null,
+      courierPrincipalId: principal is String
+          ? new CourierPrincipalId(principal)
+          : null,
       token: token,
       refreshToken: refreshToken,
     );

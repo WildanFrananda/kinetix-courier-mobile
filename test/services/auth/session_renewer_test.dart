@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/models/models.dart';
 import 'package:kinetix_courier/services/attestation/client_proof.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_source.dart';
@@ -51,8 +52,12 @@ void main() {
     principalId: '11111111-2222-3333-4444-555555555555',
   );
 
+  const CourierPrincipalId principal = CourierPrincipalId(
+    '11111111-2222-3333-4444-555555555555',
+  );
+
   const DriverSession stored = DriverSession(
-    driverId: DriverId(9),
+    courierPrincipalId: principal,
     token: 'expired-access',
     refreshToken: 'refresh-1',
   );
@@ -78,7 +83,11 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const RefreshRequest(refreshToken: ''));
     registerFallbackValue(
-      const DriverSession(driverId: DriverId(0), token: '', refreshToken: ''),
+      const DriverSession(
+        courierPrincipalId: CourierPrincipalId(''),
+        token: '',
+        refreshToken: '',
+      ),
     );
     registerFallbackValue(new DateTime(2026));
   });
@@ -106,7 +115,7 @@ void main() {
     final DriverSession renewed = (res as Ok<DriverSession>).value;
     expect(renewed.token, 'access-2');
     expect(renewed.refreshToken, 'refresh-2');
-    expect(renewed.driverId, const DriverId(9));
+    expect(renewed.courierPrincipalId, principal);
     verify(
       () => api.refresh(
         'proof-cached',
@@ -179,8 +188,10 @@ void main() {
         final Result<DriverSession> res = await sut.renew();
 
         final Failure failure = (res as Err<DriverSession>).failure;
-        expect(failure, isA<AuthFailure>());
-        expect(failure.message, contains('Sign in again'));
+        expect(
+          failure,
+          const AuthFailure(reason: AuthFailureReason.renewalLost),
+        );
         verify(() => store.clear()).called(1);
       },
     );
@@ -292,9 +303,7 @@ void main() {
       final Result<DriverSession> res = await sut.renew();
 
       final Failure failure = (res as Err<DriverSession>).failure;
-      expect(failure, isA<AuthFailure>());
-      expect(failure.message, contains('Sign in again'));
-      expect(failure.message, isNot(contains('Google Play')));
+      expect(failure, const AuthFailure(reason: AuthFailureReason.otherClient));
       verify(() => api.refresh(any(), any())).called(1);
       expect(proofs.fresh, 0);
       verify(() => store.clear()).called(1);
@@ -368,10 +377,10 @@ void main() {
     },
   );
 
-  test('a renewal keeps a session whose driver is not known yet', () async {
+  test('a renewal keeps a session whose courier is not known yet', () async {
     when(() => store.read()).thenAnswer(
       (_) async => const DriverSession(
-        driverId: null,
+        courierPrincipalId: null,
         token: 'pending-access',
         refreshToken: 'refresh-1',
       ),
@@ -380,6 +389,6 @@ void main() {
 
     final Result<DriverSession> res = await sut.renew();
 
-    expect((res as Ok<DriverSession>).value.driverId, isNull);
+    expect((res as Ok<DriverSession>).value.courierPrincipalId, isNull);
   });
 }

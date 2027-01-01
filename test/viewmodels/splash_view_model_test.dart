@@ -2,10 +2,10 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
-import 'package:kinetix_courier/viewmodels/splash_view_model.dart';
+import 'package:kinetix_courier/viewmodels/root/splash_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSession extends Mock implements SessionRepository {}
@@ -13,13 +13,16 @@ class _MockSession extends Mock implements SessionRepository {}
 void main() {
   late _MockSession session;
 
+  const CourierPrincipalId courierOne = CourierPrincipalId(
+    '11111111-1111-4111-8111-111111111111',
+  );
   const DriverSession stored = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: courierOne,
     token: 't',
     refreshToken: 'refresh-token',
   );
   const DriverProfile approved = DriverProfile(
-    id: DriverId(1),
+    courierPrincipalId: courierOne,
     vehiclePlate: 'B 1 ABC',
     capacityKg: 100,
     status: 'offline',

@@ -17,19 +17,31 @@ case $target in
   *) usage ;;
 esac
 
+root=$(cd "$(dirname "$0")/.." && pwd)
+
 case $environment in
-  production) mode=--release ;;
-  lab) mode=--debug ;;
+  production)
+    mode=--release
+    env_file="$root/.env.prod"
+    ;;
+  lab)
+    mode=--debug
+    env_file="$root/.env.dev"
+    ;;
   *) usage ;;
 esac
 
-root=$(cd "$(dirname "$0")/.." && pwd)
-defines="$root/dart_defines/$environment.json"
-
-if [[ ! -f $defines ]]; then
-  echo "no dart defines for '$environment': $defines does not exist" >&2
+if [[ ! -f $env_file ]]; then
+  echo "missing env file for '$environment': $env_file (copy from $(basename "$env_file").example)" >&2
   exit 64
 fi
 
+extra_args=()
+if [[ $environment == production ]]; then
+  extra_args+=(--obfuscate --split-debug-info="$root/build/debug-info/$target")
+fi
+
 cd "$root"
-exec fvm flutter build "$target" "$mode" --dart-define-from-file="$defines" "$@"
+fvm flutter gen-l10n
+fvm dart run build_runner build
+exec fvm flutter build "$target" "$mode" "${extra_args[@]}" "$@"

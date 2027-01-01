@@ -9,16 +9,21 @@ mixin SignInDelayMixin on ChangeNotifier {
 
   DateTime? _retryAt;
   Timer? _ticker;
+  bool _delayDisposed = false;
 
   bool get delayed => _left() != null;
 
-  String? get delayMessage {
+  SignInDelayedFailure? get delayFailure {
     final Duration? left = _left();
 
-    return left == null ? null : SignInDelayedFailure.tryAgainIn(left);
+    return left == null ? null : new SignInDelayedFailure(left);
   }
 
   void delayFor(Duration wait) {
+    if (_delayDisposed) {
+      return;
+    }
+
     _retryAt = clock.now().add(wait);
     _ticker?.cancel();
     _ticker = new Timer.periodic(_tick, (_) => _onTick());
@@ -26,12 +31,20 @@ mixin SignInDelayMixin on ChangeNotifier {
 
   @override
   void dispose() {
+    _delayDisposed = true;
     _ticker?.cancel();
     _ticker = null;
     super.dispose();
   }
 
   void _onTick() {
+    if (_delayDisposed) {
+      _ticker?.cancel();
+      _ticker = null;
+
+      return;
+    }
+
     if (_left() == null) {
       _ticker?.cancel();
       _ticker = null;

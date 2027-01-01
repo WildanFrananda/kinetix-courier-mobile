@@ -1,0 +1,757 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kinetix Courier",
+  "commonBack": "Back",
+  "commonCancel": "Cancel",
+  "commonClear": "Clear",
+  "commonContinue": "Continue",
+  "commonDone": "Done",
+  "commonSave": "Save",
+  "commonTryAgain": "Try again",
+  "commonShowPassword": "Show password",
+  "commonHidePassword": "Hide password",
+  "commonPullToRefresh": "Pull to refresh",
+  "commonReleaseToRefresh": "Release to refresh",
+  "commonRefreshing": "Refreshing…",
+  "configErrorTitle": "This build cannot start",
+  "configErrorBody": "The app was built without settings it needs to reach the Kinetix edge and prove it is genuine, so it does not start.",
+  "splashLoadingSemantics": "Starting Kinetix Courier",
+  "updateRequiredTitle": "Update Required",
+  "updateRequiredHeading": "Update the app",
+  "updateRequiredBodyVersion": "Kinetix Courier version {minimumVersion} or newer is required. Install the latest version from Google Play or the App Store, then open it again.",
+  "@updateRequiredBodyVersion": {
+    "placeholders": {
+      "minimumVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRequiredBodyGeneric": "Kinetix no longer accepts this version of Kinetix Courier. Install the latest version from Google Play or the App Store, then open it again.",
+  "updateRequiredOpenStore": "Open store",
+  "loginTitle": "Driver Login",
+  "loginSubtitle": "Sign in to connect to dispatch and receive deliveries.",
+  "loginTwoFactorPrompt": "Enter the six-digit code from your authenticator app.",
+  "loginAuthCodeLabel": "Authentication code",
+  "loginEmailLabel": "Email",
+  "loginPasswordLabel": "Password",
+  "loginSubmitVerify": "Verify",
+  "loginSubmitLogIn": "Log in",
+  "loginLoadingVerify": "Verifying code",
+  "loginLoadingSignIn": "Signing in",
+  "loginSignInAgain": "Sign in again",
+  "loginGoToRegister": "Don't have an account? Register",
+  "loginSwitchLanguageTooltip": "Switch language",
+  "loginCodeExpiresIn": "Code expires in {time}",
+  "@loginCodeExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "registerTitle": "Register Driver",
+  "registerHeading": "Driver Account Registration",
+  "registerSectionAccount": "Account details",
+  "registerSectionVehicle": "Vehicle details",
+  "registerVehiclePresetsLabel": "Quick vehicle preset",
+  "registerPresetMotorcycle": "Motorcycle · 20 kg",
+  "registerPresetCar": "Car · 150 kg",
+  "registerPresetVan": "Van · 800 kg",
+  "registerPasswordRuleMin": "At least 12 characters",
+  "registerPasswordRuleMax": "At most 72 bytes",
+  "registerPasswordRuleMet": "met",
+  "registerPasswordRuleUnmet": "not met",
+  "registerFullNameLabel": "Full Name",
+  "registerPhoneLabel": "Phone Number",
+  "registerPhoneHelper": "8 to 15 digits, optionally after a +",
+  "registerPasswordHelper": "12 characters or more, at most 72 bytes",
+  "registerVehiclePlateLabel": "Vehicle Plate (e.g. B 1234 XYZ)",
+  "registerCapacityLabel": "Vehicle Capacity (kg)",
+  "registerCapacityHelper": "1 to 5000",
+  "registerSubmitButton": "Submit Registration",
+  "registerSubmittingSemantics": "Submitting registration",
+  "registerBackToLogin": "Back to Login",
+  "registerSubmittedSuccess": "Registration received. An administrator will approve your account.",
+  "pendingApprovalTitle": "Pending Approval",
+  "pendingApprovalHeading": "Your account is awaiting admin approval",
+  "pendingApprovalBody": "This courier account is not approved to drive, or its approval was withdrawn. You can go on duty once an administrator approves it.",
+  "pendingApprovalStillWaiting": "Still waiting for approval.",
+  "pendingApprovalCheckingSemantics": "Checking approval status",
+  "pendingApprovalCheckAgain": "Check again",
+  "turnstileDialogTitle": "Security Verification",
+  "turnstileChallengeSemantics": "Security verification challenge",
+  "trackingTitle": "Tracking",
+  "trackingMyCredentialTooltip": "My credential",
+  "trackingSignOutTooltip": "Sign out",
+  "trackingConnectingSemantics": "Connecting to dispatch",
+  "trackingOfflineBanner": "Offline — reconnecting…",
+  "trackingAvailabilityLabel": "Availability: {availability}",
+  "@trackingAvailabilityLabel": {
+    "placeholders": {
+      "availability": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingOnDutyTitle": "On duty",
+  "trackingOnDutySubtitleActive": "Sharing live location for nearby dispatches",
+  "trackingOnDutySubtitleInactive": "Turn on to receive delivery jobs",
+  "trackingLastPingEmpty": "Last ping: —",
+  "trackingLastPingValue": "Last ping: {latitude}, {longitude}",
+  "@trackingLastPingValue": {
+    "placeholders": {
+      "latitude": {
+        "type": "String"
+      },
+      "longitude": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingOpenLocationSettings": "Open settings to grant location",
+  "trackingActiveDeliveriesHeading": "Active deliveries",
+  "trackingRecentDeliveriesHeading": "Recent deliveries",
+  "trackingRefreshDeliveriesTooltip": "Refresh deliveries",
+  "trackingLoadingDeliveriesSemantics": "Loading deliveries",
+  "trackingNoDeliveries": "No deliveries recorded yet.",
+  "navDuty": "Duty",
+  "navHistory": "History",
+  "navAccount": "Account",
+  "trackingOfflineQueueBanner": "{count, plural, =1{1 GPS fix queued offline · syncing automatically} other{{count} GPS fixes queued offline · syncing automatically}}",
+  "@trackingOfflineQueueBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackingShiftDeliveredLabel": "Delivered",
+  "trackingShiftActiveLabel": "Active",
+  "trackingShiftEarningsLabel": "Recorded fees",
+  "trackingViewAllHistory": "View all",
+  "trackingDeliveredToast": "Delivery {orderTitle} completed!",
+  "@trackingDeliveredToast": {
+    "placeholders": {
+      "orderTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmSignOutTitle": "Sign out?",
+  "confirmSignOutBody": "You will go off duty and stop receiving delivery dispatches until you sign in again.",
+  "confirmSignOutActiveWarning": "You still have active deliveries in progress. Sign out only if you are switching devices.",
+  "confirmOffDutyTitle": "Go off duty?",
+  "confirmOffDutyActiveBody": "You still have active deliveries assigned. Going off duty pauses location sharing for new dispatches.",
+  "confirmOffDutyAction": "Go off duty",
+  "confirmAbortProofTitle": "Cancel proof generation?",
+  "confirmAbortProofBody": "Your zero-knowledge proof is still being calculated. Leaving now discards this progress.",
+  "confirmAbortProofAction": "Leave",
+  "historyFilterAll": "All",
+  "historyFilterDelivered": "Delivered",
+  "historyFilterCancelled": "Cancelled",
+  "historyLoadMore": "Load more deliveries",
+  "historyEmptyFiltered": "No deliveries match this filter.",
+  "accountTitle": "Account",
+  "accountSectionProfile": "Courier profile",
+  "accountSectionVehicle": "Fleet vehicle",
+  "accountSectionPreferences": "App preferences",
+  "accountSectionSystem": "System & security",
+  "accountFieldEmail": "Email",
+  "accountFieldTwoFactor": "Two-factor auth",
+  "accountTwoFactorEnabled": "Enabled",
+  "accountTwoFactorDisabled": "Not enabled",
+  "accountFieldVehiclePlate": "Vehicle plate",
+  "accountFieldCapacity": "Capacity",
+  "accountFieldStanding": "Fleet status",
+  "accountStandingApproved": "Verified",
+  "accountPreferenceTheme": "Appearance",
+  "accountThemeSystem": "System",
+  "accountThemeLight": "Light",
+  "accountThemeDark": "Dark",
+  "accountPreferenceLanguage": "Language",
+  "accountLanguageSystem": "Auto",
+  "accountLanguageEn": "EN",
+  "accountLanguageId": "ID",
+  "accountCredentialTileTitle": "Verified fleet credential",
+  "accountCredentialTileSubtitle": "Share delivery history privately with zero-knowledge proof",
+  "accountPermissionsTileTitle": "Location & app settings",
+  "accountPermissionsTileSubtitle": "Manage background GPS and notification permissions",
+  "accountAppVersionLabel": "App version",
+  "accountSignOutButton": "Sign out",
+  "orderSlideToPickup": "Slide to mark picked up",
+  "orderSlideToDeliver": "Slide to mark delivered",
+  "orderCopyTooltip": "Copy",
+  "orderCopiedToast": "Copied to clipboard",
+  "orderPodViewPhoto": "Preview photo",
+  "orderPodRetakePhoto": "Retake",
+  "orderPodPreviewPhotoTitle": "Parcel photo",
+  "orderPodPhotoPreviewUnavailable": "Photo is archived securely on the server. Preview is unavailable.",
+  "orderFieldAssignedAt": "Assigned",
+  "orderFieldDeliveredAt": "Delivered",
+  "orderDeliveredReadOnlyBanner": "Delivery completed. Proof of delivery is archived below.",
+  "orderSignatureArchivedSemantics": "Archived recipient signature",
+  "accountLanguageEnglishFull": "English",
+  "accountLanguageIndonesianFull": "Indonesian",
+  "presentTorchOnTooltip": "Turn on flashlight",
+  "presentTorchOffTooltip": "Turn off flashlight",
+  "orderJobTitleFallback": "Job #{orderId}",
+  "@orderJobTitleFallback": {
+    "placeholders": {
+      "orderId": {
+        "type": "int"
+      }
+    }
+  },
+  "orderStatusPending": "Pending",
+  "orderStatusAssigned": "Assigned",
+  "orderStatusPickedUp": "Picked up",
+  "orderStatusDelivered": "Delivered",
+  "orderStatusCancelled": "Cancelled",
+  "connectionStatusConnected": "Connected",
+  "connectionStatusConnecting": "Connecting…",
+  "connectionStatusReconnecting": "Reconnecting…",
+  "connectionStatusDisconnected": "Disconnected",
+  "availabilityOnline": "Online",
+  "availabilityBusy": "Busy",
+  "availabilityOffline": "Offline",
+  "serviceTierInstant": "Instant",
+  "serviceTierSameDay": "Same Day",
+  "serviceTierRegular": "Regular",
+  "serviceTierCargo": "Cargo",
+  "orderCancelledTitle": "Order cancelled",
+  "orderUnassignedTitle": "Dispatch has taken this job off you",
+  "orderNoLongerActiveTitle": "This job is no longer active for you",
+  "orderDetailsHeading": "Delivery details",
+  "orderStageDispatch": "Dispatch",
+  "orderStageTransit": "Transit",
+  "orderStageComplete": "Complete",
+  "orderStageCompletedSemantics": "{stage}, completed",
+  "@orderStageCompletedSemantics": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStageCurrentSemantics": "{stage}, current step",
+  "@orderStageCurrentSemantics": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStageUpcomingSemantics": "{stage}, upcoming",
+  "@orderStageUpcomingSemantics": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPodDoneBadge": "Done",
+  "orderPodRequiredBadge": "Required",
+  "orderPodProgressCount": "{completed}/{total}",
+  "@orderPodProgressCount": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "orderPodTapToRetake": "Tap to retake parcel photo",
+  "orderPodTapToCapture": "Take a clear photo of the parcel",
+  "orderPodTapToResign": "Tap to update recipient signature",
+  "orderPodTapToSign": "Collect receiver confirmation",
+  "orderFieldStatus": "Status",
+  "orderFieldWaybill": "Waybill",
+  "orderFieldWeight": "Weight",
+  "orderWeightValue": "{weightKg} kg",
+  "@orderWeightValue": {
+    "placeholders": {
+      "weightKg": {
+        "type": "num"
+      }
+    }
+  },
+  "orderFieldService": "Service",
+  "orderFieldShippingFee": "Shipping fee",
+  "orderPickupLabel": "Pickup",
+  "orderPickupStoreLabel": "Pickup · {storeName}",
+  "@orderPickupStoreLabel": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDropoffLabel": "Dropoff",
+  "orderDropoffRecipientLabel": "Dropoff · {recipientName}",
+  "@orderDropoffRecipientLabel": {
+    "placeholders": {
+      "recipientName": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNavigateToPickupTooltip": "Navigate to pickup",
+  "orderNavigateToDropoffTooltip": "Navigate to drop-off",
+  "orderPodHeading": "Proof of Delivery (POD)",
+  "orderPhotoUploading": "Uploading Photo",
+  "orderPhotoAttached": "Photo Attached",
+  "orderPhotoCapture": "Capture Photo",
+  "orderSignatureSigned": "Signed",
+  "orderSignatureAdd": "Add Signature",
+  "orderPodRequirementHint": "A photo of the parcel and the receiver's signature are both required.",
+  "orderErrorPrefix": "Error: {message}",
+  "@orderErrorPrefix": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMarkingPickedUpSemantics": "Marking as picked up",
+  "orderMarkPickedUpButton": "Mark as Picked Up",
+  "orderSubmittingDeliverySemantics": "Submitting delivery proof",
+  "orderMarkDeliveredButton": "Mark as Delivered",
+  "signatureDialogTitle": "Customer Signature",
+  "signatureTypedNameLabel": "Recipient full name",
+  "signatureTypedNameHelper": "Creates a signed receipt image for delivery proof",
+  "signatureDrawingSemanticsLabel": "Recipient signature drawing area",
+  "signatureDrawingSemanticsHint": "Draw the recipient signature inside the box, or choose Type name above.",
+  "signatureSwitchToDraw": "Draw signature instead",
+  "signatureSwitchToTyped": "Type recipient name instead",
+  "signatureValidationTypedMin": "Enter the recipient name (at least 2 characters).",
+  "signatureValidationEmptyPad": "Draw a signature or switch to typed confirmation.",
+  "signatureValidationCaptureFailed": "Could not capture the signature. Try again.",
+  "signatureSavingSemantics": "Saving signature",
+  "credentialTitle": "My credential",
+  "credentialLoadingSemantics": "Loading courier credential",
+  "credentialAbsentIntro": "A credential lets you show a lender or an employer how much you have delivered and how you are rated, without sharing your account.",
+  "credentialAskingButton": "Asking…",
+  "credentialGetButton": "Get my credential",
+  "credentialFieldDeliveries": "Deliveries",
+  "credentialFieldRating": "Rating",
+  "credentialFieldDaysActive": "Days active",
+  "credentialFieldAsOf": "As of",
+  "credentialFieldStatus": "Status",
+  "credentialStandingReady": "Ready",
+  "credentialStandingPending": "Being issued",
+  "credentialStandingSuperseded": "Replaced by a newer one",
+  "credentialShowToVerifierButton": "Show to a verifier",
+  "credentialUpdateTodayButton": "Update with today’s numbers",
+  "credentialPrivacyBadge": "Verified privately with zero-knowledge proof.",
+  "presentStepPrivacyBadge": "Zero-knowledge verification",
+  "presentTitle": "Show to a verifier",
+  "presentProvingSemantics": "Generating zero-knowledge proof",
+  "presentProvingBody": "Preparing your answer. This takes about a minute; keep the app open.",
+  "presentScanPrompt": "Scan the code the verifier shows you.",
+  "presentManualLinkLabel": "Verifier request link",
+  "presentManualLinkHint": "kinetix-seal:present?v=1&…",
+  "presentCameraSemanticsLabel": "QR code camera scanner",
+  "presentCameraSemanticsHint": "Point the camera at the verifier QR code, or enter the request link manually below.",
+  "presentCameraUnavailable": "Camera unavailable ({errorCode}). Use manual link entry below.",
+  "@presentCameraUnavailable": {
+    "placeholders": {
+      "errorCode": {
+        "type": "String"
+      }
+    }
+  },
+  "presentSwitchToScan": "Scan QR code instead",
+  "presentSwitchToManual": "Paste verifier link instead",
+  "presentAskingIntro": "The verifier will learn only that all of this is true of you:",
+  "presentAskingAtLeast": "at least {value}",
+  "@presentAskingAtLeast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "presentAskingNumbersAsOfLabel": "Numbers as of",
+  "presentAskingOrLater": "{date} or later",
+  "@presentAskingOrLater": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "presentAskingPrivacyNote": "They will not see your name, your exact numbers or your account.",
+  "presentAskingConfirmButton": "Show",
+  "presentAskingDeclineButton": "Not now",
+  "presentAnsweringIntro": "Let the verifier scan this, or send them the link. It is valid for an hour.",
+  "presentAnsweringSendLink": "Send the link instead",
+  "presentQrSemanticsSingle": "Verification QR code",
+  "presentQrSemanticsFrame": "Verification QR code, frame {current} of {total}",
+  "@presentQrSemanticsFrame": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "presentQrFrameCounter": "Frame {current} of {total}",
+  "@presentQrFrameCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "presentQrPreviousFrameTooltip": "Previous frame",
+  "presentQrNextFrameTooltip": "Next frame",
+  "presentQrResumeButton": "Resume",
+  "presentQrPauseButton": "Pause",
+  "errorNetworkUnavailable": "Network unavailable. Check your connection and try again.",
+  "errorRequestTimedOut": "Request timed out. Try again shortly.",
+  "errorAuthSessionExpired": "Session expired. Sign in again.",
+  "errorAuthInvalidCredentials": "The email or password is not correct.",
+  "errorAuthFleetRefused": "The fleet refused this session. Sign in again.",
+  "errorAuthOtherClient": "This session was started by another app, so this one cannot renew it. Sign in again.",
+  "errorAuthRenewalLost": "The connection dropped while the session was being renewed, so it cannot be renewed safely. Sign in again.",
+  "errorUntrustedClient": "This copy of the app could not prove it is the genuine Kinetix courier app. Install it from Google Play or the App Store.",
+  "errorPendingApproval": "Your account is waiting for approval.",
+  "errorRegistrationIncomplete": "Your account has no vehicle yet. Finish registering to continue.",
+  "errorAdminAccount": "This is an administrator account, and this app is for couriers. Sign in with a courier account.",
+  "errorAppUpdateRequiredVersion": "Version {minimumVersion} or newer is required to continue.",
+  "@errorAppUpdateRequiredVersion": {
+    "placeholders": {
+      "minimumVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "errorAppUpdateRequiredGeneric": "Identity does not accept this version of the app.",
+  "errorBotChallengeRequired": "Please complete the security check to continue.",
+  "errorBotChallengeFailed": "Security verification failed. Please try again.",
+  "errorBotChallengeUnavailable": "Security verification is unavailable in this build.",
+  "errorSignInDelayed": "{seconds, plural, =1{Too many sign-in attempts. Try again in 1 second.} other{Too many sign-in attempts. Try again in {seconds} seconds.}}",
+  "@errorSignInDelayed": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorChallengeSpent": "This sign-in can no longer be completed. Enter your password again.",
+  "errorChallengeExhausted": "Too many wrong codes for this sign-in. Enter your password again, then the current code.",
+  "errorPermissionDenied": "Location permission denied.",
+  "errorPermissionDeniedForever": "Location permission permanently denied.",
+  "errorPermissionServiceDisabled": "Location services disabled.",
+  "errorPermissionUnavailable": "Location is not available.",
+  "errorPodPhotoUploadFailed": "The photo could not be uploaded.",
+  "errorPodCameraUnavailable": "The camera could not be opened; check permissions.",
+  "errorPodPhotoNotJpeg": "The camera did not return a JPEG photo; take it again.",
+  "errorPodSignatureInvalid": "The signature could not be prepared; sign again.",
+  "errorRefusedCheckCredentials": "Check the email and password.",
+  "errorRefusedWrongTwoFactorCode": "That code is not valid.",
+  "errorRefusedInvalidTwoFactorFormat": "Enter the six-digit code from your authenticator app.",
+  "errorRefusedCheckRegistration": "Check the details and submit again.",
+  "errorRefusedEmailExists": "An account with this email already exists.",
+  "errorRefusedInvalidDispatchFilter": "The delivery filter was not accepted.",
+  "errorRefusedTooManyAttempts": "Too many attempts. Wait a minute, then try again.",
+  "errorRefusedGeneric": "The request was refused. Check your input and try again.",
+  "errorServiceUnavailableGeneric": "Service is temporarily unavailable. Try again shortly.",
+  "errorServiceUnavailableFleet": "The fleet could not be reached. Try again shortly.",
+  "errorServiceUnavailableSignIn": "Signing in is not available right now. Try again shortly.",
+  "errorServiceUnavailableSecondFactor": "The code could not be checked right now. Try again shortly.",
+  "errorServiceUnavailableRegistration": "Registration did not finish. Submit the same details again; nothing will be duplicated.",
+  "errorServiceUnavailableDispatches": "Recent deliveries could not be loaded right now. Try again shortly.",
+  "errorServiceUnavailableWallet": "Wallet balance could not be reached right now. Try again shortly.",
+  "errorServiceUnavailableNoProof": "This phone could not prove the app is genuine just now. Check the connection and try again.",
+  "errorServiceUnavailableProofUnverifiable": "Identity could not check this app just now. Try again shortly.",
+  "errorUnreadableGeneric": "The server answered in a form this app cannot read. Try again shortly.",
+  "errorUnreadableIdentity": "Identity answered in a way this app cannot read. Try again shortly.",
+  "errorUnreadableIdentitySession": "Identity accepted the sign-in, but its answer could not be read. Sign in again.",
+  "errorUnreadableIdentityRegistration": "Registration finished, but its answer could not be read. Go back and sign in with the same email and password.",
+  "errorUnreadableFleet": "The fleet answered in a way this app cannot read. Try again shortly.",
+  "errorUnreadableDispatches": "The fleet answered with a delivery list this app cannot read.",
+  "errorUnreadableWallet": "Payment answered with a wallet balance this app cannot read.",
+  "errorUnreadableSeal": "Seal answered in a form this app cannot read.",
+  "errorValidationEmailAndPasswordRequired": "Email and password are required.",
+  "errorValidationPasswordRequired": "Enter your current account password.",
+  "errorRefusedWrongPassword": "Your current password is not correct.",
+  "errorRefusedTwoFactorCodeReused": "That code has already been used. Wait for the next 6-digit code and try again.",
+  "errorRefusedTwoFactorAlreadyEnabled": "Two-factor authentication is already enabled on this account.",
+  "errorRefusedTwoFactorNotEnabled": "Two-factor authentication is not enabled on this account.",
+  "errorRefusedTwoFactorSetupRequired": "Generate a new authenticator key before activating two-factor authentication.",
+  "walletSectionLabel": "Courier wallet",
+  "walletAvailableLabel": "Available balance",
+  "walletPendingLabel": "Pending settlement",
+  "walletHiddenMask": "••••••••",
+  "walletHideBalanceTooltip": "Hide balance",
+  "walletShowBalanceTooltip": "Show balance",
+  "walletBalanceHiddenSemantics": "Wallet balance hidden",
+  "walletRetryAction": "Retry",
+  "walletLoadingSemantics": "Loading wallet balance",
+  "accountManageTwoFactorButton": "Manage 2FA",
+  "accountLoadingSemantics": "Loading courier account details",
+  "copyFieldTooltip": "Copy {field}",
+  "@copyFieldTooltip": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "twoFactorSettingsTitle": "Two-factor security",
+  "twoFactorStatusHeading": "Authenticator app",
+  "twoFactorStartHeading": "Verify password to begin",
+  "twoFactorStartHint": "Confirm your current password to generate a new authenticator setup key.",
+  "twoFactorKeyReadyAnnouncement": "Authenticator key ready. Scan the QR code or copy the manual setup key, then enter the 6-digit code below.",
+  "twoFactorEnabledSummary": "Your courier account requires a 6-digit authenticator code whenever you sign in.",
+  "twoFactorDisabledSummary": "Protect your account and wallet with a 6-digit code from an authenticator app.",
+  "twoFactorOtherSessionsNotice": "Changing two-factor authentication signs out all other devices while keeping this phone signed in.",
+  "twoFactorCurrentPasswordLabel": "Current password",
+  "twoFactorCodeInputLabel": "6-digit authenticator code",
+  "twoFactorGenerateKeyButton": "Generate authenticator key",
+  "twoFactorGeneratingSemantics": "Generating authenticator key",
+  "twoFactorScanHeading": "1. Scan with authenticator app",
+  "twoFactorScanInstruction": "Scan this QR code or copy the setup key below into your authenticator app.",
+  "twoFactorManualKeyLabel": "Manual setup key",
+  "twoFactorQrSemanticsLabel": "Two-factor authentication QR code",
+  "twoFactorVerifyHeading": "2. Enter code to activate",
+  "twoFactorEnableButton": "Enable two-factor",
+  "twoFactorEnablingSemantics": "Enabling two-factor authentication",
+  "twoFactorDisableHeading": "Disable two-factor authentication",
+  "twoFactorDisableHint": "Confirm your password and a current 6-digit code to turn off two-factor protection.",
+  "twoFactorDisableButton": "Disable two-factor",
+  "twoFactorDisablingSemantics": "Disabling two-factor authentication",
+  "twoFactorStartOverButton": "Start over",
+  "twoFactorEnabledFeedback": "Two-factor authentication is now enabled. Other signed-in devices have been signed out.",
+  "twoFactorDisabledFeedback": "Two-factor authentication has been disabled. Other signed-in devices have been signed out.",
+  "signatureModeDrawLabel": "Draw",
+  "signatureModeTypeLabel": "Type name",
+  "signatureDrawPrompt": "Sign above this line",
+  "signatureRotateHint": "Rotate phone sideways for more signing space",
+  "signatureSaveButton": "Save signature",
+  "errorValidationTwoFactorSixDigits": "Enter the six-digit code from your authenticator app.",
+  "errorValidationTwoFactorExpired": "The sign-in request expired. Sign in again.",
+  "errorValidationAllFieldsRequired": "All fields are required.",
+  "errorValidationInvalidEmail": "Enter a valid email address.",
+  "errorValidationFullNameLength": "Enter your full name, 2 to 120 characters.",
+  "errorValidationInvalidPhone": "The phone number must be 8 to 15 digits, optionally after a +.",
+  "errorValidationVehiclePlateTooLong": "The vehicle plate can be at most 20 characters.",
+  "errorValidationCapacityOutOfRange": "Capacity must be a whole number of kilograms from 1 to 5000.",
+  "errorValidationPasswordTooShort": "Password must be at least 12 characters.",
+  "errorValidationPasswordTooLongBytes": "Password must be at most 72 bytes; accented letters and emoji take more than one.",
+  "errorChannelAheadOfServerClock": "Positions kept while offline were refused because the phone clock is ahead. Set the date and time automatically.",
+  "errorChannelForbidden": "That job belongs to another courier.",
+  "errorChannelInvalidOrderId": "The job number was not accepted.",
+  "errorChannelInvalidPhotoHash": "The photo could not be prepared; take it again.",
+  "errorChannelInvalidProof": "The photo could not be verified; take it again.",
+  "errorChannelInvalidStatus": "That availability is not accepted.",
+  "errorChannelInvalidTelemetry": "Your position was refused. Check that the phone's date and time are set automatically.",
+  "errorChannelInvalidTransition": "This job cannot move to that step now.",
+  "errorChannelNoActiveJob": "You can only be busy while carrying a job.",
+  "errorChannelNotFound": "That job no longer exists.",
+  "errorChannelProofUnverifiable": "The photo could not be checked just now. Try again in a moment.",
+  "errorChannelRateLimited": "Too many updates were sent; slowing down.",
+  "errorChannelSignatureRequired": "The receiver's signature is required.",
+  "errorChannelUnlinked": "This account is not linked to a courier in the fleet.",
+  "errorChannelUnknown": "Dispatch could not complete that action ({reason}).",
+  "@errorChannelUnknown": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "errorCredentialNoDeliveries": "A credential needs at least one delivered job.",
+  "errorCredentialIssuedToday": "A credential was already issued today on another phone. Try again tomorrow.",
+  "errorCredentialFactsUnavailable": "Your deliveries and ratings are being updated. Try again in a minute.",
+  "errorCredentialCourierRequired": "Only a courier account holds a courier credential.",
+  "errorCredentialRegistryUnavailable": "Credentials cannot be checked now. Try again later.",
+  "errorCredentialNotIssuedYet": "Your credential is still being issued. It is usually ready within a minute.",
+  "errorCredentialNoCredential": "Ask for your credential first.",
+  "errorCredentialNotARequest": "That code is not a request to show a credential.",
+  "errorCredentialOtherRegistry": "That request is for credentials this app does not hold. Ask the verifier for a new code.",
+  "errorCredentialUnknownPredicate": "That request asks for something this phone does not know yet. Open the credential screen to update it, then scan again.",
+  "errorCredentialInsecureAnswer": "That request does not say where to send the answer safely.",
+  "errorCredentialHolderFailed": "The credential could not be shown. Try again.",
+  "errorCredentialStorageFailed": "This phone could not keep what seal sent. Open the credential screen again.",
+  "errorCredentialUnknown": "Credential error ({reason}).",
+  "@errorCredentialUnknown": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "errorRefusedNotificationDeviceRejected": "This device could not be linked for push alerts. Try syncing again later.",
+  "errorRefusedNotificationVerificationFailed": "Device ownership verification did not match. Sync again to request a new check.",
+  "errorRefusedNotificationRateLimited": "Push verification was requested recently. Wait a moment before syncing again.",
+  "errorServiceUnavailableNotifications": "Notification service is temporarily unreachable. Try again shortly.",
+  "errorUnreadableNotifications": "Unexpected response from notification service. Try again.",
+  "accountNotificationsTileTitle": "Push notifications",
+  "accountNotificationsTileSubtitle": "Dispatch alerts, call wake-ups, and device status",
+  "accountNotificationsBadgeOn": "Active",
+  "accountNotificationsBadgeVerifying": "Verifying",
+  "accountNotificationsBadgeNeedsSync": "Needs sync",
+  "accountNotificationsBadgeOff": "Off",
+  "notificationPromptTitle": "Enable dispatch & call alerts",
+  "notificationPromptBody": "Allow notifications so new delivery jobs and voice calls wake this phone while the app is in the background.",
+  "notificationPromptEnableAction": "Enable alerts",
+  "notificationPromptSettingsAction": "Open settings",
+  "notificationPromptDismissTooltip": "Dismiss notification reminder",
+  "notificationSettingsTitle": "Push notifications",
+  "notificationPermissionCardTitle": "Alert permission",
+  "notificationPermissionBadgeOn": "Allowed",
+  "notificationPermissionBadgeOff": "Off",
+  "notificationPermissionBadgeBlocked": "Blocked",
+  "notificationPermissionGrantedBody": "This phone can deliver dispatch assignments and incoming voice calls while Kinetix Courier runs in the background.",
+  "notificationPermissionPromptBody": "Turn on notifications to receive urgent delivery assignments and incoming buyer or merchant calls.",
+  "notificationPermissionDeniedBody": "Notifications are currently disabled. Enable them so you do not miss assigned deliveries.",
+  "notificationPermissionBlockedBody": "Notification permission is blocked in system settings. Open system settings to allow Kinetix Courier alerts.",
+  "notificationAllowAction": "Enable notifications",
+  "notificationRequestingPermissionSemantics": "Requesting notification permission",
+  "notificationOpenSystemSettingsAction": "Open system settings",
+  "notificationDeviceCardTitle": "Device registration",
+  "notificationDeviceBadgeRegistered": "Verified",
+  "notificationDeviceBadgeVerifying": "Verifying",
+  "notificationDeviceBadgeRateLimited": "Cooling down",
+  "notificationDeviceBadgeRejected": "Rejected",
+  "notificationDeviceBadgeUnavailable": "Unavailable",
+  "notificationDeviceBadgeUnregistered": "Not registered",
+  "notificationMetaPlatform": "Platform",
+  "notificationMetaToken": "Device token",
+  "notificationMetaOwnership": "Ownership",
+  "notificationTokenUnavailable": "Not issued yet",
+  "notificationOwnershipVerified": "Verified for this courier",
+  "notificationOwnershipPending": "Waiting for silent check",
+  "notificationOwnershipRateLimited": "Waiting for retry window",
+  "notificationOwnershipRejected": "Rejected by push service",
+  "notificationOwnershipUnregistered": "Not linked yet",
+  "notificationSyncDeviceAction": "Sync push device",
+  "notificationSyncingSemantics": "Syncing push device registration",
+  "notificationSyncSucceededNotice": "Push device registration synced.",
+  "notificationChannelsCardTitle": "Alert channels",
+  "notificationChannelDispatchName": "Dispatch & order alerts",
+  "notificationChannelDispatchDesc": "High-priority alerts for new delivery assignments and route updates.",
+  "notificationChannelCallsName": "Incoming voice calls",
+  "notificationChannelCallsDesc": "Urgent wake-up alerts when a buyer or merchant calls on an active order.",
+  "notificationChannelGeneralName": "General updates",
+  "notificationChannelGeneralDesc": "Account, verification, and operational status notices.",
+  "notificationSignOutFooter": "Signing out automatically unlinks this handset so another courier will not receive your alerts.",
+  "navChats": "Chats",
+  "chatInboxTitle": "Messages",
+  "chatInboxConversationsHeading": "Active conversations",
+  "chatInboxRefreshTooltip": "Refresh conversations",
+  "chatInboxEmptyTitle": "No conversations yet",
+  "chatInboxEmptyBody": "Start a chat with a merchant or buyer from an active delivery to coordinate pickup and dropoff.",
+  "chatInboxRetryAction": "Retry",
+  "chatInboxLoadingSemantics": "Loading conversations",
+  "chatInboxConversationSemantics": "{counterpart}, {status}, {unreadSummary}, {preview}",
+  "@chatInboxConversationSemantics": {
+    "placeholders": {
+      "counterpart": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "unreadSummary": {
+        "type": "String"
+      },
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "chatConnectionStatusSemantics": "Chat connection: {status}",
+  "@chatConnectionStatusSemantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSenderYou": "You",
+  "chatMessageRetryTapHint": "retry sending message",
+  "chatNewMessageAnnouncement": "New message from {sender}: {body}",
+  "@chatNewMessageAnnouncement": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnreadCountLabel": "{count, plural, =0{No unread messages} =1{1 unread message} other{{count} unread messages}}",
+  "@chatUnreadCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatNoMessagesYetPreview": "Open thread to start chatting",
+  "chatOrderTag": "Order {orderNumber}",
+  "@chatOrderTag": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCounterpartDefaultMerchant": "Merchant",
+  "chatCounterpartDefaultBuyer": "Buyer",
+  "chatCounterpartFallback": "Participant {shortId}",
+  "@chatCounterpartFallback": {
+    "placeholders": {
+      "shortId": {
+        "type": "String"
+      }
+    }
+  },
+  "chatStatusLive": "Live",
+  "chatStatusConnecting": "Connecting",
+  "chatStatusReconnecting": "Reconnecting",
+  "chatStatusOffline": "Offline",
+  "chatPresenceOnline": "Online",
+  "chatPresenceOffline": "Offline",
+  "chatThreadEmptyTitle": "No messages in this thread",
+  "chatThreadEmptyBody": "Send a quick note about arrival time, gate access, or dropoff instructions.",
+  "chatThreadLoadingSemantics": "Loading messages",
+  "chatLoadEarlierAction": "Load earlier messages",
+  "chatLoadingEarlierSemantics": "Loading earlier messages",
+  "chatComposerHint": "Write a message…",
+  "chatComposerSemantics": "Message input",
+  "chatSendTooltip": "Send message",
+  "chatMessageStatusSending": "Sending",
+  "chatMessageStatusSent": "Sent",
+  "chatMessageStatusRead": "Read",
+  "chatMessageStatusFailed": "Not sent · Tap to retry",
+  "chatMessageRetrySemantics": "Message failed to send. Tap to retry.",
+  "chatConnectionNoticeReconnecting": "Reconnecting to chat server. Messages will resume automatically.",
+  "chatConnectionNoticeOffline": "Chat connection is offline. Messages cannot be sent right now.",
+  "orderContactHeading": "Order messaging",
+  "orderChatMerchantButton": "Chat merchant",
+  "orderChatBuyerButton": "Chat buyer",
+  "orderOpeningChatSemantics": "Opening conversation",
+  "errorRefusedChatConversationNotFound": "That conversation could not be found or is no longer accessible.",
+  "errorRefusedChatUnknownPrincipal": "The recipient account could not be found.",
+  "errorRefusedChatConversationWithSelf": "You cannot start a conversation with your own account.",
+  "errorRefusedChatRateLimited": "You are sending chat messages too fast. Please wait a moment and try again.",
+  "errorRefusedChatCommandRefused": "The chat server could not process that action. Please try again.",
+  "errorServiceUnavailableChat": "Chat service is temporarily unavailable. Please try again shortly.",
+  "errorUnreadableChat": "Received an unexpected response from the chat service.",
+  "errorValidationChatMessageEmpty": "Enter a message before sending.",
+  "errorValidationChatMessageTooLong": "Message exceeds the 4,000-byte limit.",
+  "errorValidationChatMessageInvalidChars": "Message contains unsupported control characters.",
+  "errorValidationChatConversationInvalid": "Conversation details are invalid. Refresh and try again."
+}

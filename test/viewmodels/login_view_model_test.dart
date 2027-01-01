@@ -5,11 +5,11 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
-import 'package:kinetix_courier/state/login_outcome.dart';
-import 'package:kinetix_courier/viewmodels/login_view_model.dart';
+import 'package:kinetix_courier/state/auth/login_outcome.dart';
+import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSession extends Mock implements SessionRepository {}
@@ -20,7 +20,9 @@ void main() {
   late LoginViewModel sut;
 
   const DriverSession signedIn = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: CourierPrincipalId(
+      '11111111-1111-4111-8111-111111111111',
+    ),
     token: 't',
     refreshToken: 'refresh-token',
   );
@@ -81,16 +83,19 @@ void main() {
     expect(router.stack.last, isA<TrackingRoute>());
   });
 
-  test('failed login surfaces the message', () async {
+  test('failed login surfaces the failure', () async {
     logsIn(
       const Err<LoginOutcome>(
-        AuthFailure('The email or password is not correct.'),
+        AuthFailure(reason: AuthFailureReason.invalidCredentials),
       ),
     );
 
     await submitCredentials();
 
-    expect(sut.error, 'The email or password is not correct.');
+    expect(
+      sut.error,
+      const AuthFailure(reason: AuthFailureReason.invalidCredentials),
+    );
     expect(router.stack.last, isA<SplashRoute>());
   });
 
@@ -100,7 +105,7 @@ void main() {
     await submitCredentials();
 
     expect(router.stack.last, isA<RegisterRoute>());
-    expect(sut.error, contains('vehicle'));
+    expect(sut.error, const RegistrationIncompleteFailure());
   });
 
   group('a sign-in identity delays', () {
@@ -115,16 +120,10 @@ void main() {
           async.flushMicrotasks();
 
           expect(sut.delayed, isTrue);
-          expect(
-            sut.error,
-            'Too many sign-in attempts. Try again in 8 seconds.',
-          );
+          expect((sut.error as SignInDelayedFailure).waitSeconds, 8);
 
           async.elapse(const Duration(seconds: 3));
-          expect(
-            sut.error,
-            'Too many sign-in attempts. Try again in 5 seconds.',
-          );
+          expect((sut.error as SignInDelayedFailure).waitSeconds, 5);
 
           unawaited(sut.submit());
           async.flushMicrotasks();
@@ -189,7 +188,7 @@ void main() {
 
     await submitCredentials();
 
-    expect(sut.error, contains('administrator'));
+    expect(sut.error, const AdminAccountFailure());
     expect(sut.awaitingCode, isFalse);
     expect(router.stack.single, isA<SplashRoute>());
   });
@@ -242,7 +241,10 @@ void main() {
       sut.setCode('12ab');
       await sut.submitCode();
 
-      expect(sut.error, contains('six-digit'));
+      expect(
+        sut.error,
+        const ValidationFailure(ValidationReason.twoFactorCodeSixDigits),
+      );
       verifyNever(
         () => session.verifySecondFactor(
           challenge: any(named: 'challenge'),
@@ -254,7 +256,9 @@ void main() {
     test('a wrong code keeps the code step and shows why', () async {
       logsIn(const Ok<LoginOutcome>(SecondFactorRequired(challenge)));
       verifiesTo(
-        const Err<DriverSession>(RefusedFailure('That code is not valid')),
+        const Err<DriverSession>(
+          RefusedFailure(reason: RefusedReason.wrongTwoFactorCode),
+        ),
       );
       await submitCredentials();
 
@@ -262,7 +266,10 @@ void main() {
       await sut.submitCode();
 
       expect(sut.awaitingCode, isTrue);
-      expect(sut.error, 'That code is not valid');
+      expect(
+        sut.error,
+        const RefusedFailure(reason: RefusedReason.wrongTwoFactorCode),
+      );
       expect(sut.submitting, isFalse);
     });
 
@@ -278,7 +285,10 @@ void main() {
       );
 
       expect(sut.awaitingCode, isFalse);
-      expect(sut.error, contains('expired'));
+      expect(
+        sut.error,
+        const ValidationFailure(ValidationReason.twoFactorCodeExpired),
+      );
       verifyNever(
         () => session.verifySecondFactor(
           challenge: any(named: 'challenge'),
@@ -292,7 +302,11 @@ void main() {
       () async {
         logsIn(const Ok<LoginOutcome>(SecondFactorRequired(challenge)));
         verifiesTo(
-          const Err<DriverSession>(UnreadableAnswerFailure('Sign in again.')),
+          const Err<DriverSession>(
+            UnreadableAnswerFailure(
+              source: UnreadableAnswerSource.identitySession,
+            ),
+          ),
         );
         await submitCredentials();
 
@@ -300,7 +314,12 @@ void main() {
         await sut.submitCode();
 
         expect(sut.awaitingCode, isFalse);
-        expect(sut.error, 'Sign in again.');
+        expect(
+          sut.error,
+          const UnreadableAnswerFailure(
+            source: UnreadableAnswerSource.identitySession,
+          ),
+        );
       },
     );
 
@@ -310,7 +329,7 @@ void main() {
         logsIn(const Ok<LoginOutcome>(SecondFactorRequired(challenge)));
         verifiesTo(
           const Err<DriverSession>(
-            ChallengeSpentFailure('Too many wrong codes. Sign in again.'),
+            ChallengeSpentFailure(reason: ChallengeSpentReason.exhausted),
           ),
         );
         await submitCredentials();
@@ -319,7 +338,10 @@ void main() {
         await sut.submitCode();
 
         expect(sut.awaitingCode, isFalse);
-        expect(sut.error, 'Too many wrong codes. Sign in again.');
+        expect(
+          sut.error,
+          const ChallengeSpentFailure(reason: ChallengeSpentReason.exhausted),
+        );
         expect(sut.submitting, isFalse);
       },
     );
@@ -342,6 +364,79 @@ void main() {
       sut.cancelCode();
 
       expect(sut.awaitingCode, isFalse);
+    });
+  });
+
+  group('Turnstile challenge', () {
+    const TurnstileConfig configured = TurnstileConfig(
+      baseUrl: 'https://api.example.test',
+    );
+
+    test('presents challenge when configured and retries with token', () async {
+      final LoginViewModel configuredVm = new LoginViewModel(
+        router,
+        session,
+        configured,
+      );
+      when(
+        () => session.login(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          turnstileToken: null,
+        ),
+      ).thenAnswer(
+        (_) async => const Err<LoginOutcome>(
+          BotChallengeRequiredFailure(
+            BotChallengeReason.required,
+            challengePath: '/api/v1/edge/turnstile/challenge',
+          ),
+        ),
+      );
+      when(
+        () => session.login(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          turnstileToken: 'cf-login-token',
+        ),
+      ).thenAnswer((_) async => const Ok<LoginOutcome>(LoggedIn(signedIn)));
+
+      configuredVm
+        ..setEmail('driver@kinetix.test')
+        ..setPassword('secret');
+      await configuredVm.submit();
+
+      expect(configuredVm.awaitingBotChallenge, isTrue);
+      expect(
+        configuredVm.botChallengeUri?.toString(),
+        'https://api.example.test/api/v1/edge/turnstile/challenge',
+      );
+      expect(configuredVm.error, isNull);
+
+      await configuredVm.submit(turnstileToken: 'cf-login-token');
+
+      expect(configuredVm.awaitingBotChallenge, isFalse);
+      expect(router.stack.last, isA<TrackingRoute>());
+    });
+
+    test('reports unavailable when baseUrl is missing', () async {
+      final LoginViewModel unconfiguredVm = new LoginViewModel(
+        router,
+        session,
+        const TurnstileConfig(baseUrl: ''),
+      );
+      logsIn(
+        const Err<LoginOutcome>(
+          BotChallengeRequiredFailure(BotChallengeReason.required),
+        ),
+      );
+
+      unconfiguredVm
+        ..setEmail('driver@kinetix.test')
+        ..setPassword('secret');
+      await unconfiguredVm.submit();
+
+      expect(unconfiguredVm.awaitingBotChallenge, isFalse);
+      expect(unconfiguredVm.error, const BotChallengeUnavailableFailure());
     });
   });
 }

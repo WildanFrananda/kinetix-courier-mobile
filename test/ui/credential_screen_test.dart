@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/state/credential_ui_state.dart';
-import 'package:kinetix_courier/ui/screens/credential_screen.dart';
-import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
+import 'package:kinetix_courier/state/credential/credential_ui_state.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/credential/credential_screen.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-
-import 'fake_web_view_platform.dart';
 
 class _MockVm extends Mock implements CredentialViewModel {
   @override
@@ -39,6 +38,8 @@ const CourierCredential issued = CourierCredential(
 Future<void> _pump(WidgetTester tester, CredentialViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: ChangeNotifierProvider<CredentialViewModel>.value(
         value: vm,
         child: const CredentialScreen(),
@@ -51,9 +52,7 @@ void main() {
   late _MockVm vm;
 
   setUp(() {
-    WebViewPlatform.instance = new FakeWebViewPlatform();
     vm = new _MockVm();
-    when(() => vm.holder).thenReturn(new WebViewController());
     when(() => vm.load()).thenAnswer((_) async {});
     when(() => vm.request()).thenAnswer((_) async {});
   });
@@ -118,6 +117,6 @@ void main() {
     when(() => vm.state).thenReturn(const CredentialLoading());
     await _pump(tester, vm);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(KinetixLinearLoader), findsOneWidget);
   });
 }

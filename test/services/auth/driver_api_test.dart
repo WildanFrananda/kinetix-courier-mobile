@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/models/models.dart';
+import 'package:kinetix_courier/dto/dto.dart';
 import 'package:kinetix_courier/services/auth/driver_api.dart';
 
 class _Recorder implements HttpClientAdapter {
@@ -78,6 +78,7 @@ void main() {
         final Map<String, dynamic> headers = headersOf(call.key);
 
         expect(headers['X-Kinetix-Client'], 'courier-app', reason: call.key);
+        expect(headers['X-Kinetix-App-Version'], isNotEmpty, reason: call.key);
         expect(headers['X-Firebase-AppCheck'], call.value, reason: call.key);
       }
     },
@@ -97,4 +98,36 @@ void main() {
       expect(headers.containsKey('X-Kinetix-Client'), isFalse);
     }
   });
+
+  test(
+    'login and register forward X-Turnstile-Token only when given',
+    () async {
+      await sut.login(
+        'proof-1',
+        const LoginRequest(email: 'e', password: 'p'),
+        'cf-login-token',
+      );
+      await sut.registerCourier(
+        'proof-2',
+        const RegisterCourierRequest(
+          email: 'e',
+          password: 'p',
+          fullName: 'Budi',
+          phoneNumber: '081200000000',
+          vehiclePlate: 'B 1',
+          capacityKg: 10,
+        ),
+        'cf-register-token',
+      );
+
+      expect(
+        headersOf('/api/v1/auth/login')['X-Turnstile-Token'],
+        'cf-login-token',
+      );
+      expect(
+        headersOf('/api/v1/couriers/register')['X-Turnstile-Token'],
+        'cf-register-token',
+      );
+    },
+  );
 }

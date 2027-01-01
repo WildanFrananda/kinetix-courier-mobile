@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,25 +8,34 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/di/injection.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/connection_repository.dart';
-import 'package:kinetix_courier/repositories/duty_repository.dart';
-import 'package:kinetix_courier/repositories/order_repository.dart';
-import 'package:kinetix_courier/repositories/session_repository.dart';
+import 'package:kinetix_courier/repositories/tracking/connection_repository.dart';
+import 'package:kinetix_courier/repositories/tracking/duty_repository.dart';
+import 'package:kinetix_courier/repositories/order/order_repository.dart';
+import 'package:kinetix_courier/repositories/auth/session_repository.dart';
+import 'package:kinetix_courier/repositories/chat/chat_repository.dart';
+import 'package:kinetix_courier/repositories/notification/push_notification_repository.dart';
+import 'package:kinetix_courier/repositories/wallet/wallet_repository.dart';
+import 'package:kinetix_courier/services/storage/app_preferences_store.dart';
 import 'package:kinetix_courier/state/state.dart';
 import 'package:kinetix_courier/ui/app.dart';
-import 'package:kinetix_courier/ui/screens/order_screen.dart';
-import 'package:kinetix_courier/viewmodels/order_view_model.dart';
+import 'package:kinetix_courier/ui/screens/order/order_screen.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_slide_to_confirm.dart';
+import 'package:kinetix_courier/viewmodels/order/order_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:signature/signature.dart';
 
+const CourierPrincipalId _courierPrincipalId = CourierPrincipalId(
+  '11111111-1111-4111-8111-111111111111',
+);
+
 const DriverSession _session = DriverSession(
-  driverId: DriverId(1),
+  courierPrincipalId: _courierPrincipalId,
   token: 'access',
   refreshToken: 'refresh',
 );
 
 const DriverProfile _approved = DriverProfile(
-  id: DriverId(1),
+  courierPrincipalId: _courierPrincipalId,
   vehiclePlate: 'B 1234 KIN',
   capacityKg: 150,
   status: 'offline',
@@ -37,8 +48,14 @@ class FakeSession implements SessionRepository {
   DriverSession? stored;
   bool pendingApproval = false;
   bool secondFactor = false;
+  bool twoFactorEnabled = false;
   final List<Failure> loginRefusals = <Failure>[];
   int codesTried = 0;
+  final StreamController<bool> _twoFactorChanges =
+      new StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get twoFactorEnabledChanges => _twoFactorChanges.stream;
 
   @override
   Future<DriverSession?> currentSession() async => stored;
@@ -49,9 +66,62 @@ class FakeSession implements SessionRepository {
       : const Ok<DriverProfile>(_approved);
 
   @override
+  Future<Result<CurrentUser>> currentUser() async => new Ok<CurrentUser>(
+    new CurrentUser(
+      principalId: _courierPrincipalId,
+      userId: 1,
+      email: 'driver@kinetix.test',
+      role: 'driver',
+      isTwoFactorEnabled: twoFactorEnabled,
+    ),
+  );
+
+  @override
+  Future<Result<TwoFactorSetup>> setupTwoFactor({
+    required int userId,
+    required String password,
+  }) async {
+    return const Ok<TwoFactorSetup>(
+      TwoFactorSetup(
+        secret: 'JBSWY3DPEHPK3PXP',
+        qrCodeUrl:
+            'otpauth://totp/Kinetix:driver@kinetix.test?secret=JBSWY3DPEHPK3PXP',
+      ),
+    );
+  }
+
+  @override
+  Future<Result<Unit>> enableTwoFactor({
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    twoFactorEnabled = true;
+    _twoFactorChanges.add(true);
+
+    return const Ok<Unit>(Unit.unit);
+  }
+
+  @override
+  Future<Result<Unit>> disableTwoFactor({
+    required int userId,
+    required String password,
+    required String code,
+  }) async {
+    twoFactorEnabled = false;
+    _twoFactorChanges.add(false);
+
+    return const Ok<Unit>(Unit.unit);
+  }
+
+  @override
+  Future<void> dispose() => _twoFactorChanges.close();
+
+  @override
   Future<Result<LoginOutcome>> login({
     required String email,
     required String password,
+    String? turnstileToken,
   }) async {
     if (loginRefusals.isNotEmpty) {
       return new Err<LoginOutcome>(loginRefusals.removeAt(0));
@@ -85,12 +155,14 @@ class FakeSession implements SessionRepository {
 
     if (codesTried > 5) {
       return const Err<DriverSession>(
-        ChallengeSpentFailure('Too many wrong codes for this sign-in.'),
+        ChallengeSpentFailure(reason: ChallengeSpentReason.exhausted),
       );
     }
 
     if (code != _code) {
-      return const Err<DriverSession>(RefusedFailure('That code is not valid'));
+      return const Err<DriverSession>(
+        RefusedFailure(reason: RefusedReason.wrongTwoFactorCode),
+      );
     }
 
     stored = _session;
@@ -106,6 +178,7 @@ class FakeSession implements SessionRepository {
     required String phone,
     required String vehiclePlate,
     required int capacityKg,
+    String? turnstileToken,
   }) async {
     stored = _session;
     pendingApproval = true;
@@ -168,10 +241,36 @@ class FakeOrders implements OrderRepository {
   Stream<JobUpdate> watchJobs() => _jobs.stream;
 
   @override
+  Future<Result<CourierDispatchPage>> listDispatches({
+    String? status,
+    int? limit,
+    int? before,
+  }) async =>
+      const Ok<CourierDispatchPage>(CourierDispatchPage(orders: <Order>[]));
+
+  @override
   Future<Result<Unit>> pickup(OrderId orderId) async {
     _jobs.add(new JobActive(_order(OrderStatus.pickedUp)));
 
     return const Ok<Unit>(Unit.unit);
+  }
+
+  @override
+  Future<Result<String?>> capturePodPhoto(
+    OrderId orderId,
+  ) async => new Ok<String?>(
+    'https://storage.kinetix.test/kinetix-pod/pod/${orderId.value}/photo.jpg',
+  );
+
+  @override
+  Future<Result<String>> attachPodSignature(
+    OrderId orderId,
+    Uint8List pngBytes,
+  ) async {
+    final String encoded = 'data:image/png;base64,${base64Encode(pngBytes)}';
+    keptSignature = encoded;
+
+    return new Ok<String>(encoded);
   }
 
   @override
@@ -195,6 +294,9 @@ class FakeOrders implements OrderRepository {
   );
 
   @override
+  Uint8List? cachedPodPhotoBytes(OrderId orderId) => null;
+
+  @override
   Future<Result<Unit>> delivered(
     OrderId orderId, {
     required String podPhotoUrl,
@@ -211,6 +313,21 @@ class FakeOrders implements OrderRepository {
   }
 }
 
+class FakePreferencesStore implements AppPreferencesStore {
+  AppPreferences _stored = const AppPreferences();
+
+  @override
+  Future<AppPreferences> read() async => _stored;
+
+  @override
+  Future<void> save(AppPreferences preferences) async {
+    _stored = preferences;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 class FakeDuty implements DutyRepository {
   final StreamController<DriverAvailability> _availability =
       new StreamController<DriverAvailability>.broadcast();
@@ -218,11 +335,19 @@ class FakeDuty implements DutyRepository {
       new StreamController<TelemetryPing>.broadcast();
   final StreamController<Failure> _problems =
       new StreamController<Failure>.broadcast();
+  final StreamController<int> _offlineQueueCount =
+      new StreamController<int>.broadcast();
 
   bool _onDuty = false;
 
   @override
   bool get onDuty => _onDuty;
+
+  @override
+  int get queuedOfflineCount => 0;
+
+  @override
+  Stream<int> get offlineQueueCount => _offlineQueueCount.stream;
 
   @override
   Stream<DriverAvailability> get availability => _availability.stream;
@@ -255,6 +380,218 @@ class FakeDuty implements DutyRepository {
     await _availability.close();
     await _sent.close();
     await _problems.close();
+    await _offlineQueueCount.close();
+  }
+}
+
+class FakeWallet implements WalletRepository {
+  DriverWallet current = const DriverWallet(
+    id: 11,
+    ownerPrincipalId: _courierPrincipalId,
+    exists: true,
+    availableMinor: 24500000,
+    pendingMinor: 3000000,
+    currency: 'IDR',
+  );
+
+  @override
+  Future<Result<DriverWallet>> balance() async => new Ok<DriverWallet>(current);
+}
+
+class FakePushNotifications implements PushNotificationRepository {
+  final StreamController<PushDeviceSnapshot> _snapshots =
+      new StreamController<PushDeviceSnapshot>.broadcast();
+  final StreamController<PushNotificationTap> _taps =
+      new StreamController<PushNotificationTap>.broadcast();
+  final StreamController<IncomingCallWakeup> _incomingCalls =
+      new StreamController<IncomingCallWakeup>.broadcast();
+
+  PushDeviceSnapshot snapshot = const PushDeviceSnapshot(
+    status: PushRegistrationStatus.registered,
+    currentToken: 'fcm-token-1234567890-abcdef',
+    registeredPrincipalId: '11111111-1111-4111-8111-111111111111',
+  );
+  NotificationPermissionStatus permission =
+      NotificationPermissionStatus.granted;
+  int syncCalls = 0;
+
+  @override
+  PushDeviceSnapshot get currentSnapshot => snapshot;
+
+  @override
+  Stream<PushDeviceSnapshot> get snapshots => _snapshots.stream;
+
+  @override
+  Stream<PushNotificationTap> get taps => _taps.stream;
+
+  @override
+  Stream<IncomingCallWakeup> get incomingCalls => _incomingCalls.stream;
+
+  @override
+  String get platformWireName => 'ANDROID';
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<void> onAppResumed() async {}
+
+  @override
+  Future<PushDeviceSnapshot> refreshLocalSnapshot() async => snapshot;
+
+  @override
+  Future<Result<PushDeviceSnapshot>> registerDeviceIfNeeded({
+    bool force = false,
+  }) async {
+    syncCalls++;
+    if (!_snapshots.isClosed) {
+      _snapshots.add(snapshot);
+    }
+
+    return new Ok<PushDeviceSnapshot>(snapshot);
+  }
+
+  @override
+  Future<Result<PushDeviceSnapshot>> handleVerificationChallenge({
+    required String nonce,
+    required String expiresAtIso,
+  }) async => new Ok<PushDeviceSnapshot>(snapshot);
+
+  @override
+  Future<void> forgetCurrentDevice(DriverSession session) async {}
+
+  @override
+  Future<NotificationPermissionStatus> checkPermission() async => permission;
+
+  @override
+  Future<NotificationPermissionStatus> requestPermission() async {
+    return permission = NotificationPermissionStatus.granted;
+  }
+
+  @override
+  Future<bool> openSystemNotificationSettings() async => true;
+
+  @override
+  Future<void> dispose() async {
+    await _snapshots.close();
+    await _taps.close();
+    await _incomingCalls.close();
+  }
+}
+
+class FakeChat implements ChatRepository {
+  final StreamController<ChatStreamSnapshot> _status =
+      new StreamController<ChatStreamSnapshot>.broadcast();
+  final StreamController<ChatRealtimeEvent> _events =
+      new StreamController<ChatRealtimeEvent>.broadcast();
+
+  final List<ChatConversation> conversations = <ChatConversation>[];
+  final Map<String, List<ChatMessage>> messagesByConv =
+      <String, List<ChatMessage>>{};
+
+  @override
+  ChatStreamSnapshot get currentConnectionStatus =>
+      const ChatStreamSnapshot(connectionStatus: ChatConnectionStatus.live);
+
+  @override
+  Stream<ChatStreamSnapshot> get connectionStatus => _status.stream;
+
+  @override
+  Stream<ChatRealtimeEvent> get realtimeEvents => _events.stream;
+
+  @override
+  Stream<ChatStreamSnapshot> acquireRealtimeConnection() =>
+      Stream<ChatStreamSnapshot>.value(currentConnectionStatus);
+
+  @override
+  Future<String?> currentPrincipalId() async => _courierPrincipalId.value;
+
+  @override
+  Future<Result<ChatConversation>> openConversation({
+    required String counterpartPrincipalId,
+    String? orderNumber,
+  }) async {
+    final ChatConversation created = new ChatConversation(
+      id: 'conv-$counterpartPrincipalId',
+      counterpart: counterpartPrincipalId,
+      orderNumber: orderNumber,
+      startedAtEpochMillis: 1735600000000,
+      unreadCount: 0,
+      counterpartOnline: true,
+    );
+    if (!conversations.any((ChatConversation c) => c.id == created.id)) {
+      conversations.add(created);
+    }
+
+    return new Ok<ChatConversation>(created);
+  }
+
+  @override
+  Future<Result<List<ChatConversation>>> listConversations({
+    int limit = 50,
+  }) async => new Ok<List<ChatConversation>>(
+    List<ChatConversation>.unmodifiable(conversations),
+  );
+
+  @override
+  Future<Result<ChatMessagePage>> listMessages({
+    required String conversationId,
+    String? before,
+    int limit = 50,
+  }) async => new Ok<ChatMessagePage>(
+    new ChatMessagePage(
+      messages: List<ChatMessage>.unmodifiable(
+        messagesByConv[conversationId] ?? const <ChatMessage>[],
+      ),
+    ),
+  );
+
+  @override
+  Future<Result<ChatSendMessageReply>> sendMessage({
+    required String conversationId,
+    required String body,
+    required String clientMsgId,
+  }) async {
+    final ChatMessage msg = new ChatMessage(
+      id: 'msg-${(messagesByConv[conversationId]?.length ?? 0) + 1}',
+      conversationId: conversationId,
+      sender: _courierPrincipalId.value,
+      body: body,
+      sentAtEpochMillis: 1735600100000,
+      clientMsgId: clientMsgId,
+    );
+    messagesByConv.putIfAbsent(conversationId, () => <ChatMessage>[]).add(msg);
+
+    return new Ok<ChatSendMessageReply>(
+      new ChatSendMessageReply(
+        correlationId: clientMsgId,
+        status: ChatCommandStatus.accepted,
+        message: msg,
+        deliveredLive: true,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<ChatMarkReadReply>> markRead({
+    required String conversationId,
+    required String lastReadMessageId,
+    required String clientReqId,
+  }) async => new Ok<ChatMarkReadReply>(
+    new ChatMarkReadReply(
+      correlationId: clientReqId,
+      status: ChatCommandStatus.accepted,
+      unreadCount: 0,
+      advanced: true,
+    ),
+  );
+
+  @override
+  Future<void> disconnectRealtime() async {}
+
+  Future<void> dispose() async {
+    await _status.close();
+    await _events.close();
   }
 }
 
@@ -265,6 +602,11 @@ Order _order(OrderStatus status) => new Order(
   pickup: const LatLng(latitude: 1, longitude: 2),
   dropoff: const LatLng(latitude: 3, longitude: 4),
   assignedAt: DateTime.utc(2026),
+  orderNumber: 'ORD-5',
+  merchantStoreName: 'Kinetix Flagship',
+  merchantPrincipalId: 'merchant-principal-1',
+  customerPrincipalId: 'buyer-principal-1',
+  recipientName: 'Siti Rahma',
 );
 
 void main() {
@@ -274,26 +616,41 @@ void main() {
   late FakeConnection connection;
   late FakeOrders orders;
   late FakeDuty duty;
+  late FakeWallet wallet;
+  late FakePushNotifications push;
+  late FakeChat chat;
+  late FakePreferencesStore preferencesStore;
 
   setUp(() async {
-    await configureDependencies();
-    getIt.allowReassignment = true;
+    await AppInjection.configureDependencies();
+    AppInjection.getIt.allowReassignment = true;
     session = new FakeSession();
     connection = new FakeConnection();
     orders = new FakeOrders();
     duty = new FakeDuty();
-    getIt
+    wallet = new FakeWallet();
+    push = new FakePushNotifications();
+    chat = new FakeChat();
+    preferencesStore = new FakePreferencesStore();
+    AppInjection.getIt
       ..registerLazySingleton<SessionRepository>(() => session)
       ..registerLazySingleton<ConnectionRepository>(() => connection)
       ..registerLazySingleton<OrderRepository>(() => orders)
-      ..registerLazySingleton<DutyRepository>(() => duty);
+      ..registerLazySingleton<DutyRepository>(() => duty)
+      ..registerLazySingleton<WalletRepository>(() => wallet)
+      ..registerLazySingleton<PushNotificationRepository>(() => push)
+      ..registerLazySingleton<ChatRepository>(() => chat)
+      ..registerLazySingleton<AppPreferencesStore>(() => preferencesStore);
   });
 
   tearDown(() async {
-    await getIt.reset();
+    await AppInjection.getIt.reset();
     await connection.dispose();
+    await session.dispose();
     await orders.dispose();
     await duty.dispose();
+    await push.dispose();
+    await chat.dispose();
   });
 
   Future<void> start(WidgetTester tester) async {
@@ -320,19 +677,21 @@ void main() {
 
       await tester.tap(find.byType(SwitchListTile));
       await tester.pumpAndSettle();
-      expect(find.text('Availability: online'), findsOneWidget);
+      expect(find.text('Availability: Online'), findsOneWidget);
 
       orders.assign(_order(OrderStatus.assigned));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mark as Picked Up'));
-      await tester.pumpAndSettle();
-      expect(find.text('Status: pickedUp'), findsOneWidget);
-
-      final Finder deliver = find.widgetWithText(
-        ElevatedButton,
-        'Mark as Delivered',
+      final Finder pickup = find.byKey(
+        const ValueKey<String>('order-pickup-slider'),
       );
-      expect(tester.widget<ElevatedButton>(deliver).onPressed, isNull);
+      await tester.drag(pickup, Offset(tester.getSize(pickup).width, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Picked up'), findsOneWidget);
+
+      final Finder deliver = find.byKey(
+        const ValueKey<String>('order-deliver-slider'),
+      );
+      expect(tester.widget<KinetixSlideToConfirm>(deliver).enabled, isFalse);
 
       final OrderViewModel vm = Provider.of<OrderViewModel>(
         tester.element(find.byType(OrderScreen)),
@@ -340,17 +699,21 @@ void main() {
       );
       await vm.attachPhoto('/camera/photo.jpg');
       await tester.pumpAndSettle();
-      expect(tester.widget<ElevatedButton>(deliver).onPressed, isNull);
+      expect(tester.widget<KinetixSlideToConfirm>(deliver).enabled, isFalse);
 
       await tester.tap(find.text('Add Signature'));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(Signature), const Offset(120, 40));
-      await tester.tap(find.text('Save'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('signature-save-button')),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Signed'), findsOneWidget);
       expect(orders.keptSignature, startsWith('data:image/png;base64,'));
 
-      await tester.tap(deliver);
+      await tester.ensureVisible(deliver);
+      expect(tester.widget<KinetixSlideToConfirm>(deliver).enabled, isTrue);
+      await tester.drag(deliver, Offset(tester.getSize(deliver).width, 0));
       await tester.pumpAndSettle();
 
       expect(
@@ -377,7 +740,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '000000');
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
     await tester.pumpAndSettle();
-    expect(find.text('That code is not valid'), findsOneWidget);
+    expect(find.text('That code is not valid.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), _code);
     await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
@@ -398,7 +761,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Too many wrong codes for this sign-in.'), findsOneWidget);
+    expect(
+      find.text(
+        'Too many wrong codes for this sign-in. Enter your password again, '
+        'then the current code.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Authentication code'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
   });
@@ -565,6 +934,74 @@ void main() {
       await tester.tap(find.text('Check again'));
       await tester.pumpAndSettle();
       expect(find.text('On duty'), findsOneWidget);
+    },
+  );
+
+  testWidgets('account tab opens push notification settings and syncs device', (
+    WidgetTester tester,
+  ) async {
+    session.stored = _session;
+    await start(tester);
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    final Finder tile = find.byKey(
+      const ValueKey<String>('account-notifications-tile'),
+    );
+    await tester.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Device registration'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
+
+    final int beforeSync = push.syncCalls;
+    final Finder syncBtn = find.byKey(
+      const ValueKey<String>('notification-sync-device-button'),
+    );
+    await tester.scrollUntilVisible(
+      syncBtn,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(syncBtn);
+    await tester.pumpAndSettle();
+
+    expect(push.syncCalls, beforeSync + 1);
+    expect(find.text('Push device registration synced.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'order screen opens merchant chat and sends a message end-to-end',
+    (WidgetTester tester) async {
+      session.stored = _session;
+      await start(tester);
+
+      orders.assign(_order(OrderStatus.assigned));
+      await tester.pumpAndSettle();
+
+      final Finder chatMerchant = find.text('Chat merchant');
+      await tester.scrollUntilVisible(
+        chatMerchant,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(chatMerchant);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kinetix Flagship'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Arriving at counter 2');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send message'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Arriving at counter 2'), findsOneWidget);
+      expect(find.text('Sent'), findsOneWidget);
     },
   );
 }

@@ -2,7 +2,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetix_courier/config/app_check_mode.dart';
+import 'package:kinetix_courier/core/config/app_check_mode.dart';
 import 'package:kinetix_courier/services/attestation/app_check_activation.dart';
 
 void main() {

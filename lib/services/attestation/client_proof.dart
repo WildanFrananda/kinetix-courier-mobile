@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kinetix_courier/core/app_logger.dart';
+import 'package:kinetix_courier/core/logging/app_logger.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_source.dart';
 import 'package:kinetix_courier/services/attestation/client_proof_unavailable_exception.dart';
 import 'package:kinetix_courier/services/auth/identity_error.dart';

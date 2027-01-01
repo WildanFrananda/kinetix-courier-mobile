@@ -4,12 +4,12 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/connection_repository_impl.dart';
+import 'package:kinetix_courier/repositories/tracking/connection_repository_impl.dart';
 import 'package:kinetix_courier/services/auth/fleet_standing.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/channel/channel_client.dart';
-import 'package:kinetix_courier/state/session_end.dart';
+import 'package:kinetix_courier/state/auth/session_end.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockChannel extends Mock implements ChannelClient {}
@@ -30,18 +30,24 @@ void main() {
   late StreamController<ConnectionStatus> statuses;
   late ConnectionRepositoryImpl sut;
 
+  const CourierPrincipalId courierOne = CourierPrincipalId(
+    '11111111-1111-4111-8111-111111111111',
+  );
+  const CourierPrincipalId courierFour = CourierPrincipalId(
+    '44444444-4444-4444-8444-444444444444',
+  );
   const DriverSession signedIn = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: courierOne,
     token: 'expired-access',
     refreshToken: 'refresh-1',
   );
   const DriverSession renewed = DriverSession(
-    driverId: DriverId(1),
+    courierPrincipalId: courierOne,
     token: 'access-2',
     refreshToken: 'refresh-2',
   );
   const DriverProfile approved = DriverProfile(
-    id: DriverId(1),
+    courierPrincipalId: courierOne,
     vehiclePlate: 'B 1 ABC',
     capacityKg: 100,
     status: 'offline',
@@ -51,12 +57,12 @@ void main() {
   setUpAll(() {
     registerFallbackValue(
       const DriverSession(
-        driverId: DriverId(0),
+        courierPrincipalId: CourierPrincipalId(''),
         token: '',
         refreshToken: 'refresh-token',
       ),
     );
-    registerFallbackValue(const DriverId(0));
+    registerFallbackValue(const CourierPrincipalId(''));
   });
 
   void build() {
@@ -321,7 +327,7 @@ void main() {
           standsAs(
             const Ok<DriverProfile>(
               DriverProfile(
-                id: DriverId(4),
+                courierPrincipalId: courierFour,
                 vehiclePlate: 'B 1 ABC',
                 capacityKg: 100,
                 status: 'offline',
@@ -338,10 +344,10 @@ void main() {
           refusals.add(null);
           async.flushMicrotasks();
 
-          verify(() => store.rebind(const DriverId(4))).called(1);
+          verify(() => store.rebind(courierFour)).called(1);
           verify(
             () => channel.connect(
-              renewed.copyWith(driverId: const DriverId(4)),
+              renewed.copyWith(courierPrincipalId: courierFour),
               wsBase: any(named: 'wsBase'),
             ),
           ).called(1);
@@ -437,7 +443,11 @@ void main() {
   test('connect delegates to the channel with a wsBase', () async {
     build();
     await sut.connect(
-      const DriverSession(driverId: DriverId(1), token: 't', refreshToken: 'r'),
+      const DriverSession(
+        courierPrincipalId: courierOne,
+        token: 't',
+        refreshToken: 'r',
+      ),
     );
     verify(
       () => channel.connect(any(), wsBase: any(named: 'wsBase')),

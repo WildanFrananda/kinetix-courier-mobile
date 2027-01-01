@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/state/present_ui_state.dart';
-import 'package:kinetix_courier/ui/screens/present_screen.dart';
-import 'package:kinetix_courier/viewmodels/present_view_model.dart';
+import 'package:kinetix_courier/state/credential/present_ui_state.dart';
+import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/screens/credential/present_screen.dart';
+import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-
-import 'fake_web_view_platform.dart';
 
 class _MockVm extends Mock implements PresentViewModel {
   @override
@@ -37,6 +35,8 @@ final PresentationOffer offer = new PresentationOffer(
 Future<void> _pump(WidgetTester tester, PresentViewModel vm) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: ChangeNotifierProvider<PresentViewModel>.value(
         value: vm,
         child: const PresentScreen(),
@@ -49,9 +49,10 @@ void main() {
   late _MockVm vm;
 
   setUp(() {
-    WebViewPlatform.instance = new FakeWebViewPlatform();
     vm = new _MockVm();
-    when(() => vm.holder).thenReturn(new WebViewController());
+    when(
+      () => vm.setReduceMotion(enabled: any(named: 'enabled')),
+    ).thenReturn(null);
     when(() => vm.confirm()).thenAnswer((_) async {});
     when(() => vm.shareLink()).thenAnswer((_) async {});
   });
@@ -81,6 +82,20 @@ void main() {
     await _pump(tester, vm);
 
     expect(find.textContaining('about a minute'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    expect(find.text('Cancel proof generation?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    verifyNever(() => vm.done());
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    await tester.tap(find.text('Leave'));
+    await tester.pump();
+    verify(() => vm.done()).called(1);
   });
 
   testWidgets('shows the answer as a code and offers the link', (

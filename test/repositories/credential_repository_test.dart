@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/credential_repository_impl.dart';
+import 'package:kinetix_courier/repositories/credential/credential_repository_impl.dart';
 import 'package:kinetix_courier/services/auth/session_renewer.dart';
 import 'package:kinetix_courier/services/auth/token_store.dart';
 import 'package:kinetix_courier/services/seal/holder_runtime.dart';
@@ -115,7 +115,7 @@ void main() {
   late CredentialRepositoryImpl repository;
 
   const DriverSession session = DriverSession(
-    driverId: null,
+    courierPrincipalId: null,
     token: 'access-1',
     refreshToken: 'refresh-1',
   );
@@ -139,6 +139,9 @@ void main() {
       runtime,
     );
 
+    when(
+      () => api.latestCredential(any()),
+    ).thenThrow(refused(404, 'NOT_FOUND'));
     when(() => tokens.read()).thenAnswer((_) async => session);
     when(() => api.snapshot()).thenAnswer((_) async => snapshot);
     when(() => api.predicates()).thenAnswer((_) async => predicates);
@@ -198,11 +201,7 @@ void main() {
 
       expect(
         (requested as Err<CourierCredential>).failure,
-        isA<CredentialFailure>(),
-      );
-      expect(
-        requested.failure.message,
-        'A credential needs at least one delivered job.',
+        const CredentialFailure('NO_DELIVERIES'),
       );
     });
 
@@ -222,7 +221,11 @@ void main() {
       });
       when(() => renewer.renew()).thenAnswer(
         (_) async => const Ok<DriverSession>(
-          DriverSession(driverId: null, token: 'access-2', refreshToken: 'r'),
+          DriverSession(
+            courierPrincipalId: null,
+            token: 'access-2',
+            refreshToken: 'r',
+          ),
         ),
       );
 
@@ -238,8 +241,8 @@ void main() {
       final Result<CourierCredential> requested = await repository.request();
 
       expect(
-        (requested as Err<CourierCredential>).failure.message,
-        'The credential could not be shown. Try again.',
+        (requested as Err<CourierCredential>).failure,
+        const CredentialFailure('holder_failed'),
       );
       verifyNever(() => api.requestCredential(any(), any()));
     });
@@ -450,6 +453,21 @@ void main() {
         expect(await standing(), CredentialStanding.pending);
         expect(await standing(), CredentialStanding.pending);
         verify(() => api.snapshot()).called(2);
+      },
+    );
+
+    test(
+      'keeps waiting, without throwing, when the public state cannot be read or kept',
+      () async {
+        when(
+          () => api.holder(),
+        ).thenThrow(const FormatException('not the holder listing'));
+
+        expect(await standing(), CredentialStanding.pending);
+        expect(
+          await repository.refreshPublicState(force: true),
+          isA<Err<Unit>>(),
+        );
       },
     );
 

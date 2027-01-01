@@ -4,21 +4,18 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/core/core.dart';
 import 'package:kinetix_courier/models/models.dart';
-import 'package:kinetix_courier/repositories/credential_repository.dart';
+import 'package:kinetix_courier/repositories/credential/credential_repository.dart';
 import 'package:kinetix_courier/routes/app_route.dart';
 import 'package:kinetix_courier/routes/app_router_state.dart';
 import 'package:kinetix_courier/services/device/screen_wake.dart';
 import 'package:kinetix_courier/services/device/share_sheet.dart';
-import 'package:kinetix_courier/services/seal/holder_runtime.dart';
-import 'package:kinetix_courier/state/credential_ui_state.dart';
-import 'package:kinetix_courier/state/present_ui_state.dart';
-import 'package:kinetix_courier/viewmodels/credential_view_model.dart';
-import 'package:kinetix_courier/viewmodels/present_view_model.dart';
+import 'package:kinetix_courier/state/credential/credential_ui_state.dart';
+import 'package:kinetix_courier/state/credential/present_ui_state.dart';
+import 'package:kinetix_courier/viewmodels/credential/credential_view_model.dart';
+import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockCredentials extends Mock implements CredentialRepository {}
-
-class _MockRuntime extends Mock implements HolderRuntime {}
 
 class _MockWake extends Mock implements ScreenWake {}
 
@@ -72,13 +69,8 @@ void main() {
   });
 
   group('showing a credential to a verifier', () {
-    PresentViewModel model() => new PresentViewModel(
-      router,
-      credentials,
-      new _MockRuntime(),
-      wake,
-      share,
-    );
+    PresentViewModel model() =>
+        new PresentViewModel(router, credentials, wake, share);
 
     test('asks the courier before anything is proved', () async {
       when(
@@ -106,8 +98,8 @@ void main() {
         await vm.scanned('nope');
 
         expect(
-          (vm.state as PresentScanning).error?.message,
-          'That code is not a request to show a credential.',
+          (vm.state as PresentScanning).error,
+          const CredentialFailure('not_a_request'),
         );
       },
     );
@@ -174,11 +166,66 @@ void main() {
 
       expect(router.stack.last, isA<SplashRoute>());
     });
+
+    test(
+      'disposing mid-proof releases wakelock and does not start frame timer or throw',
+      () async {
+        final Completer<Result<PresentedAnswer>> pending =
+            new Completer<Result<PresentedAnswer>>();
+        when(
+          () => credentials.offerFor('code'),
+        ).thenAnswer((_) async => new Ok<PresentationOffer>(offer));
+        when(
+          () => credentials.present(offer),
+        ).thenAnswer((_) => pending.future);
+
+        final PresentViewModel vm = model();
+
+        await vm.scanned('code');
+        final Future<void> confirming = vm.confirm();
+        await Future<void>.delayed(Duration.zero);
+
+        vm.dispose();
+        pending.complete(new Ok<PresentedAnswer>(answer));
+        await confirming;
+
+        verify(() => wake.keepOn()).called(1);
+        verify(() => wake.release()).called(1);
+      },
+    );
+
+    test(
+      'pause, resume, and step controls work without exceeding 3 Hz',
+      () async {
+        expect(
+          PresentViewModel.frameInterval.inMilliseconds,
+          greaterThanOrEqualTo(400),
+        );
+        when(
+          () => credentials.offerFor('code'),
+        ).thenAnswer((_) async => new Ok<PresentationOffer>(offer));
+        when(
+          () => credentials.present(offer),
+        ).thenAnswer((_) async => new Ok<PresentedAnswer>(answer));
+
+        final PresentViewModel vm = model()..setReduceMotion(enabled: true);
+        await vm.scanned('code');
+        await vm.confirm();
+
+        expect((vm.state as PresentAnswering).paused, isTrue);
+        vm.nextFrame();
+        expect((vm.state as PresentAnswering).frame, 1);
+        vm.previousFrame();
+        expect((vm.state as PresentAnswering).frame, 0);
+        vm.togglePause();
+        expect((vm.state as PresentAnswering).paused, isFalse);
+        vm.dispose();
+      },
+    );
   });
 
   group('the credential screen', () {
-    CredentialViewModel model() =>
-        new CredentialViewModel(router, credentials, new _MockRuntime());
+    CredentialViewModel model() => new CredentialViewModel(router, credentials);
 
     setUp(() {
       when(
@@ -219,8 +266,8 @@ void main() {
         await vm.request();
 
         expect(
-          (vm.state as CredentialAbsent).error?.message,
-          'A credential needs at least one delivered job.',
+          (vm.state as CredentialAbsent).error,
+          const CredentialFailure('NO_DELIVERIES'),
         );
         verify(() => credentials.refreshPublicState(force: true)).called(1);
       },
@@ -283,6 +330,45 @@ void main() {
           verifyNever(() => credentials.current());
           vm.dispose();
         });
+      });
+
+      test('keeps asking after one check failed outright', () {
+        final List<Object> escaped = <Object>[];
+
+        fakeAsync((FakeAsync async) {
+          runZonedGuarded(() {
+            int asked = 0;
+
+            when(() => credentials.current()).thenAnswer((_) async {
+              asked += 1;
+
+              if (asked == 2) {
+                throw StateError('the vault could not be read');
+              }
+
+              return new Ok<CourierCredential?>(
+                asked < 3 ? pending : credential,
+              );
+            });
+
+            final CredentialViewModel vm = model();
+
+            unawaited(vm.load());
+            async
+              ..flushMicrotasks()
+              ..elapse(CredentialViewModel.pendingCheck)
+              ..elapse(CredentialViewModel.pendingCheck);
+
+            expect(asked, 3);
+            expect(
+              (vm.state as CredentialShowing).credential.standing,
+              CredentialStanding.issued,
+            );
+            vm.dispose();
+          }, (Object error, StackTrace stack) => escaped.add(error));
+        });
+
+        expect(escaped.single, isA<StateError>());
       });
 
       test('never asks about a credential that is already ready', () {
