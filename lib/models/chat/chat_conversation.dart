@@ -24,6 +24,8 @@ class ChatConversation {
   final String? lastMessagePreview;
   final int? lastMessageAtEpochMillis;
 
+  static const Object _sentinel = Object();
+
   int get sortTimestampMillis =>
       lastMessageAtEpochMillis ?? startedAtEpochMillis;
 
@@ -87,5 +89,3 @@ class ChatConversation {
     lastMessageAtEpochMillis,
   );
 }
-
-const Object _sentinel = Object();

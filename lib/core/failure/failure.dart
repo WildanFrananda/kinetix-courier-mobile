@@ -25,7 +25,7 @@ part 'validation_failure.dart';
 @immutable
 sealed class Failure {
   const Failure();
-}
 
-Failure failureFromReason(String? reason) =>
-    new ChannelFailure(reason ?? 'unknown');
+  static Failure fromReason(String? reason) =>
+      new ChannelFailure(reason ?? 'unknown');
+}

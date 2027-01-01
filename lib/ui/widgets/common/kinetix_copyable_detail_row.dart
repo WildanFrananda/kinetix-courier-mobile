@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
-import 'package:kinetix_courier/ui/widgets/common/kinetix_pod_preview.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_copy_button.dart';
 
 class KinetixCopyableDetailRow extends StatelessWidget {
   const KinetixCopyableDetailRow({

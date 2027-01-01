@@ -7,10 +7,13 @@ import 'package:kinetix_courier/state/auth/login_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/auth/turnstile_challenge_dialog.dart';
+import 'package:kinetix_courier/ui/widgets/auth/turnstile_dialog_result.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_tone.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 import 'package:kinetix_courier/viewmodels/auth/login_view_model.dart';
 import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:provider/provider.dart';
@@ -144,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _openTurnstileDialog(LoginViewModel vm, Uri challengeUri) async {
     final TurnstileDialogResult result;
     try {
-      result = await showTurnstileChallengeDialog(
+      result = await TurnstileChallengeDialog.show(
         context,
         challengeUri: challengeUri,
       );

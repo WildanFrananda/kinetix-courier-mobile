@@ -10,8 +10,8 @@ abstract class ConversationSummaryDto with _$ConversationSummaryDto {
     required String id,
     required String counterpart,
     String? orderNumber,
-    @JsonKey(fromJson: parseProtoInt64) int? startedAtMs,
-    @JsonKey(fromJson: parseProtoInt64) int? unreadCount,
+    @JsonKey(fromJson: ProtoInt64Parser.parse) int? startedAtMs,
+    @JsonKey(fromJson: ProtoInt64Parser.parse) int? unreadCount,
     String? lastReadMessageId,
     @Default(false) bool counterpartOnline,
   }) = _ConversationSummaryDto;

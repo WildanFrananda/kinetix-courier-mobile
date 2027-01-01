@@ -1,5 +1,7 @@
 import 'package:kinetix_courier/core/failure/failure.dart';
 
+export 'package:kinetix_courier/core/result/unit.dart';
+
 sealed class Result<T> {
   const Result();
 
@@ -21,10 +23,4 @@ class Err<T> extends Result<T> {
   const Err(this.failure);
 
   final Failure failure;
-}
-
-class Unit {
-  const Unit._();
-
-  static const Unit unit = Unit._();
 }

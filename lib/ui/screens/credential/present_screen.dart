@@ -9,8 +9,13 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_confirm_dialog.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_icon_badge.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_tone.dart';
+import 'package:kinetix_courier/ui/widgets/common/layout_breakpoints.dart';
+import 'package:kinetix_courier/ui/widgets/common/responsive_key_value_row.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 import 'package:kinetix_courier/viewmodels/credential/present_view_model.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
@@ -61,7 +66,7 @@ class _PresentScreenState extends State<PresentScreen> {
     }
 
     final AppLocalizations l10n = context.l10n;
-    final bool leave = await showKinetixConfirmDialog(
+    final bool leave = await KinetixConfirmDialog.show(
       context,
       title: l10n.confirmAbortProofTitle,
       body: l10n.confirmAbortProofBody,

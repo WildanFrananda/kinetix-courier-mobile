@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
-import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton_box.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_wallet_balance_card.dart';
 
 void main() {

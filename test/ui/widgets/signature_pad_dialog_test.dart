@@ -27,7 +27,7 @@ void main() {
             builder: (BuildContext context) => Scaffold(
               body: FilledButton(
                 onPressed: () async {
-                  captured = await showSignaturePadDialog(
+                  captured = await SignaturePadDialog.show(
                     context,
                     initialRecipientName: 'Budi Santoso',
                   );

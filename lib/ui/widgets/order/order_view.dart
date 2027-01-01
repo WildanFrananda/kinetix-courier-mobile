@@ -185,7 +185,7 @@ class _OrderView extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
                             onPressed: () => unawaited(
-                              showKinetixPhotoPreviewDialog(
+                              KinetixPhotoPreviewDialog.show(
                                 context,
                                 photoUrl: showing.podPhotoUrl!,
                                 localPhotoBytes: showing.localPodPhotoBytes,
@@ -229,7 +229,7 @@ class _OrderView extends StatelessWidget {
                       ? null
                       : () async {
                           final Uint8List? signatureBytes =
-                              await showSignaturePadDialog(
+                              await SignaturePadDialog.show(
                                 context,
                                 initialRecipientName: recipient,
                               );
@@ -268,7 +268,7 @@ class _OrderView extends StatelessWidget {
                   if (showing.podPhotoUrl != null)
                     OutlinedButton.icon(
                       onPressed: () => unawaited(
-                        showKinetixPhotoPreviewDialog(
+                        KinetixPhotoPreviewDialog.show(
                           context,
                           photoUrl: showing.podPhotoUrl!,
                           title: l10n.orderPodPreviewPhotoTitle,

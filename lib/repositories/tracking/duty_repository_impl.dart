@@ -216,7 +216,7 @@ class DutyRepositoryImpl implements DutyRepository {
     }
 
     if (!reply.isOk) {
-      return new Err<DriverAvailability>(failureFromReason(reply.reason));
+      return new Err<DriverAvailability>(Failure.fromReason(reply.reason));
     }
 
     final DriverAvailability? decided = DriverAvailability.fromWire(
@@ -548,7 +548,7 @@ class DutyRepositoryImpl implements DutyRepository {
         _lastRecorded = position;
         _emit(_problemsCtrl, const ChannelFailure('invalid_telemetry'));
       default:
-        _emit(_problemsCtrl, failureFromReason(reason));
+        _emit(_problemsCtrl, Failure.fromReason(reason));
     }
   }
 

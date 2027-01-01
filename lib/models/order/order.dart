@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:kinetix_courier/models/common/converters.dart';
 import 'package:kinetix_courier/models/common/enums.dart';
 import 'package:kinetix_courier/models/common/ids.dart';
 import 'package:kinetix_courier/models/common/lat_lng.dart';
+import 'package:kinetix_courier/models/common/order_id_converter.dart';
 
 part '../../generated/models/order/order.freezed.dart';
 part '../../generated/models/order/order.g.dart';

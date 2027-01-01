@@ -126,6 +126,6 @@ class _ShiftSummaryStrip extends StatelessWidget {
       return null;
     }
 
-    return formatMoneyMinor(sumMinor, currency: currency);
+    return MoneyFormatter.formatMinor(sumMinor, currency: currency);
   }
 }

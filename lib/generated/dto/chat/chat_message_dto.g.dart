@@ -12,7 +12,7 @@ _ChatMessageDto _$ChatMessageDtoFromJson(Map<String, dynamic> json) =>
       conversationId: json['conversationId'] as String,
       sender: json['sender'] as String,
       body: json['body'] as String,
-      sentAtMs: parseProtoInt64(json['sentAtMs']),
+      sentAtMs: ProtoInt64Parser.parse(json['sentAtMs']),
       clientMsgId: json['clientMsgId'] as String? ?? '',
     );
 

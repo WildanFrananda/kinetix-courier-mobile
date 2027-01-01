@@ -8,8 +8,10 @@ import 'package:kinetix_courier/state/auth/register_ui_state.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/auth/turnstile_challenge_dialog.dart';
+import 'package:kinetix_courier/ui/widgets/auth/turnstile_dialog_result.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 import 'package:kinetix_courier/viewmodels/auth/register_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -107,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   ) async {
     final TurnstileDialogResult result;
     try {
-      result = await showTurnstileChallengeDialog(
+      result = await TurnstileChallengeDialog.show(
         context,
         challengeUri: challengeUri,
       );

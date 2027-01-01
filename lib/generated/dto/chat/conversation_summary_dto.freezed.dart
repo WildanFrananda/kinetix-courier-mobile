@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConversationSummaryDto {
 
- String get id; String get counterpart; String? get orderNumber;@JsonKey(fromJson: parseProtoInt64) int? get startedAtMs;@JsonKey(fromJson: parseProtoInt64) int? get unreadCount; String? get lastReadMessageId; bool get counterpartOnline;
+ String get id; String get counterpart; String? get orderNumber;@JsonKey(fromJson: ProtoInt64Parser.parse) int? get startedAtMs;@JsonKey(fromJson: ProtoInt64Parser.parse) int? get unreadCount; String? get lastReadMessageId; bool get counterpartOnline;
 /// Create a copy of ConversationSummaryDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ConversationSummaryDtoCopyWith<$Res>  {
   factory $ConversationSummaryDtoCopyWith(ConversationSummaryDto value, $Res Function(ConversationSummaryDto) _then) = _$ConversationSummaryDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String counterpart, String? orderNumber,@JsonKey(fromJson: parseProtoInt64) int? startedAtMs,@JsonKey(fromJson: parseProtoInt64) int? unreadCount, String? lastReadMessageId, bool counterpartOnline
+ String id, String counterpart, String? orderNumber,@JsonKey(fromJson: ProtoInt64Parser.parse) int? startedAtMs,@JsonKey(fromJson: ProtoInt64Parser.parse) int? unreadCount, String? lastReadMessageId, bool counterpartOnline
 });
 
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String counterpart,  String? orderNumber, @JsonKey(fromJson: parseProtoInt64)  int? startedAtMs, @JsonKey(fromJson: parseProtoInt64)  int? unreadCount,  String? lastReadMessageId,  bool counterpartOnline)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String counterpart,  String? orderNumber, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? startedAtMs, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? unreadCount,  String? lastReadMessageId,  bool counterpartOnline)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationSummaryDto() when $default != null:
 return $default(_that.id,_that.counterpart,_that.orderNumber,_that.startedAtMs,_that.unreadCount,_that.lastReadMessageId,_that.counterpartOnline);case _:
@@ -180,7 +180,7 @@ return $default(_that.id,_that.counterpart,_that.orderNumber,_that.startedAtMs,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String counterpart,  String? orderNumber, @JsonKey(fromJson: parseProtoInt64)  int? startedAtMs, @JsonKey(fromJson: parseProtoInt64)  int? unreadCount,  String? lastReadMessageId,  bool counterpartOnline)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String counterpart,  String? orderNumber, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? startedAtMs, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? unreadCount,  String? lastReadMessageId,  bool counterpartOnline)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationSummaryDto():
 return $default(_that.id,_that.counterpart,_that.orderNumber,_that.startedAtMs,_that.unreadCount,_that.lastReadMessageId,_that.counterpartOnline);case _:
@@ -200,7 +200,7 @@ return $default(_that.id,_that.counterpart,_that.orderNumber,_that.startedAtMs,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String counterpart,  String? orderNumber, @JsonKey(fromJson: parseProtoInt64)  int? startedAtMs, @JsonKey(fromJson: parseProtoInt64)  int? unreadCount,  String? lastReadMessageId,  bool counterpartOnline)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String counterpart,  String? orderNumber, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? startedAtMs, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? unreadCount,  String? lastReadMessageId,  bool counterpartOnline)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationSummaryDto() when $default != null:
 return $default(_that.id,_that.counterpart,_that.orderNumber,_that.startedAtMs,_that.unreadCount,_that.lastReadMessageId,_that.counterpartOnline);case _:
@@ -215,14 +215,14 @@ return $default(_that.id,_that.counterpart,_that.orderNumber,_that.startedAtMs,_
 @JsonSerializable()
 
 class _ConversationSummaryDto implements ConversationSummaryDto {
-  const _ConversationSummaryDto({required this.id, required this.counterpart, this.orderNumber, @JsonKey(fromJson: parseProtoInt64) this.startedAtMs, @JsonKey(fromJson: parseProtoInt64) this.unreadCount, this.lastReadMessageId, this.counterpartOnline = false});
+  const _ConversationSummaryDto({required this.id, required this.counterpart, this.orderNumber, @JsonKey(fromJson: ProtoInt64Parser.parse) this.startedAtMs, @JsonKey(fromJson: ProtoInt64Parser.parse) this.unreadCount, this.lastReadMessageId, this.counterpartOnline = false});
   factory _ConversationSummaryDto.fromJson(Map<String, dynamic> json) => _$ConversationSummaryDtoFromJson(json);
 
 @override final  String id;
 @override final  String counterpart;
 @override final  String? orderNumber;
-@override@JsonKey(fromJson: parseProtoInt64) final  int? startedAtMs;
-@override@JsonKey(fromJson: parseProtoInt64) final  int? unreadCount;
+@override@JsonKey(fromJson: ProtoInt64Parser.parse) final  int? startedAtMs;
+@override@JsonKey(fromJson: ProtoInt64Parser.parse) final  int? unreadCount;
 @override final  String? lastReadMessageId;
 @override@JsonKey() final  bool counterpartOnline;
 
@@ -259,7 +259,7 @@ abstract mixin class _$ConversationSummaryDtoCopyWith<$Res> implements $Conversa
   factory _$ConversationSummaryDtoCopyWith(_ConversationSummaryDto value, $Res Function(_ConversationSummaryDto) _then) = __$ConversationSummaryDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String counterpart, String? orderNumber,@JsonKey(fromJson: parseProtoInt64) int? startedAtMs,@JsonKey(fromJson: parseProtoInt64) int? unreadCount, String? lastReadMessageId, bool counterpartOnline
+ String id, String counterpart, String? orderNumber,@JsonKey(fromJson: ProtoInt64Parser.parse) int? startedAtMs,@JsonKey(fromJson: ProtoInt64Parser.parse) int? unreadCount, String? lastReadMessageId, bool counterpartOnline
 });
 
 

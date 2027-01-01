@@ -3,45 +3,6 @@ import 'package:flutter/widget_previews.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 
-PreviewThemeData kinetixPreviewTheme() => PreviewThemeData(
-  materialLight: KinetixTheme.light(),
-  materialDark: KinetixTheme.dark(),
-);
-
-PreviewThemeData kinetixHighContrastPreviewTheme() => PreviewThemeData(
-  materialLight: KinetixTheme.highContrastLight(),
-  materialDark: KinetixTheme.highContrastDark(),
-);
-
-PreviewLocalizationsData kinetixPreviewLocalizationsEn() =>
-    const PreviewLocalizationsData(
-      locale: Locale('en'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-    );
-
-PreviewLocalizationsData kinetixPreviewLocalizationsId() =>
-    const PreviewLocalizationsData(
-      locale: Locale('id'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-    );
-
-Widget kinetixPreviewSurface(Widget child) => Builder(
-  builder: (BuildContext context) => Material(
-    color: Theme.of(context).scaffoldBackgroundColor,
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: child,
-    ),
-  ),
-);
-
-Widget kinetixPreviewEdgeToEdgeSurface(Widget child) => Builder(
-  builder: (BuildContext context) =>
-      Material(color: Theme.of(context).scaffoldBackgroundColor, child: child),
-);
-
 final class KinetixComponentPreview extends MultiPreview {
   const KinetixComponentPreview({
     required this.name,
@@ -61,6 +22,47 @@ final class KinetixComponentPreview extends MultiPreview {
   final bool includeIndonesian;
   final bool includeHighContrast;
 
+  static PreviewThemeData themeData() => PreviewThemeData(
+    materialLight: KinetixTheme.light(),
+    materialDark: KinetixTheme.dark(),
+  );
+
+  static PreviewThemeData highContrastThemeData() => PreviewThemeData(
+    materialLight: KinetixTheme.highContrastLight(),
+    materialDark: KinetixTheme.highContrastDark(),
+  );
+
+  static PreviewLocalizationsData localizationsEn() =>
+      const PreviewLocalizationsData(
+        locale: Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      );
+
+  static PreviewLocalizationsData localizationsId() =>
+      const PreviewLocalizationsData(
+        locale: Locale('id'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      );
+
+  static Widget surfaceWrapper(Widget child) => Builder(
+    builder: (BuildContext context) => Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: child,
+      ),
+    ),
+  );
+
+  static Widget edgeToEdgeSurfaceWrapper(Widget child) => Builder(
+    builder: (BuildContext context) => Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: child,
+    ),
+  );
+
   @override
   List<Preview> get previews => const <Preview>[
     Preview(brightness: Brightness.dark),
@@ -69,9 +71,9 @@ final class KinetixComponentPreview extends MultiPreview {
 
   @override
   List<Preview> transform() {
-    final WidgetWrapper surfaceWrapper = edgeToEdge
-        ? kinetixPreviewEdgeToEdgeSurface
-        : kinetixPreviewSurface;
+    final WidgetWrapper wrapper = edgeToEdge
+        ? edgeToEdgeSurfaceWrapper
+        : surfaceWrapper;
     final List<Preview> base = super.transform();
     final List<Preview> built = <Preview>[
       for (final Preview preview in base)
@@ -79,11 +81,11 @@ final class KinetixComponentPreview extends MultiPreview {
               ..group = group
               ..name =
                   '$name · ${preview.brightness == Brightness.dark ? 'Dark' : 'Light'}'
-              ..theme = kinetixPreviewTheme
-              ..localizations = kinetixPreviewLocalizationsEn
+              ..theme = themeData
+              ..localizations = localizationsEn
               ..size = size
               ..textScaleFactor = textScaleFactor
-              ..wrapper = surfaceWrapper)
+              ..wrapper = wrapper)
             .build(),
     ];
 
@@ -93,11 +95,11 @@ final class KinetixComponentPreview extends MultiPreview {
               ..group = group
               ..name = '$name · Dark (ID)'
               ..brightness = Brightness.dark
-              ..theme = kinetixPreviewTheme
-              ..localizations = kinetixPreviewLocalizationsId
+              ..theme = themeData
+              ..localizations = localizationsId
               ..size = size
               ..textScaleFactor = textScaleFactor
-              ..wrapper = surfaceWrapper)
+              ..wrapper = wrapper)
             .build(),
       );
     }
@@ -108,11 +110,11 @@ final class KinetixComponentPreview extends MultiPreview {
               ..group = group
               ..name = '$name · High Contrast Dark'
               ..brightness = Brightness.dark
-              ..theme = kinetixHighContrastPreviewTheme
-              ..localizations = kinetixPreviewLocalizationsEn
+              ..theme = highContrastThemeData
+              ..localizations = localizationsEn
               ..size = size
               ..textScaleFactor = textScaleFactor
-              ..wrapper = surfaceWrapper)
+              ..wrapper = wrapper)
             .build(),
       );
     }

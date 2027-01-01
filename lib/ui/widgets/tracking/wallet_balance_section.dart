@@ -7,7 +7,9 @@ class _WalletBalanceSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final TrackingViewModel vm = context.read<TrackingViewModel>();
-    final AppPreferencesViewModel? prefsVm = _maybePreferences(context);
+    final AppPreferencesViewModel? prefsVm = _AccountTab._maybePreferences(
+      context,
+    );
     final (DriverWallet? wallet, bool loading, Failure? error) = context
         .select<TrackingViewModel, (DriverWallet?, bool, Failure?)>(
           (TrackingViewModel model) => switch (model.state) {
@@ -28,12 +30,15 @@ class _WalletBalanceSection extends StatelessWidget {
     final bool hidden = prefsVm?.hideWalletBalance ?? false;
     final String? available = wallet == null
         ? null
-        : formatMoneyMinorOrZero(
+        : MoneyFormatter.formatMinorOrZero(
             wallet.availableMinor,
             currency: wallet.currency,
           );
     final String? pending = wallet != null && wallet.pendingMinor > 0
-        ? formatMoneyMinorOrZero(wallet.pendingMinor, currency: wallet.currency)
+        ? MoneyFormatter.formatMinorOrZero(
+            wallet.pendingMinor,
+            currency: wallet.currency,
+          )
         : null;
 
     return Padding(

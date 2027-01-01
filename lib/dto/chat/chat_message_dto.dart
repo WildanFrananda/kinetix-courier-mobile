@@ -11,7 +11,7 @@ abstract class ChatMessageDto with _$ChatMessageDto {
     required String conversationId,
     required String sender,
     required String body,
-    @JsonKey(fromJson: parseProtoInt64) int? sentAtMs,
+    @JsonKey(fromJson: ProtoInt64Parser.parse) int? sentAtMs,
     @Default('') String clientMsgId,
   }) = _ChatMessageDto;
 

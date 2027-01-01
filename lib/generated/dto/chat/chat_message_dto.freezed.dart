@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatMessageDto {
 
- String get id; String get conversationId; String get sender; String get body;@JsonKey(fromJson: parseProtoInt64) int? get sentAtMs; String get clientMsgId;
+ String get id; String get conversationId; String get sender; String get body;@JsonKey(fromJson: ProtoInt64Parser.parse) int? get sentAtMs; String get clientMsgId;
 /// Create a copy of ChatMessageDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ChatMessageDtoCopyWith<$Res>  {
   factory $ChatMessageDtoCopyWith(ChatMessageDto value, $Res Function(ChatMessageDto) _then) = _$ChatMessageDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String conversationId, String sender, String body,@JsonKey(fromJson: parseProtoInt64) int? sentAtMs, String clientMsgId
+ String id, String conversationId, String sender, String body,@JsonKey(fromJson: ProtoInt64Parser.parse) int? sentAtMs, String clientMsgId
 });
 
 
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String conversationId,  String sender,  String body, @JsonKey(fromJson: parseProtoInt64)  int? sentAtMs,  String clientMsgId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String conversationId,  String sender,  String body, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? sentAtMs,  String clientMsgId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChatMessageDto() when $default != null:
 return $default(_that.id,_that.conversationId,_that.sender,_that.body,_that.sentAtMs,_that.clientMsgId);case _:
@@ -179,7 +179,7 @@ return $default(_that.id,_that.conversationId,_that.sender,_that.body,_that.sent
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String conversationId,  String sender,  String body, @JsonKey(fromJson: parseProtoInt64)  int? sentAtMs,  String clientMsgId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String conversationId,  String sender,  String body, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? sentAtMs,  String clientMsgId)  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessageDto():
 return $default(_that.id,_that.conversationId,_that.sender,_that.body,_that.sentAtMs,_that.clientMsgId);case _:
@@ -199,7 +199,7 @@ return $default(_that.id,_that.conversationId,_that.sender,_that.body,_that.sent
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String conversationId,  String sender,  String body, @JsonKey(fromJson: parseProtoInt64)  int? sentAtMs,  String clientMsgId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String conversationId,  String sender,  String body, @JsonKey(fromJson: ProtoInt64Parser.parse)  int? sentAtMs,  String clientMsgId)?  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessageDto() when $default != null:
 return $default(_that.id,_that.conversationId,_that.sender,_that.body,_that.sentAtMs,_that.clientMsgId);case _:
@@ -214,14 +214,14 @@ return $default(_that.id,_that.conversationId,_that.sender,_that.body,_that.sent
 @JsonSerializable()
 
 class _ChatMessageDto implements ChatMessageDto {
-  const _ChatMessageDto({required this.id, required this.conversationId, required this.sender, required this.body, @JsonKey(fromJson: parseProtoInt64) this.sentAtMs, this.clientMsgId = ''});
+  const _ChatMessageDto({required this.id, required this.conversationId, required this.sender, required this.body, @JsonKey(fromJson: ProtoInt64Parser.parse) this.sentAtMs, this.clientMsgId = ''});
   factory _ChatMessageDto.fromJson(Map<String, dynamic> json) => _$ChatMessageDtoFromJson(json);
 
 @override final  String id;
 @override final  String conversationId;
 @override final  String sender;
 @override final  String body;
-@override@JsonKey(fromJson: parseProtoInt64) final  int? sentAtMs;
+@override@JsonKey(fromJson: ProtoInt64Parser.parse) final  int? sentAtMs;
 @override@JsonKey() final  String clientMsgId;
 
 /// Create a copy of ChatMessageDto
@@ -257,7 +257,7 @@ abstract mixin class _$ChatMessageDtoCopyWith<$Res> implements $ChatMessageDtoCo
   factory _$ChatMessageDtoCopyWith(_ChatMessageDto value, $Res Function(_ChatMessageDto) _then) = __$ChatMessageDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String conversationId, String sender, String body,@JsonKey(fromJson: parseProtoInt64) int? sentAtMs, String clientMsgId
+ String id, String conversationId, String sender, String body,@JsonKey(fromJson: ProtoInt64Parser.parse) int? sentAtMs, String clientMsgId
 });
 
 

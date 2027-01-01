@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/services/chat/mqtt5_decoded_batch.dart';
 import 'package:kinetix_courier/services/chat/mqtt5_packet.dart';
 import 'package:kinetix_courier/services/chat/mqtt5_packet_codec.dart';
 

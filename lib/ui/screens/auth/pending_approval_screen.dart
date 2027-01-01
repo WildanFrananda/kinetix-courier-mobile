@@ -5,7 +5,9 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
-import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_icon_badge.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_tone.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 import 'package:kinetix_courier/viewmodels/auth/pending_approval_view_model.dart';
 import 'package:provider/provider.dart';
 

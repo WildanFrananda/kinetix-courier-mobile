@@ -1,4 +1,4 @@
-part of 'kinetix_route_card.dart';
+part of 'kinetix_stage_stepper.dart';
 
 class _StageNode extends StatelessWidget {
   const _StageNode({

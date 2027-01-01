@@ -12,8 +12,8 @@ _ConversationSummaryDto _$ConversationSummaryDtoFromJson(
   id: json['id'] as String,
   counterpart: json['counterpart'] as String,
   orderNumber: json['orderNumber'] as String?,
-  startedAtMs: parseProtoInt64(json['startedAtMs']),
-  unreadCount: parseProtoInt64(json['unreadCount']),
+  startedAtMs: ProtoInt64Parser.parse(json['startedAtMs']),
+  unreadCount: ProtoInt64Parser.parse(json['unreadCount']),
   lastReadMessageId: json['lastReadMessageId'] as String?,
   counterpartOnline: json['counterpartOnline'] as bool? ?? false,
 );

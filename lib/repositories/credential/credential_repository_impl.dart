@@ -17,16 +17,6 @@ import 'package:kinetix_courier/services/seal/holder_vault.dart';
 import 'package:kinetix_courier/services/seal/presentation_frames.dart';
 import 'package:kinetix_courier/services/seal/seal_api.dart';
 
-Object? _decodeJsonPayload(String raw) {
-  try {
-    return jsonDecode(raw);
-  } on FormatException {
-    return null;
-  }
-}
-
-String _encodeJsonPayload(Object? value) => jsonEncode(value);
-
 @LazySingleton(as: CredentialRepository)
 class CredentialRepositoryImpl implements CredentialRepository {
   CredentialRepositoryImpl(
@@ -36,6 +26,16 @@ class CredentialRepositoryImpl implements CredentialRepository {
     this._vault,
     this._runtime,
   );
+
+  static Object? _decodeJsonPayload(String raw) {
+    try {
+      return jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static String _encodeJsonPayload(Object? value) => jsonEncode(value);
 
   static const Duration publicStateAge = Duration(hours: 6);
   static const int _isolateThreshold = 8192;

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:kinetix_courier/models/common/converters.dart';
+import 'package:kinetix_courier/models/common/courier_principal_id_converter.dart';
 import 'package:kinetix_courier/models/common/ids.dart';
 
 part '../../generated/models/auth/current_user.freezed.dart';

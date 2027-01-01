@@ -14,7 +14,7 @@ class _OrderPrimaryActionButton extends StatelessWidget {
     required IconData icon,
     required Future<void> Function() action,
   }) async {
-    final bool ok = await showKinetixConfirmDialog(
+    final bool ok = await KinetixConfirmDialog.show(
       context,
       title: title,
       body: body,

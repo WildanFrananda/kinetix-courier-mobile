@@ -4,23 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
-import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
+import 'package:kinetix_courier/ui/widgets/common/layout_breakpoints.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 import 'package:signature/signature.dart';
-
-Future<Uint8List?> showSignaturePadDialog(
-  BuildContext context, {
-  String? initialRecipientName,
-}) {
-  return showDialog<Uint8List>(
-    context: context,
-    useSafeArea: false,
-    barrierDismissible: false,
-    builder: (BuildContext _) => Dialog.fullscreen(
-      child: SignaturePadDialog(initialRecipientName: initialRecipientName),
-    ),
-  );
-}
 
 enum _SignatureError { typedMin, emptyPad, captureFailed }
 
@@ -28,6 +15,20 @@ class SignaturePadDialog extends StatefulWidget {
   const SignaturePadDialog({this.initialRecipientName, super.key});
 
   final String? initialRecipientName;
+
+  static Future<Uint8List?> show(
+    BuildContext context, {
+    String? initialRecipientName,
+  }) {
+    return showDialog<Uint8List>(
+      context: context,
+      useSafeArea: false,
+      barrierDismissible: false,
+      builder: (BuildContext _) => Dialog.fullscreen(
+        child: SignaturePadDialog(initialRecipientName: initialRecipientName),
+      ),
+    );
+  }
 
   @override
   State<SignaturePadDialog> createState() => _SignaturePadDialogState();

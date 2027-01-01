@@ -3,6 +3,7 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 
 class ConfigErrorApp extends StatelessWidget {
   const ConfigErrorApp({required this.problems, super.key});

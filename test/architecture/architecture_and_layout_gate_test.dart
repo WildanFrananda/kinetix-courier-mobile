@@ -15,6 +15,15 @@ final RegExp _disallowedFilenameTokenPattern = new RegExp(
   r'(^|_)(fase\d*|tahap\d*|phase\d*|sprint\d*|milestone\d*|wip|temp|tmp|misc|fixes)(_|\.)',
   caseSensitive: false,
 );
+final RegExp _topLevelClassHeaderPattern = new RegExp(
+  r'^((?:(?:abstract|sealed|final|base|interface|mixin)\s+)*)class\s+(_?\w+)\b([^{;]*)',
+);
+final RegExp _allowedTopLevelDeclarationPattern = new RegExp(
+  r'^(?:(?:import|export|part|library|enum|extension|typedef)\b|(?:base\s+)?mixin\b|(?:(?:abstract|sealed|final|base|interface|mixin)\s+)*class\b)',
+);
+final RegExp _mainEntrypointPattern = new RegExp(
+  r'^(?:Future<\s*void\s*>|void)\s+main\s*\(',
+);
 
 const Map<String, Set<String>> _allowedLayerImports = <String, Set<String>>{
   'core': <String>{'core'},
@@ -203,6 +212,397 @@ List<String> findDisallowedFilenameViolations({required String relPath}) {
   return <String>[message];
 }
 
+List<({int line, String text})> _extractTopLevelDeclarations(String source) {
+  final List<({int line, String text})> declarations =
+      <({int line, String text})>[];
+  final StringBuffer current = new StringBuffer();
+  int currentStartLine = 0;
+  int line = 1;
+  int braceDepth = 0;
+  int parenDepth = 0;
+  int blockCommentDepth = 0;
+  bool inLineComment = false;
+  String? activeQuote;
+  bool rawString = false;
+
+  void flushCurrent() {
+    final String text = current.toString().trim();
+    current.clear();
+    if (text.isNotEmpty) {
+      declarations.add((line: currentStartLine, text: text));
+    }
+    currentStartLine = 0;
+  }
+
+  void appendTopChar(String char) {
+    if (current.isEmpty && char.trim().isEmpty) {
+      return;
+    }
+    if (current.isEmpty) {
+      currentStartLine = line;
+    }
+    current.write(char);
+  }
+
+  int i = 0;
+  final int n = source.length;
+  while (i < n) {
+    final String ch = source[i];
+    final String next = i + 1 < n ? source[i + 1] : '';
+    final String triple = i + 3 <= n ? source.substring(i, i + 3) : '';
+
+    if (inLineComment) {
+      if (ch == '\n') {
+        inLineComment = false;
+        line += 1;
+        if (braceDepth == 0) {
+          appendTopChar(' ');
+        }
+      }
+      i += 1;
+      continue;
+    }
+
+    if (blockCommentDepth > 0) {
+      if (ch == '/' && next == '*') {
+        blockCommentDepth += 1;
+        i += 2;
+      } else if (ch == '*' && next == '/') {
+        blockCommentDepth -= 1;
+        i += 2;
+      } else {
+        if (ch == '\n') {
+          line += 1;
+        }
+        i += 1;
+      }
+      continue;
+    }
+
+    if (activeQuote != null) {
+      if (!rawString && ch == r'\' && i + 1 < n) {
+        if (next == '\n') {
+          line += 1;
+        }
+        i += 2;
+        continue;
+      }
+      if (activeQuote.length == 3 && triple == activeQuote) {
+        activeQuote = null;
+        rawString = false;
+        i += 3;
+        continue;
+      }
+      if (activeQuote.length == 1 && ch == activeQuote) {
+        activeQuote = null;
+        rawString = false;
+        i += 1;
+        continue;
+      }
+      if (ch == '\n') {
+        line += 1;
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch == '/' && next == '/') {
+      inLineComment = true;
+      i += 2;
+      continue;
+    }
+
+    if (ch == '/' && next == '*') {
+      blockCommentDepth = 1;
+      i += 2;
+      continue;
+    }
+
+    if (ch == 'r' && (next == "'" || next == '"')) {
+      final String afterRawTriple = i + 4 <= n
+          ? source.substring(i + 1, i + 4)
+          : '';
+      if (afterRawTriple == "'''" || afterRawTriple == '"""') {
+        activeQuote = afterRawTriple;
+        rawString = true;
+        if (braceDepth == 0) {
+          appendTopChar('""');
+        }
+        i += 4;
+        continue;
+      }
+      activeQuote = next;
+      rawString = true;
+      if (braceDepth == 0) {
+        appendTopChar('""');
+      }
+      i += 2;
+      continue;
+    }
+
+    if (triple == "'''" || triple == '"""') {
+      activeQuote = triple;
+      rawString = false;
+      if (braceDepth == 0) {
+        appendTopChar('""');
+      }
+      i += 3;
+      continue;
+    }
+
+    if (ch == "'" || ch == '"') {
+      activeQuote = ch;
+      rawString = false;
+      if (braceDepth == 0) {
+        appendTopChar('""');
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch == '(') {
+      parenDepth += 1;
+      if (braceDepth == 0) {
+        appendTopChar(ch);
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch == ')') {
+      if (parenDepth > 0) {
+        parenDepth -= 1;
+      }
+      if (braceDepth == 0) {
+        appendTopChar(ch);
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch == '{') {
+      if (braceDepth == 0) {
+        appendTopChar('{');
+      }
+      braceDepth += 1;
+      i += 1;
+      continue;
+    }
+
+    if (ch == '}') {
+      if (braceDepth > 0) {
+        braceDepth -= 1;
+      }
+      if (braceDepth == 0) {
+        appendTopChar('}');
+        if (parenDepth == 0) {
+          flushCurrent();
+        }
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch == ';' && braceDepth == 0 && parenDepth == 0) {
+      if (current.isNotEmpty) {
+        appendTopChar(';');
+        flushCurrent();
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch == '\n') {
+      line += 1;
+      if (braceDepth == 0) {
+        appendTopChar(' ');
+      }
+      i += 1;
+      continue;
+    }
+
+    if (braceDepth == 0) {
+      appendTopChar(ch);
+    }
+    i += 1;
+  }
+
+  flushCurrent();
+
+  return declarations;
+}
+
+String _stripLeadingAnnotations(String declaration) {
+  String remaining = declaration.trimLeft();
+
+  while (remaining.startsWith('@')) {
+    int i = 1;
+    while (i < remaining.length &&
+        new RegExp('[A-Za-z0-9_.]').hasMatch(remaining[i])) {
+      i += 1;
+    }
+    while (i < remaining.length && remaining[i].trim().isEmpty) {
+      i += 1;
+    }
+    if (i < remaining.length && remaining[i] == '(') {
+      int depth = 1;
+      i += 1;
+      while (i < remaining.length && depth > 0) {
+        if (remaining[i] == '(') {
+          depth += 1;
+        } else if (remaining[i] == ')') {
+          depth -= 1;
+        }
+        i += 1;
+      }
+    }
+    remaining = remaining.substring(i).trimLeft();
+  }
+
+  return remaining;
+}
+
+List<String> findTopLevelDeclarationViolations({
+  required String relPath,
+  required String source,
+}) {
+  final List<String> violations = <String>[];
+
+  for (final ({int line, String text}) decl in _extractTopLevelDeclarations(
+    source,
+  )) {
+    final String cleaned = _stripLeadingAnnotations(decl.text);
+    if (cleaned.isEmpty) {
+      continue;
+    }
+
+    if (_allowedTopLevelDeclarationPattern.hasMatch(cleaned)) {
+      continue;
+    }
+
+    if (relPath == 'main.dart' && _mainEntrypointPattern.hasMatch(cleaned)) {
+      continue;
+    }
+
+    final String preview = cleaned.length > 80
+        ? '${cleaned.substring(0, 80)}...'
+        : cleaned;
+    violations.add(
+      '$relPath:${decl.line} declares top-level function or variable outside a class: "$preview"',
+    );
+  }
+
+  return violations;
+}
+
+List<String> findMultiClassFileViolations({
+  required String relPath,
+  required String source,
+}) {
+  final List<({String name, String header, bool isSealed})> classes =
+      <({String name, String header, bool isSealed})>[];
+
+  for (final ({int line, String text}) decl in _extractTopLevelDeclarations(
+    source,
+  )) {
+    final String cleaned = _stripLeadingAnnotations(decl.text);
+    final RegExpMatch? match = _topLevelClassHeaderPattern.firstMatch(cleaned);
+    if (match == null) {
+      continue;
+    }
+
+    final String modifiers = match.group(1) ?? '';
+    final String name = match.group(2)!;
+    final String header = match.group(3) ?? '';
+    final bool isSealed = new RegExp(r'\bsealed\b').hasMatch(modifiers);
+    classes.add((name: name, header: header, isSealed: isSealed));
+  }
+
+  if (classes.length <= 1) {
+    return const <String>[];
+  }
+
+  if (classes.length == 2) {
+    final RegExp statefulWidgetPattern = new RegExp(
+      r'\bextends\s+StatefulWidget\b',
+    );
+    bool isStatefulPair(
+      ({String name, String header, bool isSealed}) widget,
+      ({String name, String header, bool isSealed}) state,
+    ) {
+      return statefulWidgetPattern.hasMatch(widget.header) &&
+          new RegExp(
+            r'\bextends\s+State<\s*' + RegExp.escape(widget.name) + r'\s*>',
+          ).hasMatch(state.header);
+    }
+
+    if (isStatefulPair(classes[0], classes[1]) ||
+        isStatefulPair(classes[1], classes[0])) {
+      return const <String>[];
+    }
+  }
+
+  final List<({String name, String header, bool isSealed})> sealedClasses =
+      classes
+          .where(
+            (({String name, String header, bool isSealed}) c) => c.isSealed,
+          )
+          .toList(growable: false);
+  if (sealedClasses.isNotEmpty) {
+    final Set<String> sealedNames = sealedClasses
+        .map((({String name, String header, bool isSealed}) c) => c.name)
+        .toSet();
+    final List<String> roots = <String>[
+      for (final ({String name, String header, bool isSealed}) sc
+          in sealedClasses)
+        if (!sealedNames.any(
+          (String other) =>
+              other != sc.name &&
+              new RegExp(
+                r'\b(?:extends|implements)\s+' + RegExp.escape(other) + r'\b',
+              ).hasMatch(sc.header),
+        ))
+          sc.name,
+    ];
+
+    if (roots.length == 1) {
+      final Set<String> reachable = <String>{roots.single};
+      bool changed = true;
+      while (changed) {
+        changed = false;
+        for (final ({String name, String header, bool isSealed}) c in classes) {
+          if (reachable.contains(c.name)) {
+            continue;
+          }
+          final bool linked = reachable.any(
+            (String parent) => new RegExp(
+              r'\b(?:extends|implements)\s+' + RegExp.escape(parent) + r'\b',
+            ).hasMatch(c.header),
+          );
+          if (linked) {
+            reachable.add(c.name);
+            changed = true;
+          }
+        }
+      }
+
+      if (reachable.length == classes.length) {
+        return const <String>[];
+      }
+    }
+  }
+
+  final String names = classes
+      .map((({String name, String header, bool isSealed}) c) => c.name)
+      .join(', ');
+
+  final String message =
+      '$relPath declares multiple classes ($names); keep strictly one class per file '
+      '(only StatefulWidget+State pairs and single sealed hierarchies may share a file)';
+
+  return <String>[message];
+}
+
 List<File> _dartFiles(Directory root) {
   return root
       .listSync(recursive: true)
@@ -311,6 +711,82 @@ class _GoodPartState extends State<_GoodPart> {}
     expect(
       findDisallowedFilenameViolations(
         relPath: 'test/ui/widgets/kinetix_slide_to_confirm_test.dart',
+      ),
+      isEmpty,
+    );
+    expect(
+      findTopLevelDeclarationViolations(
+        relPath: 'core/formatting/bad_helper.dart',
+        source: '''
+const int badLimit = 42;
+final String badLabel = 'x';
+String formatBad(int n) => '\$n';
+''',
+      ),
+      hasLength(3),
+    );
+    expect(
+      findTopLevelDeclarationViolations(
+        relPath: 'main.dart',
+        source: '''
+Future<void> main() => AppBootstrap.run();
+''',
+      ),
+      isEmpty,
+    );
+    expect(
+      findTopLevelDeclarationViolations(
+        relPath: 'ui/previews/good_annotation.dart',
+        source: '''
+@InjectableInit()
+final class GoodPreview {
+  const GoodPreview();
+  static void helper() {}
+}
+''',
+      ),
+      isEmpty,
+    );
+    expect(
+      findMultiClassFileViolations(
+        relPath: 'ui/widgets/common/bad_bundle.dart',
+        source: '''
+class FirstWidget extends StatelessWidget {}
+class SecondWidget extends StatelessWidget {}
+''',
+      ),
+      hasLength(1),
+    );
+    expect(
+      findMultiClassFileViolations(
+        relPath: 'core/result/bad_result.dart',
+        source: '''
+sealed class Result<T> {}
+class Ok<T> extends Result<T> {}
+class UnrelatedHelper {}
+''',
+      ),
+      hasLength(1),
+    );
+    expect(
+      findMultiClassFileViolations(
+        relPath: 'ui/screens/good_stateful.dart',
+        source: '''
+class GoodScreen extends StatefulWidget {}
+class _GoodScreenState
+    extends State<GoodScreen> {}
+''',
+      ),
+      isEmpty,
+    );
+    expect(
+      findMultiClassFileViolations(
+        relPath: 'state/good_state.dart',
+        source: '''
+sealed class GoodState {}
+class GoodLoading extends GoodState {}
+class GoodReady extends GoodState {}
+''',
       ),
       isEmpty,
     );
@@ -587,6 +1063,52 @@ class _GoodPartState extends State<_GoodPart> {}
             }
           }
         }
+      }
+
+      expect(violations, isEmpty, reason: violations.join('\n'));
+    },
+  );
+
+  test(
+    'forbids top-level functions and variables outside classes across lib/',
+    () {
+      final List<String> violations = <String>[];
+
+      for (final File file in _dartFiles(libDir)) {
+        final String rel = _relativeToLib(libDir, file);
+        if (rel.startsWith('generated/') || rel == 'di/injection.config.dart') {
+          continue;
+        }
+
+        violations.addAll(
+          findTopLevelDeclarationViolations(
+            relPath: rel,
+            source: file.readAsStringSync(),
+          ),
+        );
+      }
+
+      expect(violations, isEmpty, reason: violations.join('\n'));
+    },
+  );
+
+  test(
+    'enforces strictly one class per file across lib/ (allowing StatefulWidget+State and sealed hierarchies)',
+    () {
+      final List<String> violations = <String>[];
+
+      for (final File file in _dartFiles(libDir)) {
+        final String rel = _relativeToLib(libDir, file);
+        if (rel.startsWith('generated/') || rel == 'di/injection.config.dart') {
+          continue;
+        }
+
+        violations.addAll(
+          findMultiClassFileViolations(
+            relPath: rel,
+            source: file.readAsStringSync(),
+          ),
+        );
       }
 
       expect(violations, isEmpty, reason: violations.join('\n'));

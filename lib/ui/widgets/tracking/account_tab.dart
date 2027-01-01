@@ -1,17 +1,17 @@
 part of '../../screens/tracking/tracking_screen.dart';
 
-AppPreferencesViewModel? _maybePreferences(BuildContext context) {
-  try {
-    return context.watch<AppPreferencesViewModel>();
-  } on ProviderNotFoundException {
-    return null;
-  }
-}
-
 class _AccountTab extends StatelessWidget {
   const _AccountTab({required this.onRequestSignOut});
 
   final VoidCallback onRequestSignOut;
+
+  static AppPreferencesViewModel? _maybePreferences(BuildContext context) {
+    try {
+      return context.watch<AppPreferencesViewModel>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

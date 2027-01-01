@@ -67,12 +67,14 @@ class FirebaseFcmClient implements FcmClient {
   @override
   Stream<RemotePushMessage> get onForegroundMessage => Firebase.apps.isEmpty
       ? const Stream<RemotePushMessage>.empty()
-      : FirebaseMessaging.onMessage.map(remotePushMessageFromFirebase);
+      : FirebaseMessaging.onMessage.map(FirebaseFcmClient.fromFirebase);
 
   @override
   Stream<RemotePushMessage> get onMessageOpenedApp => Firebase.apps.isEmpty
       ? const Stream<RemotePushMessage>.empty()
-      : FirebaseMessaging.onMessageOpenedApp.map(remotePushMessageFromFirebase);
+      : FirebaseMessaging.onMessageOpenedApp.map(
+          FirebaseFcmClient.fromFirebase,
+        );
 
   @override
   Future<RemotePushMessage?> getInitialMessage() async {
@@ -87,7 +89,7 @@ class FirebaseFcmClient implements FcmClient {
         return null;
       }
 
-      return remotePushMessageFromFirebase(message);
+      return FirebaseFcmClient.fromFirebase(message);
     } on Object catch (e) {
       AppLogger.debug('fcm initial message fetch failed: $e');
 
@@ -112,20 +114,20 @@ class FirebaseFcmClient implements FcmClient {
       AppLogger.debug('fcm foreground presentation setup skipped: $e');
     }
   }
-}
 
-RemotePushMessage remotePushMessageFromFirebase(RemoteMessage message) {
-  final Map<String, String> normalized = <String, String>{};
-  for (final MapEntry<String, dynamic> entry in message.data.entries) {
-    final Object? value = entry.value;
-    if (value != null) {
-      normalized[entry.key] = value.toString();
+  static RemotePushMessage fromFirebase(RemoteMessage message) {
+    final Map<String, String> normalized = <String, String>{};
+    for (final MapEntry<String, dynamic> entry in message.data.entries) {
+      final Object? value = entry.value;
+      if (value != null) {
+        normalized[entry.key] = value.toString();
+      }
     }
-  }
 
-  return new RemotePushMessage(
-    title: message.notification?.title,
-    body: message.notification?.body,
-    data: Map<String, String>.unmodifiable(normalized),
-  );
+    return new RemotePushMessage(
+      title: message.notification?.title,
+      body: message.notification?.body,
+      data: Map<String, String>.unmodifiable(normalized),
+    );
+  }
 }

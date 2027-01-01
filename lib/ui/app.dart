@@ -30,8 +30,8 @@ class _KinetixCourierAppState extends State<KinetixCourierApp> {
   @override
   void initState() {
     super.initState();
-    _root = getIt<AppRootViewModel>();
-    _preferences = getIt<AppPreferencesViewModel>();
+    _root = AppInjection.getIt<AppRootViewModel>();
+    _preferences = AppInjection.getIt<AppPreferencesViewModel>();
     _lifecycle = new AppLifecycleListener(onResume: _root.onAppResumed);
   }
 

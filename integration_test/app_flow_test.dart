@@ -622,8 +622,8 @@ void main() {
   late FakePreferencesStore preferencesStore;
 
   setUp(() async {
-    await configureDependencies();
-    getIt.allowReassignment = true;
+    await AppInjection.configureDependencies();
+    AppInjection.getIt.allowReassignment = true;
     session = new FakeSession();
     connection = new FakeConnection();
     orders = new FakeOrders();
@@ -632,7 +632,7 @@ void main() {
     push = new FakePushNotifications();
     chat = new FakeChat();
     preferencesStore = new FakePreferencesStore();
-    getIt
+    AppInjection.getIt
       ..registerLazySingleton<SessionRepository>(() => session)
       ..registerLazySingleton<ConnectionRepository>(() => connection)
       ..registerLazySingleton<OrderRepository>(() => orders)
@@ -644,7 +644,7 @@ void main() {
   });
 
   tearDown(() async {
-    await getIt.reset();
+    await AppInjection.getIt.reset();
     await connection.dispose();
     await session.dispose();
     await orders.dispose();

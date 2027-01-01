@@ -26,6 +26,8 @@ class ChatTimelineItem {
   final Failure? failure;
   final bool isReadByCounterpart;
 
+  static const Object _sentinel = Object();
+
   ChatTimelineItem copyWith({
     String? localKey,
     Object? messageId = _sentinel,
@@ -86,5 +88,3 @@ class ChatTimelineItem {
     isReadByCounterpart,
   );
 }
-
-const Object _sentinel = Object();

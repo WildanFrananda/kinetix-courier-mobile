@@ -11,7 +11,7 @@ class _DutyControlCard extends StatelessWidget {
   ) async {
     if (currentlyOnDuty && activeOrderCount > 0) {
       final AppLocalizations l10n = context.l10n;
-      final bool confirmed = await showKinetixConfirmDialog(
+      final bool confirmed = await KinetixConfirmDialog.show(
         context,
         title: l10n.confirmOffDutyTitle,
         body: l10n.confirmOffDutyActiveBody,

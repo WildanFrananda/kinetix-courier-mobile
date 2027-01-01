@@ -23,11 +23,6 @@ import 'package:kinetix_courier/services/storage/pod_photo_uploader.dart';
 import 'package:kinetix_courier/services/storage/proof_draft_store.dart';
 import 'package:kinetix_courier/state/order/job_update.dart';
 
-String _sha256Hex(Uint8List bytes) => sha256.convert(bytes).toString();
-
-String _encodePngDataUri(Uint8List bytes) =>
-    'data:image/png;base64,${base64Encode(bytes)}';
-
 @LazySingleton(as: OrderRepository)
 class OrderRepositoryImpl with RetryMixin implements OrderRepository {
   OrderRepositoryImpl(
@@ -39,6 +34,11 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
     this._tokens,
     this._renewer,
   );
+
+  static String _sha256Hex(Uint8List bytes) => sha256.convert(bytes).toString();
+
+  static String _encodePngDataUri(Uint8List bytes) =>
+      'data:image/png;base64,${base64Encode(bytes)}';
 
   static const List<int> _jpegMagic = <int>[0xFF, 0xD8, 0xFF];
   static const List<int> _pngMagic = <int>[
@@ -172,7 +172,7 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
     }
 
     if (!reply.isOk) {
-      return new Err<String>(failureFromReason(reply.reason));
+      return new Err<String>(Failure.fromReason(reply.reason));
     }
 
     final PodUpload upload;
@@ -407,7 +407,7 @@ class OrderRepositoryImpl with RetryMixin implements OrderRepository {
 
       return reply.isOk
           ? const Ok<Unit>(Unit.unit)
-          : new Err<Unit>(failureFromReason(reply.reason));
+          : new Err<Unit>(Failure.fromReason(reply.reason));
     } on PushTimeoutException {
       return const Err<Unit>(TimeoutFailure());
     } on Object {

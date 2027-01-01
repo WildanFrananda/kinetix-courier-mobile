@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
-import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_icon_badge.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_tone.dart';
 
 class KinetixNotificationBanner extends StatelessWidget {
   const KinetixNotificationBanner({

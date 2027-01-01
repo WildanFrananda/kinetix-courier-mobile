@@ -60,7 +60,7 @@ class AppRouteMapper {
           key: const ValueKey<String>('update-required'),
           child: ChangeNotifierProvider<UpdateRequiredViewModel>(
             create: (_) =>
-                getIt<UpdateRequiredViewModel>()
+                AppInjection.getIt<UpdateRequiredViewModel>()
                   ..bind(minimumVersion: minimumVersion, storeUrl: storeUrl),
             child: const UpdateRequiredScreen(),
           ),
@@ -70,10 +70,10 @@ class AppRouteMapper {
         child: MultiProvider(
           providers: <ChangeNotifierProvider<ChangeNotifier>>[
             ChangeNotifierProvider<TrackingViewModel>(
-              create: (_) => getIt<TrackingViewModel>(),
+              create: (_) => AppInjection.getIt<TrackingViewModel>(),
             ),
             ChangeNotifierProvider<ChatInboxViewModel>(
-              create: (_) => getIt<ChatInboxViewModel>(),
+              create: (_) => AppInjection.getIt<ChatInboxViewModel>(),
             ),
           ],
           child: const TrackingScreen(),
@@ -94,7 +94,9 @@ class AppRouteMapper {
       TwoFactorSettingsRoute(:final CurrentUser user) => MaterialPage<void>(
         key: ValueKey<String>('two-factor-settings-${user.userId}'),
         child: ChangeNotifierProvider<TwoFactorSettingsViewModel>(
-          create: (_) => getIt<TwoFactorSettingsViewModel>()..bind(user: user),
+          create: (_) =>
+              AppInjection.getIt<TwoFactorSettingsViewModel>()
+                ..bind(user: user),
           child: const TwoFactorSettingsScreen(),
         ),
       ),
@@ -118,7 +120,7 @@ class AppRouteMapper {
         MaterialPage<void>(
           key: ValueKey<String>('chat-thread-$conversationId'),
           child: ChangeNotifierProvider<ChatThreadViewModel>(
-            create: (_) => getIt<ChatThreadViewModel>()
+            create: (_) => AppInjection.getIt<ChatThreadViewModel>()
               ..bind(
                 conversationId: conversationId,
                 counterpartPrincipalId: counterpartPrincipalId,
@@ -133,6 +135,9 @@ class AppRouteMapper {
   }
 
   Widget _inject<T extends ChangeNotifier>(Widget child) {
-    return ChangeNotifierProvider<T>(create: (_) => getIt<T>(), child: child);
+    return ChangeNotifierProvider<T>(
+      create: (_) => AppInjection.getIt<T>(),
+      child: child,
+    );
   }
 }

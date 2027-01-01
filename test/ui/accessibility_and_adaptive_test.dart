@@ -675,7 +675,7 @@ void main() {
               return Scaffold(
                 body: FilledButton(
                   onPressed: () async {
-                    result = await showSignaturePadDialog(context);
+                    result = await SignaturePadDialog.show(context);
                   },
                   child: const Text('Open'),
                 ),
@@ -712,9 +712,9 @@ void main() {
   testWidgets(
     'Android system back pops RegisterRoute back to LoginRoute instead of exiting',
     (WidgetTester tester) async {
-      await configureDependencies();
-      getIt.allowReassignment = true;
-      addTearDown(getIt.reset);
+      await AppInjection.configureDependencies();
+      AppInjection.getIt.allowReassignment = true;
+      addTearDown(AppInjection.getIt.reset);
 
       final _MockConnRepo conn = new _MockConnRepo();
       final _MockSessionRepo session = new _MockSessionRepo();
@@ -723,13 +723,13 @@ void main() {
       when(session.currentSession).thenAnswer((_) async => null);
       when(push.start).thenAnswer((_) async {});
       when(push.onAppResumed).thenAnswer((_) async {});
-      getIt
+      AppInjection.getIt
         ..registerLazySingleton<ConnectionRepository>(() => conn)
         ..registerLazySingleton<SessionRepository>(() => session)
         ..registerLazySingleton<PushNotificationRepository>(() => push)
         ..registerLazySingleton<AppPreferencesStore>(() => prefsStore);
 
-      final AppRouterState router = getIt<AppRouterState>()
+      final AppRouterState router = AppInjection.getIt<AppRouterState>()
         ..replaceAll(const LoginRoute())
         ..push(const RegisterRoute());
 

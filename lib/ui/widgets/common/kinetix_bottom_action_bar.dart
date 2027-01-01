@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
-import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/layout_breakpoints.dart';
 
 class KinetixBottomActionBar extends StatelessWidget {
   const KinetixBottomActionBar({

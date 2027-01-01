@@ -2,51 +2,12 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:kinetix_courier/core/auth/turnstile_bridge_event.dart';
 import 'package:kinetix_courier/core/auth/turnstile_message_parser.dart';
 import 'package:kinetix_courier/ui/l10n/l10n.dart';
+import 'package:kinetix_courier/ui/widgets/auth/turnstile_dialog_result.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
-sealed class TurnstileDialogResult {
-  const TurnstileDialogResult();
-}
-
-class TurnstileDialogToken extends TurnstileDialogResult {
-  const TurnstileDialogToken(this.token);
-
-  final String token;
-}
-
-class TurnstileDialogCancelled extends TurnstileDialogResult {
-  const TurnstileDialogCancelled();
-}
-
-class TurnstileDialogFailed extends TurnstileDialogResult {
-  const TurnstileDialogFailed();
-}
-
-Future<TurnstileDialogResult> showTurnstileChallengeDialog(
-  BuildContext context, {
-  required Uri challengeUri,
-}) async {
-  final TurnstileDialogResult? result = await showDialog<TurnstileDialogResult>(
-    context: context,
-    barrierDismissible: true,
-    builder: (BuildContext dialogContext) {
-      return TurnstileChallengeDialog(
-        challengeUri: challengeUri,
-        onToken: (String token) =>
-            Navigator.of(dialogContext).pop(TurnstileDialogToken(token)),
-        onCancel: () =>
-            Navigator.of(dialogContext).pop(const TurnstileDialogCancelled()),
-        onError: () =>
-            Navigator.of(dialogContext).pop(const TurnstileDialogFailed()),
-      );
-    },
-  );
-
-  return result ?? const TurnstileDialogCancelled();
-}
 
 class TurnstileChallengeDialog extends StatefulWidget {
   const TurnstileChallengeDialog({
@@ -61,6 +22,30 @@ class TurnstileChallengeDialog extends StatefulWidget {
   final ValueChanged<String> onToken;
   final VoidCallback onCancel;
   final VoidCallback onError;
+
+  static Future<TurnstileDialogResult> show(
+    BuildContext context, {
+    required Uri challengeUri,
+  }) async {
+    final TurnstileDialogResult?
+    result = await showDialog<TurnstileDialogResult>(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext dialogContext) {
+        return TurnstileChallengeDialog(
+          challengeUri: challengeUri,
+          onToken: (String token) =>
+              Navigator.of(dialogContext).pop(TurnstileDialogToken(token)),
+          onCancel: () =>
+              Navigator.of(dialogContext).pop(const TurnstileDialogCancelled()),
+          onError: () =>
+              Navigator.of(dialogContext).pop(const TurnstileDialogFailed()),
+        );
+      },
+    );
+
+    return result ?? const TurnstileDialogCancelled();
+  }
 
   @override
   State<TurnstileChallengeDialog> createState() =>

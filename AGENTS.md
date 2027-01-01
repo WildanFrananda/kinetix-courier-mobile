@@ -54,15 +54,17 @@ UI (lib/ui/)
 
 ```text
 lib/
-├── main.dart
+├── main.dart                # Thin entrypoint calling AppBootstrap.run()
+├── app_bootstrap.dart       # AppBootstrap startup, error hooks, and Firebase init
 ├── core/
-│   ├── auth/                # Pure bridge/URL parsers (TurnstileMessageParser)
+│   ├── auth/                # TurnstileMessageParser + TurnstileBridgeEvent
 │   ├── config/              # AppConfig, AppConfigCheck, AppCheckMode, TurnstileConfig
 │   ├── failure/             # Sealed Failure + 1-class-per-file part files (ZERO display prose)
+│   ├── formatting/          # MoneyFormatter
 │   ├── logging/             # AppLogger
-│   ├── result/              # Sealed Result<T> (Ok / Err / Unit)
+│   ├── result/              # Sealed Result<T> (Ok / Err) and Unit
 │   └── core.dart            # Layer barrel
-├── di/                      # get_it / injectable setup + RegisterModule
+├── di/                      # AppInjection (@InjectableInit) + RegisterModule
 ├── dto/
 │   ├── auth/                # Identity/matching wire request & response DTOs
 │   ├── order/               # PodUpload wire DTO
@@ -108,7 +110,9 @@ lib/
 6. **Prose-Free `Failure` & Localization**: Every `Failure` subclass lives in its own `part of 'failure.dart'` file under `lib/core/failure/` and holds ONLY structured domain data/enums (zero display prose). Translate every failure exhaustively in `lib/ui/l10n/failure_message_mapper.dart` backed by `lib/l10n/app_en.arb` and `lib/l10n/app_id.arb`.
 7. **Logging & Style**: Always use `AppLogger` (never raw `print`/`debugPrint`), enforce `new` in non-UI code, `always_use_package_imports`, and zero redundant tutorial comments.
 8. **Domain-Scoped File & Test Naming (Enforced by Gate)**: Name every source and test file strictly in English after the domain, screen, ViewModel, repository, service, or widget it owns — NEVER after delivery phases, sprints, milestones, tickets, Indonesian terms, or vague catch-alls (e.g., `fase1_ux_test.dart`, `phase2_test.dart`, `sprint3_fixes_test.dart`, `misc_test.dart`). Mirror `lib/` under `test/` (`test/viewmodels/<name>_view_model_test.dart`, `test/ui/<screen>_test.dart`, `test/ui/widgets/<widget>_test.dart`) and add new tests for an existing screen/ViewModel into its existing test file rather than bundling unrelated domains into one file. Enforced automatically by `test/architecture/architecture_and_layout_gate_test.dart`.
-9. **Automated Gates**: Every PR must pass:
+9. **Zero Top-Level Functions or Variables Outside Classes (Enforced by Gate)**: Never declare top-level functions or top-level variables/constants anywhere in `lib/` (excluding generated code under `lib/generated/**` and `lib/di/injection.config.dart`, and the sole `main()` entrypoint in `lib/main.dart`). Encapsulate helpers, dialog launchers, formatters, sentinels, DI entrypoints (`AppInjection`), bootstrap routines (`AppBootstrap`), background push callbacks (`PushBackgroundHandler`), and `@KinetixComponentPreview` methods (`KinetixComponentPreviews`) as `static` members inside an owning class or `abstract final class`. Enforced automatically by `test/architecture/architecture_and_layout_gate_test.dart`.
+10. **Strictly One Class Per File (Enforced by Gate)**: Every non-generated file under `lib/` may declare at most ONE class. The only permitted multi-class files are: (a) a `StatefulWidget` paired with its single `State<T>` subclass, and (b) a single `sealed class` hierarchy paired with its direct/transitive subtypes (such as UI states, routes, results, or bridge/dialog outcomes). Extract helper classes, data classes, converters, and widgets into dedicated 1-class files (using `part`/`part of` only when a helper must remain library-private). Enforced automatically by `test/architecture/architecture_and_layout_gate_test.dart`.
+11. **Automated Gates**: Every PR must pass:
    - `fvm dart format --output=none --set-exit-if-changed lib test integration_test`
    - `fvm flutter analyze`
    - `fvm flutter test` (including `test/architecture/architecture_and_layout_gate_test.dart`, `test/architecture/l10n_parity_test.dart`, `test/dto/dto_contract_decode_test.dart`)

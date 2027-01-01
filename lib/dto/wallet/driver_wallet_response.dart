@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:kinetix_courier/models/common/converters.dart';
 import 'package:kinetix_courier/models/common/ids.dart';
+import 'package:kinetix_courier/models/common/ledger_minor_converter.dart';
 import 'package:kinetix_courier/models/wallet/driver_wallet.dart';
 
 part '../../generated/dto/wallet/driver_wallet_response.freezed.dart';

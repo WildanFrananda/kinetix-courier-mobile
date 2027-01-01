@@ -11,12 +11,12 @@ Future<void> _pumpPreview(
 }) async {
   final Brightness brightness = config.brightness ?? Brightness.dark;
   final PreviewThemeData themeData =
-      config.theme?.call() ?? kinetixPreviewTheme();
+      config.theme?.call() ?? KinetixComponentPreview.themeData();
   final (ThemeData? materialTheme, _) = themeData.themeForBrightness(
     brightness,
   );
   final PreviewLocalizationsData loc =
-      config.localizations?.call() ?? kinetixPreviewLocalizationsEn();
+      config.localizations?.call() ?? KinetixComponentPreview.localizationsEn();
   final Size size = config.size ?? const Size(412, 600);
   final Widget wrapped = config.wrapper != null
       ? config.wrapper!(child)
@@ -88,7 +88,7 @@ void main() {
               group: 'Brand & Status',
               size: Size(360, 140),
             ),
-            kinetixMarkPreview,
+            KinetixComponentPreviews.kinetixMarkPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -97,7 +97,7 @@ void main() {
               size: Size(390, 220),
               includeHighContrast: true,
             ),
-            kinetixStatusPillsPreview,
+            KinetixComponentPreviews.kinetixStatusPillsPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -105,7 +105,7 @@ void main() {
               group: 'Brand & Status',
               size: Size(390, 140),
             ),
-            kinetixIconBadgesPreview,
+            KinetixComponentPreviews.kinetixIconBadgesPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -114,7 +114,7 @@ void main() {
               size: Size(412, 340),
               includeIndonesian: true,
             ),
-            kinetixStatusBannersPreview,
+            KinetixComponentPreviews.kinetixStatusBannersPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -122,7 +122,7 @@ void main() {
               group: 'Brand & Status',
               size: Size(412, 120),
             ),
-            kinetixSectionHeaderPreview,
+            KinetixComponentPreviews.kinetixSectionHeaderPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -132,7 +132,7 @@ void main() {
               edgeToEdge: true,
               includeIndonesian: true,
             ),
-            kinetixStageStepperPreview,
+            KinetixComponentPreviews.kinetixStageStepperPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -142,7 +142,7 @@ void main() {
               includeIndonesian: true,
               includeHighContrast: true,
             ),
-            kinetixRouteStopsCardPreview,
+            KinetixComponentPreviews.kinetixRouteStopsCardPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -150,7 +150,7 @@ void main() {
               group: 'Courier Operations',
               size: Size(412, 180),
             ),
-            kinetixMiniRoutePreviewCard,
+            KinetixComponentPreviews.kinetixMiniRoutePreviewCard,
           ),
           (
             const KinetixComponentPreview(
@@ -160,7 +160,7 @@ void main() {
               includeIndonesian: true,
               includeHighContrast: true,
             ),
-            kinetixSlideToConfirmPreview,
+            KinetixComponentPreviews.kinetixSlideToConfirmPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -168,7 +168,7 @@ void main() {
               group: 'Courier Operations',
               size: Size(412, 140),
             ),
-            kinetixSignatureThumbnailPreview,
+            KinetixComponentPreviews.kinetixSignatureThumbnailPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -178,7 +178,7 @@ void main() {
               edgeToEdge: true,
               includeIndonesian: true,
             ),
-            kinetixBottomActionBarPreview,
+            KinetixComponentPreviews.kinetixBottomActionBarPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -186,7 +186,7 @@ void main() {
               group: 'Data & Loading',
               size: Size(412, 220),
             ),
-            kinetixCopyableDetailRowsPreview,
+            KinetixComponentPreviews.kinetixCopyableDetailRowsPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -194,7 +194,7 @@ void main() {
               group: 'Data & Loading',
               size: Size(412, 260),
             ),
-            kinetixKeyValueRowsPreview,
+            KinetixComponentPreviews.kinetixKeyValueRowsPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -203,7 +203,7 @@ void main() {
               size: Size(412, 380),
               textScaleFactor: 2.0,
             ),
-            kinetixKeyValueRowsLargeScalePreview,
+            KinetixComponentPreviews.kinetixKeyValueRowsLargeScalePreview,
           ),
           (
             const KinetixComponentPreview(
@@ -211,7 +211,7 @@ void main() {
               group: 'Data & Loading',
               size: Size(412, 240),
             ),
-            kinetixSkeletonsPreview,
+            KinetixComponentPreviews.kinetixSkeletonsPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -220,7 +220,7 @@ void main() {
               size: Size(412, 160),
               includeHighContrast: true,
             ),
-            kinetixLoadersPreview,
+            KinetixComponentPreviews.kinetixLoadersPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -230,7 +230,7 @@ void main() {
               includeIndonesian: true,
               includeHighContrast: true,
             ),
-            kinetixWalletBalanceCardPreview,
+            KinetixComponentPreviews.kinetixWalletBalanceCardPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -240,7 +240,7 @@ void main() {
               includeIndonesian: true,
               includeHighContrast: true,
             ),
-            kinetixNotificationBannerPreview,
+            KinetixComponentPreviews.kinetixNotificationBannerPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -250,7 +250,7 @@ void main() {
               includeIndonesian: true,
               includeHighContrast: true,
             ),
-            kinetixChatBubblesPreview,
+            KinetixComponentPreviews.kinetixChatBubblesPreview,
           ),
           (
             const KinetixComponentPreview(
@@ -260,7 +260,7 @@ void main() {
               includeIndonesian: true,
               includeHighContrast: true,
             ),
-            kinetixConversationTilesPreview,
+            KinetixComponentPreviews.kinetixConversationTilesPreview,
           ),
         ];
 

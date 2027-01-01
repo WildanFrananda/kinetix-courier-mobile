@@ -1,4 +1,4 @@
-part of 'kinetix_route_card.dart';
+part of 'kinetix_route_stops_card.dart';
 
 class _RouteStopRow extends StatelessWidget {
   const _RouteStopRow({

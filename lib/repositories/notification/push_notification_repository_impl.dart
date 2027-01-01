@@ -28,6 +28,8 @@ import 'package:kinetix_courier/services/notification/notification_permission_se
 import 'package:kinetix_courier/services/notification/push_background_handler.dart';
 import 'package:kinetix_courier/services/notification/push_token_store.dart';
 
+part 'push_api_call_outcome.dart';
+
 @LazySingleton(as: PushNotificationRepository)
 class PushNotificationRepositoryImpl implements PushNotificationRepository {
   PushNotificationRepositoryImpl(
@@ -304,7 +306,7 @@ class PushNotificationRepositoryImpl implements PushNotificationRepository {
 
   Future<void> _onForegroundMessage(RemotePushMessage message) async {
     final String? kind = message.data['kind']?.trim();
-    if (kind == kDeviceVerificationKind) {
+    if (kind == PushBackgroundHandler.deviceVerificationKind) {
       final String nonce = message.data['nonce']?.trim() ?? '';
       final String expiresAtIso = message.data['expires_at']?.trim() ?? '';
       if (nonce.isNotEmpty && expiresAtIso.isNotEmpty) {
@@ -1092,25 +1094,4 @@ class PushNotificationRepositoryImpl implements PushNotificationRepository {
 
     return completer.future;
   }
-}
-
-class _ApiCallOutcome<T> {
-  const _ApiCallOutcome.ok(T this.value)
-    : failure = null,
-      statusCode = null,
-      errorCode = null,
-      retryAfterSeconds = null;
-
-  const _ApiCallOutcome.failure(
-    Failure this.failure, {
-    this.statusCode,
-    this.errorCode,
-    this.retryAfterSeconds,
-  }) : value = null;
-
-  final T? value;
-  final Failure? failure;
-  final int? statusCode;
-  final String? errorCode;
-  final int? retryAfterSeconds;
 }

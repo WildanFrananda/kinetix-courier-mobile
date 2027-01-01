@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:kinetix_courier/core/config/app_config.dart';
 import 'package:kinetix_courier/core/failure/failure.dart';
+import 'package:kinetix_courier/core/formatting/money_formatter.dart';
 import 'package:kinetix_courier/extensions/order_display_extensions.dart';
 import 'package:kinetix_courier/models/auth/current_user.dart';
 import 'package:kinetix_courier/models/auth/driver_availability.dart';
@@ -19,17 +20,23 @@ import 'package:kinetix_courier/ui/l10n/l10n.dart';
 import 'package:kinetix_courier/ui/theme/theme.dart';
 import 'package:kinetix_courier/ui/widgets/chat/chat_inbox_body.dart';
 import 'package:kinetix_courier/ui/widgets/common/adaptive_page_body.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_card_skeleton.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_confirm_dialog.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_copyable_detail_row.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_dots_loader.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_icon_badge.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_linear_loader.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_mark.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_mini_route_preview.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_notification_banner.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_pull_to_refresh.dart';
-import 'package:kinetix_courier/ui/widgets/common/kinetix_route_card.dart';
-import 'package:kinetix_courier/ui/widgets/common/kinetix_skeleton.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_section_header.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_status_pill.dart';
+import 'package:kinetix_courier/ui/widgets/common/kinetix_tone.dart';
 import 'package:kinetix_courier/ui/widgets/common/kinetix_wallet_balance_card.dart';
+import 'package:kinetix_courier/ui/widgets/common/layout_breakpoints.dart';
+import 'package:kinetix_courier/ui/widgets/common/responsive_key_value_row.dart';
+import 'package:kinetix_courier/ui/widgets/common/status_banner.dart';
 import 'package:kinetix_courier/viewmodels/chat/chat_inbox_view_model.dart';
 import 'package:kinetix_courier/viewmodels/root/app_preferences_view_model.dart';
 import 'package:kinetix_courier/viewmodels/tracking/tracking_view_model.dart';
@@ -88,7 +95,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
     int activeOrderCount,
   ) async {
     final AppLocalizations l10n = context.l10n;
-    final bool confirmed = await showKinetixConfirmDialog(
+    final bool confirmed = await KinetixConfirmDialog.show(
       context,
       title: l10n.confirmSignOutTitle,
       body: l10n.confirmSignOutBody,

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetix_courier/core/formatting/money_formatter.dart';
 import 'package:kinetix_courier/dto/wallet/driver_wallet_response.dart';
-import 'package:kinetix_courier/extensions/order_display_extensions.dart';
-import 'package:kinetix_courier/models/common/converters.dart';
+import 'package:kinetix_courier/models/common/ledger_minor_converter.dart';
 import 'package:kinetix_courier/models/wallet/driver_wallet.dart';
 
 void main() {
@@ -53,11 +53,26 @@ void main() {
     },
   );
 
-  test('formatMoneyMinorOrZero formats zero, IDR, and non-IDR balances', () {
-    expect(formatMoneyMinorOrZero(0, currency: 'IDR'), 'Rp 0');
-    expect(formatMoneyMinorOrZero(24500000, currency: 'IDR'), 'Rp 245,000');
-    expect(formatMoneyMinorOrZero(3000050, currency: 'IDR'), 'Rp 30,000.50');
-    expect(formatMoneyMinorOrZero(12500, currency: 'USD'), 'USD 125.00');
-    expect(formatMoneyMinorOrZero(-5025, currency: 'IDR'), '-Rp 50.25');
-  });
+  test(
+    'MoneyFormatter.formatMinorOrZero formats zero, IDR, and non-IDR balances',
+    () {
+      expect(MoneyFormatter.formatMinorOrZero(0, currency: 'IDR'), 'Rp 0');
+      expect(
+        MoneyFormatter.formatMinorOrZero(24500000, currency: 'IDR'),
+        'Rp 245,000',
+      );
+      expect(
+        MoneyFormatter.formatMinorOrZero(3000050, currency: 'IDR'),
+        'Rp 30,000.50',
+      );
+      expect(
+        MoneyFormatter.formatMinorOrZero(12500, currency: 'USD'),
+        'USD 125.00',
+      );
+      expect(
+        MoneyFormatter.formatMinorOrZero(-5025, currency: 'IDR'),
+        '-Rp 50.25',
+      );
+    },
+  );
 }
